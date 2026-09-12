@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { FetcherService } from './fetcher.service';
+import { FetcherService } from './fetcher.service.js';
 
 @Module({
   providers: [FetcherService],

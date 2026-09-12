@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 
-import { db } from '../db';
+import { db } from '../db.js';
 
 export const DB_PROVIDER = 'DbProvider';
 

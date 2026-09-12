@@ -3,14 +3,14 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { DbModule } from './db/db.module';
-import { FeedsModule } from './feeds/feeds.module';
-import { auth } from './lib/auth.js';
-import { FetcherService } from './fetcher/fetcher.service.js';
-import { FetcherModule } from './fetcher/fetcher.module.js';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
+import { DbModule } from './db/db.module.js';
+import { FeedsModule } from './feeds/feeds.module.js';
+import { FetcherModule } from './fetcher/fetcher.module.js';
+import { FetcherService } from './fetcher/fetcher.service.js';
+import { auth } from './lib/auth.js';
 
 @Module({
   imports: [

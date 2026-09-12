@@ -16,7 +16,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { ItunesNs, MediaNs, YtNs } from 'feedsmith';
 
-import type { Conditions } from '@/filter/filter';
+import type { Conditions } from '../filters/filters.d.js';
 
 export const account = pgTable(
   'account',
