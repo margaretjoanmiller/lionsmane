@@ -1,5 +1,8 @@
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
+import { apiReference } from '@scalar/nestjs-api-reference';
 
 import { AppModule } from './app.module.js';
 
@@ -13,6 +16,22 @@ async function bootstrap() {
       validateCustomDecorators: true,
     }),
   );
-  await app.listen(process.env.PORT ?? 3000);
+
+  const config = new DocumentBuilder()
+    .setTitle('lionsmane')
+    .setDescription('The lionsmane RSS reader API description')
+    .setVersion('1.0')
+    .addTag('lionsmane')
+    .build();
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, documentFactory);
+
+  app.use(
+    '/reference',
+    apiReference({
+      url: '/api-json',
+    }),
+  );
+  await app.listen(process.env.PORT ?? 4000);
 }
 await bootstrap();

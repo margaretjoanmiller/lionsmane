@@ -11,3 +11,4 @@ allowBuilds:
   msw: true
 minimumReleaseAgeExclude:
   - bullmq@5.80.2
+  - nest-abort-controller@1.3.2
