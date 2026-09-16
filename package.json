@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "keywords": [],
-  "license": "AGPL-3.0-or-later",
+  "license": "EUPL-1.2",
   "author": "",
   "type": "module",
   "main": "index.js",
@@ -11,10 +11,10 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
-    "lefthook": "^2.1.10",
-    "oxfmt": "^0.59.0",
+    "lefthook": "^2.1.12",
+    "oxfmt": "^0.67.0",
     "oxlint": "^1.74.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   },
   "devEngines": {
     "packageManager": {

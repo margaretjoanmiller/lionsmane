@@ -2,6 +2,7 @@ import { apiKey } from '@better-auth/api-key';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { passkey } from '@better-auth/passkey';
+import { UserSession } from '@thallesp/nestjs-better-auth';
 import { betterAuth } from 'better-auth';
 import { jwt, openAPI, twoFactor } from 'better-auth/plugins';
 
@@ -41,3 +42,5 @@ export const auth = betterAuth({
 });
 
 export type User = typeof auth.$Infer.Session.user;
+
+export type SessionObject = UserSession<typeof auth>;

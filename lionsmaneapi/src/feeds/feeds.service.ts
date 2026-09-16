@@ -160,8 +160,9 @@ export class FeedsService {
       .where(and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)));
   }
 
-  async getSubscriptions(userId: string, options?: { foldered?: boolean | undefined }) {
+  async getSubscriptions(userId: string, options?: { foldered: boolean | undefined }) {
     if (options?.foldered === true) {
+      this.logger.log('Foldered');
       const subs = await this.db.query.subscriptions.findMany({
         where: {
           userId,
@@ -175,6 +176,7 @@ export class FeedsService {
       });
       return subs.map((sub) => serializeFeed(sub.feed!));
     } else if (options?.foldered === false) {
+      this.logger.log('Un-Foldered');
       const subs = await this.db.query.subscriptions.findMany({
         where: {
           userId,
@@ -188,6 +190,7 @@ export class FeedsService {
       });
       return subs.map((sub) => serializeFeed(sub.feed!));
     } else {
+      this.logger.log('default');
       const subs = await this.db.query.subscriptions.findMany({
         where: {
           userId,

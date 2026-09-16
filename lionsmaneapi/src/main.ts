@@ -14,6 +14,7 @@ async function bootstrap() {
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
       validateCustomDecorators: true,
+      transform: true,
     }),
   );
 
