@@ -2,16 +2,10 @@
   "version": "8",
   "dialect": "postgres",
   "id": "bf8a7d0f-6a3b-402c-a1fa-e6d27a77e544",
-  "prevIds": [
-    "ccb877c7-f990-4168-b6d8-df8014e02392"
-  ],
+  "prevIds": ["ccb877c7-f990-4168-b6d8-df8014e02392"],
   "ddl": [
     {
-      "values": [
-        "blur",
-        "hide",
-        "markRead"
-      ],
+      "values": ["blur", "hide", "markRead"],
       "name": "filterAction",
       "entityType": "enums",
       "schema": "public"
@@ -4649,14 +4643,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "account_user_id_user_id_fkey",
@@ -4666,14 +4656,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "userId"
-      ],
+      "columns": ["userId"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "applied_rules_userId_user_id_fkey",
@@ -4683,14 +4669,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "articleId"
-      ],
+      "columns": ["articleId"],
       "schemaTo": "public",
       "tableTo": "articles",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "applied_rules_articleId_articles_id_fkey",
@@ -4700,14 +4682,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "ruleId"
-      ],
+      "columns": ["ruleId"],
       "schemaTo": "public",
       "tableTo": "user_filters",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "applied_rules_ruleId_user_filters_id_fkey",
@@ -4717,14 +4695,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "feedId"
-      ],
+      "columns": ["feedId"],
       "schemaTo": "public",
       "tableTo": "feeds",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "articles_feedId_feeds_id_fkey",
@@ -4734,14 +4708,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "entry_id"
-      ],
+      "columns": ["entry_id"],
       "schemaTo": "public",
       "tableTo": "articles",
-      "columnsTo": [
-        "minifluxId"
-      ],
+      "columnsTo": ["minifluxId"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "enclosures_entry_id_articles_minifluxId_fkey",
@@ -4751,14 +4721,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "userId"
-      ],
+      "columns": ["userId"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "folders_userId_user_id_fkey",
@@ -4768,14 +4734,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "schemaTo": "public",
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_access_token_client_id_oauth_client_client_id_fkey",
@@ -4785,14 +4747,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "session_id"
-      ],
+      "columns": ["session_id"],
       "schemaTo": "public",
       "tableTo": "session",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "oauth_access_token_session_id_session_id_fkey",
@@ -4802,14 +4760,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_access_token_user_id_user_id_fkey",
@@ -4819,14 +4773,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "refresh_id"
-      ],
+      "columns": ["refresh_id"],
       "schemaTo": "public",
       "tableTo": "oauth_refresh_token",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_access_token_refresh_id_oauth_refresh_token_id_fkey",
@@ -4836,14 +4786,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_client_user_id_user_id_fkey",
@@ -4853,14 +4799,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "schemaTo": "public",
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_client_resource_client_id_oauth_client_client_id_fkey",
@@ -4870,14 +4812,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "resource_id"
-      ],
+      "columns": ["resource_id"],
       "schemaTo": "public",
       "tableTo": "oauth_resource",
-      "columnsTo": [
-        "identifier"
-      ],
+      "columnsTo": ["identifier"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_client_resource_dn2L1gs9Dolm_fkey",
@@ -4887,14 +4825,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "schemaTo": "public",
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_consent_client_id_oauth_client_client_id_fkey",
@@ -4904,14 +4838,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_consent_user_id_user_id_fkey",
@@ -4921,14 +4851,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "schemaTo": "public",
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_refresh_token_client_id_oauth_client_client_id_fkey",
@@ -4938,14 +4864,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "session_id"
-      ],
+      "columns": ["session_id"],
       "schemaTo": "public",
       "tableTo": "session",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "oauth_refresh_token_session_id_session_id_fkey",
@@ -4955,14 +4877,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "oauth_refresh_token_user_id_user_id_fkey",
@@ -4972,14 +4890,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "passkey_user_id_user_id_fkey",
@@ -4989,14 +4903,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "session_user_id_user_id_fkey",
@@ -5006,14 +4916,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "userId"
-      ],
+      "columns": ["userId"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "subscriptions_userId_user_id_fkey",
@@ -5023,14 +4929,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "feedId"
-      ],
+      "columns": ["feedId"],
       "schemaTo": "public",
       "tableTo": "feeds",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "subscriptions_feedId_feeds_id_fkey",
@@ -5040,14 +4942,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "folderId"
-      ],
+      "columns": ["folderId"],
       "schemaTo": "public",
       "tableTo": "folders",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "subscriptions_folderId_folders_id_fkey",
@@ -5057,14 +4955,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "two_factor_user_id_user_id_fkey",
@@ -5074,14 +4968,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "userId"
-      ],
+      "columns": ["userId"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_article_states_userId_user_id_fkey",
@@ -5091,14 +4981,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "articleId"
-      ],
+      "columns": ["articleId"],
       "schemaTo": "public",
       "tableTo": "articles",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_article_states_articleId_articles_id_fkey",
@@ -5108,14 +4994,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "userId"
-      ],
+      "columns": ["userId"],
       "schemaTo": "public",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_filters_userId_user_id_fkey",
@@ -5124,10 +5006,7 @@
       "table": "user_filters"
     },
     {
-      "columns": [
-        "id",
-        "minifluxId"
-      ],
+      "columns": ["id", "minifluxId"],
       "nameExplicit": true,
       "name": "articles_id_minifluxId_pk",
       "entityType": "pks",
@@ -5135,10 +5014,7 @@
       "table": "articles"
     },
     {
-      "columns": [
-        "id",
-        "minifluxId"
-      ],
+      "columns": ["id", "minifluxId"],
       "nameExplicit": true,
       "name": "feeds_id_minifluxId_pk",
       "entityType": "pks",
@@ -5146,10 +5022,7 @@
       "table": "feeds"
     },
     {
-      "columns": [
-        "id",
-        "minifluxId"
-      ],
+      "columns": ["id", "minifluxId"],
       "nameExplicit": true,
       "name": "folders_id_minifluxId_pk",
       "entityType": "pks",
@@ -5157,10 +5030,7 @@
       "table": "folders"
     },
     {
-      "columns": [
-        "userId",
-        "articleId"
-      ],
+      "columns": ["userId", "articleId"],
       "nameExplicit": true,
       "name": "user_article_states_userId_articleId_pk",
       "entityType": "pks",
@@ -5168,9 +5038,7 @@
       "table": "user_article_states"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "account_pkey",
       "schema": "public",
@@ -5178,9 +5046,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "apikey_pkey",
       "schema": "public",
@@ -5188,9 +5054,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "applied_rules_pkey",
       "schema": "public",
@@ -5198,9 +5062,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "enclosures_pkey",
       "schema": "public",
@@ -5208,9 +5070,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "jwks_pkey",
       "schema": "public",
@@ -5218,9 +5078,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_access_token_pkey",
       "schema": "public",
@@ -5228,9 +5086,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_client_pkey",
       "schema": "public",
@@ -5238,9 +5094,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_client_assertion_pkey",
       "schema": "public",
@@ -5248,9 +5102,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_client_resource_pkey",
       "schema": "public",
@@ -5258,9 +5110,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_consent_pkey",
       "schema": "public",
@@ -5268,9 +5118,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_refresh_token_pkey",
       "schema": "public",
@@ -5278,9 +5126,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "oauth_resource_pkey",
       "schema": "public",
@@ -5288,9 +5134,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "passkey_pkey",
       "schema": "public",
@@ -5298,9 +5142,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "session_pkey",
       "schema": "public",
@@ -5308,9 +5150,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "subscriptions_pkey",
       "schema": "public",
@@ -5318,9 +5158,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "two_factor_pkey",
       "schema": "public",
@@ -5328,9 +5166,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_pkey",
       "schema": "public",
@@ -5338,9 +5174,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_filters_pkey",
       "schema": "public",
@@ -5348,9 +5182,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "verification_pkey",
       "schema": "public",
@@ -5359,10 +5191,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "feedId",
-        "hash"
-      ],
+      "columns": ["feedId", "hash"],
       "nullsNotDistinct": false,
       "name": "articles_feed_id_hash_unique",
       "entityType": "uniques",
@@ -5371,9 +5200,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "hash"
-      ],
+      "columns": ["hash"],
       "nullsNotDistinct": false,
       "name": "articles_hash_unique",
       "entityType": "uniques",
@@ -5382,9 +5209,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "name": "articles_id_unique",
       "entityType": "uniques",
@@ -5393,9 +5218,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "minifluxId"
-      ],
+      "columns": ["minifluxId"],
       "nullsNotDistinct": false,
       "name": "articles_minifluxId_unique",
       "entityType": "uniques",
@@ -5404,9 +5227,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "name": "feeds_id_unique",
       "entityType": "uniques",
@@ -5415,9 +5236,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "minifluxId"
-      ],
+      "columns": ["minifluxId"],
       "nullsNotDistinct": false,
       "name": "feeds_minifluxId_unique",
       "entityType": "uniques",
@@ -5426,9 +5245,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "url"
-      ],
+      "columns": ["url"],
       "nullsNotDistinct": false,
       "name": "feeds_url_unique",
       "entityType": "uniques",
@@ -5437,9 +5254,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "name": "folders_id_unique",
       "entityType": "uniques",
@@ -5448,9 +5263,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "minifluxId"
-      ],
+      "columns": ["minifluxId"],
       "nullsNotDistinct": false,
       "name": "folders_minifluxId_unique",
       "entityType": "uniques",
@@ -5459,10 +5272,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "name",
-        "userId"
-      ],
+      "columns": ["name", "userId"],
       "nullsNotDistinct": false,
       "name": "folders_name_userId_unique",
       "entityType": "uniques",
@@ -5471,10 +5281,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "userId",
-        "feedId"
-      ],
+      "columns": ["userId", "feedId"],
       "nullsNotDistinct": false,
       "name": "subscriptions_userId_feedId_unique",
       "entityType": "uniques",
@@ -5483,9 +5290,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nullsNotDistinct": false,
       "name": "oauth_access_token_token_key",
       "schema": "public",
@@ -5494,9 +5299,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "nullsNotDistinct": false,
       "name": "oauth_client_client_id_key",
       "schema": "public",
@@ -5505,9 +5308,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nullsNotDistinct": false,
       "name": "oauth_refresh_token_token_key",
       "schema": "public",
@@ -5516,9 +5317,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "identifier"
-      ],
+      "columns": ["identifier"],
       "nullsNotDistinct": false,
       "name": "oauth_resource_identifier_key",
       "schema": "public",
@@ -5527,9 +5326,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nullsNotDistinct": false,
       "name": "session_token_key",
       "schema": "public",
@@ -5538,9 +5335,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nullsNotDistinct": false,
       "name": "user_email_key",
       "schema": "public",

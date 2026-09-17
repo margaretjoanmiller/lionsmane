@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { FetcherService } from './fetcher.service.js';
 
 describe('FetcherService', () => {
