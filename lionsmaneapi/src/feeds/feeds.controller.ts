@@ -7,10 +7,14 @@ import { Get } from '@nestjs/common';
 import { Query } from '@nestjs/common';
 import { ParseBoolPipe } from '@nestjs/common';
 import { DefaultValuePipe } from '@nestjs/common';
+import { Param } from '@nestjs/common';
+import { Patch } from '@nestjs/common';
 import { Session } from '@thallesp/nestjs-better-auth';
+import { z } from 'zod';
 
 import { type SessionObject } from '../lib/auth.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
+import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
 import { FeedsService } from './feeds.service.js';
 
 @UseInterceptors(StandardSchemaSerializerInterceptor)
@@ -28,6 +32,23 @@ export class FeedsController {
 
   @Post('')
   async newFeed(@Body({ schema: newFeedSchema }) body: NewFeed, @Session() session: SessionObject) {
-    return await this.feedService.newFeed(body, session.user.id);
+    return this.feedService.newFeed(body, session.user.id);
+  }
+
+  @Get(':id')
+  async getFeed(
+    @Session() session: SessionObject,
+    @Param('id', { schema: z.uuidv7() }) id: string,
+  ) {
+    return this.feedService.getSubscription(id, session.user.id);
+  }
+
+  @Patch(':id')
+  async updateFeed(
+    @Session() session: SessionObject,
+    @Param('id', { schema: z.uuidv7() }) id: string,
+    @Body({ schema: updateFeedSchema }) body: UpdateFeed,
+  ) {
+    return this.feedService.updateFeed(id, session.user.id, body.folderName);
   }
 }

@@ -38,6 +38,8 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
+  app.enableShutdownHooks();
+
   await app.listen(process.env.PORT ?? 4000);
 }
 await bootstrap();

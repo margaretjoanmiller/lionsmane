@@ -1,22 +1,34 @@
+import { createHash } from 'node:crypto';
+
 import { Readability } from '@mozilla/readability';
 import { isAfter } from 'date-fns';
+import { subWeeks } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
+import { and } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { AtomFeed } from 'feedsmith';
 import { RssFeed } from 'feedsmith';
 import { JsonFeed } from 'feedsmith';
 import { RdfFeed } from 'feedsmith';
+import { JSDOM } from 'jsdom';
+import { pipe } from 'remeda';
+import { map } from 'remeda';
+import { find } from 'remeda';
 import { isDefined } from 'ts-extras';
 import { isPresent } from 'ts-extras';
 import { isPropertyDefined } from 'ts-extras';
 import { Merge } from 'type-fest';
 
 import { NewArticle } from '../articles/articles.js';
+import { DbTx } from '../db.js';
+import { feeds, folders, subscriptions } from '../drizzle/schema.js';
 import {
   extractAtomImage,
   extractJsonImage,
   extractRdfImage,
   extractRssImage,
 } from '../fetcher/image.js';
+import { FeedOut } from './dto/feedOut.zod.js';
 
 export interface ParsedEnclosure {
   url: string;

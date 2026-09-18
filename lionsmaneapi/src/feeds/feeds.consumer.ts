@@ -4,13 +4,13 @@ import { OnWorkerEvent } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 
-import { FetcherService } from '../fetcher/fetcher.service.js';
+import { FeedsService } from './feeds.service.js';
 
 export type FeedJob = { type: 'fetch'; feedId: string };
 
 @Processor('feeds')
 export class FeedsConsumer extends WorkerHost {
-  constructor(private readonly fetcher: FetcherService) {
+  constructor(private readonly feedService: FeedsService) {
     super();
   }
 
@@ -20,7 +20,7 @@ export class FeedsConsumer extends WorkerHost {
     switch (job.data.type) {
       case 'fetch': {
         const controller = new AbortController();
-        await this.fetcher.extractArticlesFromFeed(job.data.feedId, controller);
+        await this.feedService.extractArticlesFromFeed(job.data.feedId, controller);
         break;
       }
       default: {
