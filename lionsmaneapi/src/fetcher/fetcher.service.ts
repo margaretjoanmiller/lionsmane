@@ -63,7 +63,6 @@ export class FetcherService {
           ...(lastModified ? { 'If-Modified-Since': lastModified } : {}),
         },
         timeout: 5000,
-        retry: 5,
         // redirect: 'manual',
         signal: controller.signal,
       });

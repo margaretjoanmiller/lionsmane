@@ -1,3 +1,4 @@
+import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -10,11 +11,11 @@ import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
-import { DbModule } from './db/db.module.js';
 import { FeedsModule } from './feeds/feeds.module.js';
 import { FetcherModule } from './fetcher/fetcher.module.js';
 import { FetcherService } from './fetcher/fetcher.service.js';
 import { auth } from './lib/auth.js';
+import config from './mikro-orm.config.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { auth } from './lib/auth.js';
         rawBody: true,
       },
     }),
+    MikroOrmModule.forRoot(config),
     ThrottlerModule.forRoot({
       throttlers: [
         {
@@ -46,7 +48,6 @@ import { auth } from './lib/auth.js';
       }),
       inject: [ConfigService],
     }),
-    DbModule,
     FeedsModule,
     FetcherModule,
     ArticlesModule,

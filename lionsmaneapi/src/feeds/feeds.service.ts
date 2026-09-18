@@ -1,3 +1,7 @@
+import { EntityRepository } from '@mikro-orm/core';
+import { EntityManager } from '@mikro-orm/core';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { InjectRepository } from '@mikro-orm/nestjs';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { BadRequestException } from '@nestjs/common';
@@ -19,9 +23,11 @@ import { isPresent } from 'ts-extras';
 import { match } from 'ts-pattern';
 import { P } from 'ts-pattern';
 
-import { type DB } from '../db.js';
-import { InjectDb } from '../db/db.provider.js';
-import { articles, enclosures, feeds, folders, subscriptions } from '../drizzle/schema.js';
+import { Articles } from '../entities/Articles.js';
+import { User } from '../entities/auth/user.js';
+import { Feeds } from '../entities/Feeds.js';
+import { Folders } from '../entities/Folders.js';
+import { Subscriptions } from '../entities/Subscriptions.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { FeedOut } from './dto/feedOut.zod.js';
 import { NewFeed } from './dto/newFeed.zod.js';
@@ -29,6 +35,7 @@ import { FeedJob } from './feeds.consumer.js';
 import {
   assignFolderToSubscription,
   cleanRaw,
+  hashSource,
   parseArticlesAtom,
   parseArticlesJson,
   parseArticlesRdf,
@@ -40,7 +47,13 @@ import {
 @Injectable()
 export class FeedsService {
   constructor(
-    @InjectDb() private readonly db: DB,
+    @InjectRepository(Feeds)
+    private readonly feedRepo: EntityRepository<Feeds>,
+    @InjectRepository(Subscriptions)
+    private readonly subscriptionRepo: EntityRepository<Subscriptions>,
+    @InjectRepository(Articles)
+    private readonly articleRepo: EntityRepository<Articles>,
+    private readonly em: EntityManager,
     @InjectQueue('feeds') private feedQueue: Queue<FeedJob>,
     private readonly fetcher: FetcherService,
   ) {}
@@ -48,35 +61,38 @@ export class FeedsService {
   private readonly logger = new Logger(FeedsService.name);
 
   async extractArticlesFromFeed(feedId: string, controller: AbortController) {
-    const feed = await this.db.query.feeds.findFirst({
-      where: {
-        id: feedId,
-      },
+    const feed = await this.feedRepo.findOneOrFail({
+      id: feedId,
     });
-    if (!feed) {
-      throw new NotFoundException('Feed not found');
-    }
 
     const feedXml = await this.fetcher.safeFetch(
       feed.url,
       controller,
-      feed.etag_header,
-      feed.last_modified_header,
+      feed.etagHeader,
+      feed.lastModifiedHeader,
     );
 
     if (feedXml.text === 'Not-Modified') {
-      await this.db.update(feeds).set({ lastChecked: new Date() }).where(eq(feeds.id, feedId));
+      feed.lastChecked = new Date();
+      await this.em.flush();
       return [];
     }
 
     const feedEtag = feedXml.etag;
     const feedLastModified = feedXml.lastModified;
 
+    if (feedEtag) {
+      feed.etagHeader = feedEtag;
+    }
+    if (feedLastModified) {
+      feed.lastModifiedHeader = feedLastModified;
+    }
+
     const parsedFeed = parseFeed(feedXml.text, {
       parseDateFn: (raw) => new Date(raw),
     });
 
-    const arts = match(parsedFeed)
+    const articles = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) =>
         f.entries ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id) : [],
       )
@@ -91,83 +107,82 @@ export class FeedsService {
       )
       .exhaustive();
 
-    const artEntities: Array<typeof articles.$inferSelect> = [];
+    const artEntities: Array<Articles> = [];
 
-    const newArticles = await this.filterExisting(arts, feed.id);
+    const newArticles = await this.filterExisting(articles, feed.id);
 
     for (const art of newArticles) {
       const cleanedArt = cleanRaw(art.article);
 
-      // onConflictDoNothing guards against duplicate hashes, both within this
-      // batch (a feed repeating an item) and against concurrent inserts.
-      const [a] = await this.db
-        .insert(articles)
-        .values({
-          ...art.article,
-          readableHtml: cleanedArt.htmlContent,
-          readableText: cleanedArt.textContent,
-          description: cleanedArt.cleanDescription,
-        })
-        .onConflictDoNothing({ target: articles.hash })
-        .returning();
-
-      if (!a) {
-        continue;
-      }
-      const en = art.enclosures.map((e) => ({ ...e, entryId: a.minifluxId }));
-      if (en.length > 0) await this.db.insert(enclosures).values(en);
+      const a = this.articleRepo.create({
+        ...art.article,
+        readableHtml: cleanedArt.htmlContent,
+        readableText: cleanedArt.textContent,
+        description: cleanedArt.cleanDescription,
+        enclosuresCollection: art.enclosures,
+      });
       artEntities.push(a);
     }
 
-    await this.db
-      .update(feeds)
-      .set({
-        lastChecked: new Date(),
-        ...(feedEtag ? { etag_header: feedEtag } : {}),
-        ...(feedLastModified ? { last_modified_header: feedLastModified } : {}),
-      })
-      .where(eq(feeds.id, feedId));
+    feed.lastChecked = new Date();
+
+    try {
+      await this.em.flush();
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException) {
+        // A concurrent job for the same feed won the race on one hash.
+        // Fall back to per-article inserts so the rest of the batch survives.
+        await this.persistIndividually(artEntities);
+      } else {
+        throw err;
+      }
+    }
 
     return artEntities;
   }
 
+  private async persistIndividually(entities: Array<Articles>) {
+    for (const entity of entities) {
+      try {
+        this.em.persist(entity);
+        await this.em.flush();
+      } catch (err) {
+        if (err instanceof UniqueConstraintViolationException) {
+          this.em.remove(entity);
+        } else {
+          throw err;
+        }
+      }
+    }
+  }
+
   private async filterExisting(
-    arts: Array<ParsedItem>,
+    articles: Array<ParsedItem>,
     feedId: string,
   ): Promise<Array<ParsedItem>> {
-    const hashes = arts.map((a) => a.article.hash).filter(isPresent);
+    const hashes = articles.map((a) => a.article.hash).filter(isPresent);
     if (hashes.length === 0) return [];
 
-    const existing = await this.db
-      .select({ hash: articles.hash })
-      .from(articles)
-      .where(and(eq(articles.feedId, feedId), inArray(articles.hash, hashes)));
+    const existing = await this.articleRepo.find({ feedId, hash: { $in: hashes } });
+    const existingHashes = new Set(existing.map((a) => a.hash));
 
-    const existingHashes = new Set(existing.map((e) => e.hash));
-    const seenInBatch = new Set<string>();
-
-    return arts.filter((a) => {
-      const hash = a.article.hash;
-      if (!hash || existingHashes.has(hash) || seenInBatch.has(hash)) return false;
-      seenInBatch.add(hash);
-      return true;
-    });
+    return articles.filter((a) => a.article.hash && !existingHashes.has(a.article.hash));
   }
 
   async newFeed(nf: NewFeed, userId: string): Promise<FeedOut> {
-    const feedUrl = new URL(nf.url).toString();
+    const user = await this.em.findOneOrFail(User, {
+      id: userId,
+    });
 
-    const existing = await this.db.query.feeds.findFirst({
-      where: {
-        url: feedUrl,
-      },
+    const existing = await this.feedRepo.findOne({
+      url: new URL(nf.url).toString(),
     });
 
     if (existing) {
-      const existingSub = await this.db.query.subscriptions.findFirst({
+      const existingSub = await this.subscriptionRepo.findAll({
         where: {
-          userId,
-          feedId: existing.id,
+          user,
+          feed: existing,
         },
       });
 
@@ -176,191 +191,160 @@ export class FeedsService {
       }
     }
 
-    const parsedFeed = existing ? null : await this.normalizeAndFetchFeed(feedUrl);
+    if (!existing) {
+      const parsedFeed = await this.normalizeAndFetchFeed(nf.url);
 
-    const { feed, created } = await this.db.transaction(async (tx) => {
-      let feed = existing;
+      const newFeed = this.feedRepo.create({
+        ...parsedFeed,
+        categories: [],
+        itunes: null,
+        youtube: null,
+      });
 
-      if (!feed) {
-        // Another request may have inserted the same feed URL between the check
-        // above and this transaction.
-        const [inserted] = await tx
-          .insert(feeds)
-          .values(parsedFeed!)
-          .onConflictDoNothing({ target: feeds.url })
-          .returning();
+      const newSub = this.subscriptionRepo.create({
+        feed: newFeed,
+        user,
+      });
+      await this.em.flush();
 
-        feed =
-          inserted ??
-          (await tx.query.feeds.findFirst({
-            where: { url: feedUrl },
-          }));
+      if (nf.folderName) {
+        const folder = await this.em.findOne(Folders, {
+          name: nf.folderName,
+          userId,
+        });
 
-        if (!feed) {
-          throw new InternalServerErrorException('Failed to create feed');
+        if (!folder) {
+          this.em.create(Folders, {
+            name: nf.folderName,
+            userId,
+            subscriptionsCollection: [newSub],
+          });
+          await this.em.flush();
+        } else {
+          folder.subscriptionsCollection.add(newSub);
+          await this.em.flush();
         }
       }
 
-      await tx
-        .insert(subscriptions)
-        .values({
-          feedId: feed.id,
-          userId,
-        })
-        .onConflictDoNothing({ target: [subscriptions.userId, subscriptions.feedId] });
-
-      if (nf.folderName) {
-        await assignFolderToSubscription(tx, feed.id, userId, nf.folderName);
-      }
-
-      return { feed, created: !existing };
-    });
-
-    // Enqueue only after the transaction has committed so the worker never
-    // looks up a feed that doesn't exist yet.
-    if (created) {
-      this.logger.log('Created!');
       await this.feedQueue.add(
-        `initial${feed.id}`,
+        `initial${newFeed.id}`,
         {
           type: 'fetch',
-          feedId: feed.id,
+          feedId: newFeed.id,
         },
         {
-          jobId: `initial${feed.id}`,
+          jobId: `initial${newFeed.id}`,
         },
       );
-    }
 
-    return serializeFeed(feed);
+      return serializeFeed(newSub);
+    } else {
+      const newSub = this.subscriptionRepo.create({
+        feed: existing,
+        user,
+      });
+      await this.em.flush();
+
+      if (nf.folderName) {
+        const folder = await this.em.findOne(Folders, {
+          name: nf.folderName,
+          userId,
+        });
+
+        if (!folder) {
+          this.em.create(Folders, {
+            name: nf.folderName,
+            userId,
+            subscriptionsCollection: [newSub],
+          });
+          await this.em.flush();
+        } else {
+          folder.subscriptionsCollection.add(newSub);
+          await this.em.flush();
+        }
+      }
+
+      return serializeFeed(newSub);
+    }
   }
 
   async deleteSubscription(feedId: string, userId: string) {
-    await this.db
-      .delete(subscriptions)
-      .where(and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)));
+    await this.subscriptionRepo.nativeDelete({
+      feed: feedId,
+      user: userId,
+    });
   }
 
-  async getSubscriptions(userId: string, options?: { foldered: boolean | undefined }) {
-    if (options?.foldered === true) {
-      this.logger.log('Foldered');
-      const subs = await this.db.query.subscriptions.findMany({
-        where: {
-          userId,
-          folderId: {
-            isNotNull: true,
-          },
-        },
-        with: {
-          feed: true,
-        },
-      });
-      return subs.map((sub) => serializeFeed(sub.feed!));
-    } else if (options?.foldered === false) {
-      this.logger.log('Un-Foldered');
-      const subs = await this.db.query.subscriptions.findMany({
-        where: {
-          userId,
-          folderId: {
-            isNull: true,
-          },
-        },
-        with: {
-          feed: true,
-        },
-      });
-      return subs.map((sub) => serializeFeed(sub.feed!));
-    } else {
-      this.logger.log('default');
-      const subs = await this.db.query.subscriptions.findMany({
-        where: {
-          userId,
-        },
-        with: {
-          feed: true,
-        },
-      });
-      return subs.map((sub) => serializeFeed(sub.feed!));
-    }
+  async getSubscriptions(userId: string, options?: { foldered?: boolean | undefined }) {
+    const folderFilter =
+      options?.foldered === false
+        ? { folderId: null }
+        : options?.foldered === true
+          ? { folderId: { $ne: null } }
+          : {};
+
+    const subs = await this.subscriptionRepo.find(
+      {
+        user: userId,
+        ...folderFilter,
+      },
+      {
+        populate: ['feed'],
+      },
+    );
+    return subs.map(serializeFeed);
   }
 
   async getSubscription(feedId: string, userId: string): Promise<FeedOut> {
-    const sub = await this.db.query.subscriptions.findFirst({
-      where: {
-        feedId,
-        userId,
+    const sub = await this.subscriptionRepo.findOneOrFail(
+      {
+        user: userId,
+        feed: feedId,
       },
-      with: {
-        feed: true,
-      },
-    });
-    if (!sub) {
-      throw new NotFoundException('Subscription not found');
-    }
+      { populate: ['feed'] },
+    );
 
-    return serializeFeed(sub.feed!);
+    return serializeFeed(sub);
   }
 
   async updateFeed(feedId: string, userId: string, folderName: string | null) {
-    const sub = await this.db.query.subscriptions.findFirst({
-      where: {
-        feedId,
-        userId,
+    const sub = await this.subscriptionRepo.findOneOrFail(
+      {
+        feed: feedId,
+        user: userId,
       },
-      with: {
-        feed: true,
-      },
-    });
-    if (!sub) {
-      throw new NotFoundException('Subscription not found');
-    }
+      { populate: ['feed'] },
+    );
 
     if (folderName) {
-      const folder = await this.db.query.folders.findFirst({
-        where: {
-          name: folderName,
-          userId,
-        },
+      const folder = await this.em.findOne(Folders, {
+        name: folderName,
+        userId,
       });
 
       if (folder) {
-        await this.db
-          .update(subscriptions)
-          .set({
-            folderId: folder.id,
-          })
-          .where(eq(subscriptions.id, sub.id));
-      } else {
-        const [newFolder] = await this.db
-          .insert(folders)
-          .values({
-            name: folderName,
-            userId,
-          })
-          .returning();
+        sub.folderId = folder;
 
-        if (!newFolder) {
-          throw new Error('Failed to create folder');
-        }
-        await this.db
-          .update(subscriptions)
-          .set({
-            folderId: newFolder.id,
-          })
-          .where(eq(subscriptions.id, sub.id));
+        await this.em.flush();
+      } else {
+        const newFolder = this.em.create(Folders, {
+          name: folderName,
+          userId,
+          subscriptionsCollection: [sub],
+        });
+
+        sub.folderId = newFolder;
+        await this.em.flush();
       }
     } else {
-      await this.db
-        .update(subscriptions)
-        .set({
-          folderId: null,
-        })
-        .where(eq(subscriptions.id, sub.id));
+      sub.folderId = null;
+      await this.em.flush();
     }
+
     return sub.feed;
   }
 
-  async normalizeAndFetchFeed(url: string): Promise<typeof feeds.$inferInsert> {
+  async normalizeAndFetchFeed(url: string) {
     const urlObj = new URL(url);
 
     const controller = new AbortController();
