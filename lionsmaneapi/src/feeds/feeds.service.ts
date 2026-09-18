@@ -8,6 +8,7 @@ import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { and } from 'drizzle-orm';
 import { eq } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { parseFeed } from 'feedsmith';
 import { AtomFeed } from 'feedsmith';
 import { RssFeed } from 'feedsmith';
@@ -20,11 +21,21 @@ import { P } from 'ts-pattern';
 
 import { type DB } from '../db.js';
 import { InjectDb } from '../db/db.provider.js';
-import { feeds, folders, subscriptions } from '../drizzle/schema.js';
+import { articles, enclosures, feeds, folders, subscriptions } from '../drizzle/schema.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { FeedOut } from './dto/feedOut.zod.js';
 import { NewFeed } from './dto/newFeed.zod.js';
 import { FeedJob } from './feeds.consumer.js';
+import {
+  assignFolderToSubscription,
+  cleanRaw,
+  parseArticlesAtom,
+  parseArticlesJson,
+  parseArticlesRdf,
+  parseArticlesRss,
+  ParsedItem,
+  serializeFeed,
+} from './feeds.utils.js';
 
 @Injectable()
 export class FeedsService {
