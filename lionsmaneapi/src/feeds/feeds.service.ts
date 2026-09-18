@@ -18,7 +18,7 @@ import { isPresent } from 'ts-extras';
 import { match } from 'ts-pattern';
 import { P } from 'ts-pattern';
 
-import { DbTx, type DB } from '../db.js';
+import { type DB } from '../db.js';
 import { InjectDb } from '../db/db.provider.js';
 import { feeds, folders, subscriptions } from '../drizzle/schema.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
@@ -26,47 +26,6 @@ import { FeedOut } from './dto/feedOut.zod.js';
 import { NewFeed } from './dto/newFeed.zod.js';
 import { FeedJob } from './feeds.consumer.js';
 
-function serializeFeed(feed: typeof feeds.$inferSelect): FeedOut {
-  return {
-    ...feed,
-    lastChecked: feed.lastChecked.toISOString(),
-    updated: feed.updated?.toISOString(),
-  };
-}
-async function assignFolderToSubscription(
-  tx: DbTx,
-  feedId: string,
-  userId: string,
-  folderName: string,
-): Promise<void> {
-  const folder =
-    (await tx.query.folders.findFirst({
-      where: {
-        name: folderName,
-        userId,
-      },
-    })) ??
-    (
-      await tx
-        .insert(folders)
-        .values({
-          name: folderName,
-          userId,
-        })
-        .returning()
-    ).at(0);
-
-  if (!folder) {
-    throw new Error('Failed to create folder');
-  }
-
-  await tx
-    .update(subscriptions)
-    .set({
-      folderId: folder.id,
-    })
-    .where(and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)));
-}
 @Injectable()
 export class FeedsService {
   constructor(
@@ -76,6 +35,113 @@ export class FeedsService {
   ) {}
 
   private readonly logger = new Logger(FeedsService.name);
+
+  async extractArticlesFromFeed(feedId: string, controller: AbortController) {
+    const feed = await this.db.query.feeds.findFirst({
+      where: {
+        id: feedId,
+      },
+    });
+    if (!feed) {
+      throw new NotFoundException('Feed not found');
+    }
+
+    const feedXml = await this.fetcher.safeFetch(
+      feed.url,
+      controller,
+      feed.etag_header,
+      feed.last_modified_header,
+    );
+
+    if (feedXml.text === 'Not-Modified') {
+      await this.db.update(feeds).set({ lastChecked: new Date() }).where(eq(feeds.id, feedId));
+      return [];
+    }
+
+    const feedEtag = feedXml.etag;
+    const feedLastModified = feedXml.lastModified;
+
+    const parsedFeed = parseFeed(feedXml.text, {
+      parseDateFn: (raw) => new Date(raw),
+    });
+
+    const arts = match(parsedFeed)
+      .with({ format: 'atom', feed: P.select() }, (f) =>
+        f.entries ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id) : [],
+      )
+      .with({ format: 'rss', feed: P.select() }, (f) =>
+        f.items ? parseArticlesRss(f.items, feed.lastChecked, feed.id) : [],
+      )
+      .with({ format: 'json', feed: P.select() }, (f) =>
+        f.items ? parseArticlesJson(f.items, feed.lastChecked, feed.id) : [],
+      )
+      .with({ format: 'rdf', feed: P.select() }, (f) =>
+        f.items ? parseArticlesRdf(f.items, feed.lastChecked, feed.id) : [],
+      )
+      .exhaustive();
+
+    const artEntities: Array<typeof articles.$inferSelect> = [];
+
+    const newArticles = await this.filterExisting(arts, feed.id);
+
+    for (const art of newArticles) {
+      const cleanedArt = cleanRaw(art.article);
+
+      // onConflictDoNothing guards against duplicate hashes, both within this
+      // batch (a feed repeating an item) and against concurrent inserts.
+      const [a] = await this.db
+        .insert(articles)
+        .values({
+          ...art.article,
+          readableHtml: cleanedArt.htmlContent,
+          readableText: cleanedArt.textContent,
+          description: cleanedArt.cleanDescription,
+        })
+        .onConflictDoNothing({ target: articles.hash })
+        .returning();
+
+      if (!a) {
+        continue;
+      }
+      const en = art.enclosures.map((e) => ({ ...e, entryId: a.minifluxId }));
+      if (en.length > 0) await this.db.insert(enclosures).values(en);
+      artEntities.push(a);
+    }
+
+    await this.db
+      .update(feeds)
+      .set({
+        lastChecked: new Date(),
+        ...(feedEtag ? { etag_header: feedEtag } : {}),
+        ...(feedLastModified ? { last_modified_header: feedLastModified } : {}),
+      })
+      .where(eq(feeds.id, feedId));
+
+    return artEntities;
+  }
+
+  private async filterExisting(
+    arts: Array<ParsedItem>,
+    feedId: string,
+  ): Promise<Array<ParsedItem>> {
+    const hashes = arts.map((a) => a.article.hash).filter(isPresent);
+    if (hashes.length === 0) return [];
+
+    const existing = await this.db
+      .select({ hash: articles.hash })
+      .from(articles)
+      .where(and(eq(articles.feedId, feedId), inArray(articles.hash, hashes)));
+
+    const existingHashes = new Set(existing.map((e) => e.hash));
+    const seenInBatch = new Set<string>();
+
+    return arts.filter((a) => {
+      const hash = a.article.hash;
+      if (!hash || existingHashes.has(hash) || seenInBatch.has(hash)) return false;
+      seenInBatch.add(hash);
+      return true;
+    });
+  }
 
   async newFeed(nf: NewFeed, userId: string): Promise<FeedOut> {
     const feedUrl = new URL(nf.url).toString();
