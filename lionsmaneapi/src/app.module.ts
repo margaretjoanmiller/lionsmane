@@ -1,7 +1,11 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { LoggerModule } from 'nestjs-pino';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -14,6 +18,8 @@ import { auth } from './lib/auth.js';
 
 @Module({
   imports: [
+    ConfigModule.forRoot(),
+    LoggerModule.forRoot(),
     AuthModule.forRoot({
       auth,
       bodyParser: {
@@ -29,6 +35,16 @@ import { auth } from './lib/auth.js';
           limit: 10,
         },
       ],
+    }),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        connection: {
+          host: configService.get('QUEUE_HOST', 'localhost'),
+          port: configService.get<number>('QUEUE_PORT', 6379),
+        },
+      }),
+      inject: [ConfigService],
     }),
     DbModule,
     FeedsModule,

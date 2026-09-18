@@ -3,12 +3,14 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder } from '@nestjs/swagger';
 import { SwaggerModule } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
+import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bodyParser: false,
+    bufferLogs: true,
   });
 
   app.useGlobalPipes(
@@ -33,6 +35,9 @@ async function bootstrap() {
       url: '/api-json',
     }),
   );
+
+  app.useLogger(app.get(Logger));
+
   await app.listen(process.env.PORT ?? 4000);
 }
 await bootstrap();

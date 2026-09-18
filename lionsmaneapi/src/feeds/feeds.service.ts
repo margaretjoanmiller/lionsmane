@@ -1,8 +1,10 @@
+import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { BadRequestException } from '@nestjs/common';
 import { InternalServerErrorException } from '@nestjs/common';
 import { NotFoundException } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
+import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { and } from 'drizzle-orm';
 import { eq } from 'drizzle-orm';
@@ -22,6 +24,7 @@ import { feeds, folders, subscriptions } from '../drizzle/schema.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { FeedOut } from './dto/feedOut.zod.js';
 import { NewFeed } from './dto/newFeed.zod.js';
+import { FeedJob } from './feeds.consumer.js';
 
 function serializeFeed(feed: typeof feeds.$inferSelect): FeedOut {
   return {
@@ -68,6 +71,7 @@ async function assignFolderToSubscription(
 export class FeedsService {
   constructor(
     @InjectDb() private readonly db: DB,
+    @InjectQueue('feeds') private feedQueue: Queue<FeedJob>,
     private readonly fetcher: FetcherService,
   ) {}
 
@@ -139,16 +143,16 @@ export class FeedsService {
     // looks up a feed that doesn't exist yet.
     if (created) {
       this.logger.log('Created!');
-      // await feedQueue.add(
-      //   `initial${feed.id}`,
-      //   {
-      //     type: 'fetch',
-      //     feedId: feed.id,
-      //   },
-      //   {
-      //     jobId: `initial${feed.id}`,
-      //   },
-      // );
+      await this.feedQueue.add(
+        `initial${feed.id}`,
+        {
+          type: 'fetch',
+          feedId: feed.id,
+        },
+        {
+          jobId: `initial${feed.id}`,
+        },
+      );
     }
 
     return serializeFeed(feed);
