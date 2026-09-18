@@ -13,10 +13,14 @@ export const FeedsSchema = defineEntity({
     title: p.text(),
     subtitle: p.text().nullable(),
     url: p.text(),
-    siteUrl: p.string().length(256),
+    siteUrl: p.string().length(256).nullable(),
     etagHeader: p.string().length(256).nullable(),
     lastModifiedHeader: p.string().length(256).nullable(),
-    parsingErrorMessage: p.string().name('parsingErrorMessage').length(256).nullable(),
+    parsingErrorMessage: p
+      .string()
+      .name('parsingErrorMessage')
+      .length(256)
+      .nullable(),
     parsingErrorCount: p.integer().name('parsingErrorCount').default(0),
     userAgent: p.string().name('userAgent').length(256).nullable(),
     crawler: p.boolean().default(false),
@@ -28,8 +32,13 @@ export const FeedsSchema = defineEntity({
     favicon: p.string().length(256).nullable(),
     icon: p.string().nullable(),
     articlesCollection: () =>
-      p.oneToMany(Articles).mappedBy('feedId').cascade(Cascade.ALL).orphanRemoval(true),
-    subscriptions: () => p.oneToMany(Subscriptions).mappedBy('feed').cascade(Cascade.ALL),
+      p
+        .oneToMany(Articles)
+        .mappedBy('feedId')
+        .cascade(Cascade.ALL)
+        .orphanRemoval(true),
+    subscriptions: () =>
+      p.oneToMany(Subscriptions).mappedBy('feed').cascade(Cascade.ALL),
   },
   indexes: [{ properties: ['url'] }, { properties: ['lastChecked'] }],
 });

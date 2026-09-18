@@ -1,9 +1,9 @@
 import { defineEntity, p, type InferEntity } from '@mikro-orm/core';
 
-import { OauthClient } from './oauth-client';
-import { OauthRefreshToken } from './oauth-refresh-token';
-import { Session } from './session';
-import { User } from './user';
+import { OauthClient } from './oauth-client.js';
+import { OauthRefreshToken } from './oauth-refresh-token.js';
+import { Session } from './session.js';
+import { User } from './user.js';
 
 export const OauthAccessToken = defineEntity({
   name: 'OauthAccessToken',
@@ -14,17 +14,32 @@ export const OauthAccessToken = defineEntity({
     clientId: p
       .manyToOne(OauthClient)
       .mapToPk()
-      .referenceColumnName('clientId')
+      .referenceColumnName('client_id')
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),
-    sessionId: p.manyToOne(Session).mapToPk().deleteRule('set null').nullable().index(),
-    userId: p.manyToOne(User).mapToPk().deleteRule('cascade').nullable().index(),
+    sessionId: p
+      .manyToOne(Session)
+      .mapToPk()
+      .deleteRule('set null')
+      .nullable()
+      .index(),
+    userId: p
+      .manyToOne(User)
+      .mapToPk()
+      .deleteRule('cascade')
+      .nullable()
+      .index(),
     referenceId: p.text().nullable(),
     authorizationCodeId: p.string().nullable().index(),
     resources: p.text().nullable(),
     requestedUserInfoClaims: p.text().nullable(),
-    refreshId: p.manyToOne(OauthRefreshToken).mapToPk().deleteRule('cascade').nullable().index(),
+    refreshId: p
+      .manyToOne(OauthRefreshToken)
+      .mapToPk()
+      .deleteRule('cascade')
+      .nullable()
+      .index(),
     expiresAt: p.datetime(),
     createdAt: p.datetime(),
     revoked: p.datetime().nullable(),

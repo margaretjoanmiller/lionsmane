@@ -6,9 +6,15 @@ import { User } from './User.js';
 export const UserArticleStatesSchema = defineEntity({
   name: 'UserArticleStates',
   properties: {
-    userId: () => p.manyToOne(User).primary().ref().name('userId').updateRule('no action'),
+    userId: () =>
+      p.manyToOne(User).primary().ref().name('userId').updateRule('no action'),
     articleId: () =>
-      p.manyToOne(Articles).primary().ref().name('articleId').updateRule('no action'),
+      p
+        .manyToOne(Articles)
+        .primary()
+        .ref()
+        .name('articleId')
+        .updateRule('no action'),
     isRead: p.boolean().name('isRead'),
     isStarred: p.boolean().name('isStarred'),
     isBlurred: p.boolean().name('isBlurred'),

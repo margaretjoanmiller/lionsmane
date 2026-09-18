@@ -10,9 +10,6 @@ import { NotFoundException } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
-import { and } from 'drizzle-orm';
-import { eq } from 'drizzle-orm';
-import { inArray } from 'drizzle-orm';
 import { parseFeed } from 'feedsmith';
 import { AtomFeed } from 'feedsmith';
 import { RssFeed } from 'feedsmith';
@@ -94,7 +91,9 @@ export class FeedsService {
 
     const articles = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) =>
-        f.entries ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id) : [],
+        f.entries
+          ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id)
+          : [],
       )
       .with({ format: 'rss', feed: P.select() }, (f) =>
         f.items ? parseArticlesRss(f.items, feed.lastChecked, feed.id) : [],
@@ -163,10 +162,15 @@ export class FeedsService {
     const hashes = articles.map((a) => a.article.hash).filter(isPresent);
     if (hashes.length === 0) return [];
 
-    const existing = await this.articleRepo.find({ feedId, hash: { $in: hashes } });
+    const existing = await this.articleRepo.find({
+      feedId,
+      hash: { $in: hashes },
+    });
     const existingHashes = new Set(existing.map((a) => a.hash));
 
-    return articles.filter((a) => a.article.hash && !existingHashes.has(a.article.hash));
+    return articles.filter(
+      (a) => a.article.hash && !existingHashes.has(a.article.hash),
+    );
   }
 
   async newFeed(nf: NewFeed, userId: string): Promise<FeedOut> {
@@ -187,16 +191,21 @@ export class FeedsService {
       });
 
       if (existingSub) {
-        throw new BadRequestException('You are already subscribed to that feed');
+        throw new BadRequestException(
+          'You are already subscribed to that feed',
+        );
       }
     }
 
     if (!existing) {
       const parsedFeed = await this.normalizeAndFetchFeed(nf.url);
 
+      const cats: string[] = parsedFeed.categories ?? [];
+
       const newFeed = this.feedRepo.create({
         ...parsedFeed,
-        categories: [],
+        siteUrl: parsedFeed.site_url,
+        categories: cats,
         itunes: null,
         youtube: null,
       });
@@ -275,7 +284,10 @@ export class FeedsService {
     });
   }
 
-  async getSubscriptions(userId: string, options?: { foldered?: boolean | undefined }) {
+  async getSubscriptions(
+    userId: string,
+    options?: { foldered?: boolean | undefined },
+  ) {
     const folderFilter =
       options?.foldered === false
         ? { folderId: null }
@@ -356,9 +368,13 @@ export class FeedsService {
     });
 
     return match(parsedFeed)
-      .with({ format: 'atom', feed: P.select() }, (f) => parseAtomFeed(f, urlObj))
+      .with({ format: 'atom', feed: P.select() }, (f) =>
+        parseAtomFeed(f, urlObj),
+      )
       .with({ format: 'rss', feed: P.select() }, (f) => parseRssFeed(f, urlObj))
-      .with({ format: 'json', feed: P.select() }, (f) => parseJsonFeed(f, urlObj))
+      .with({ format: 'json', feed: P.select() }, (f) =>
+        parseJsonFeed(f, urlObj),
+      )
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
   }

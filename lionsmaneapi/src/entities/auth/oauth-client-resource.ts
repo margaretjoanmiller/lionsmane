@@ -1,7 +1,7 @@
 import { defineEntity, p, type InferEntity } from '@mikro-orm/core';
 
-import { OauthClient } from './oauth-client';
-import { OauthResource } from './oauth-resource';
+import { OauthClient } from './oauth-client.js';
+import { OauthResource } from './oauth-resource.js';
 
 export const OauthClientResource = defineEntity({
   name: 'OauthClientResource',
@@ -11,7 +11,7 @@ export const OauthClientResource = defineEntity({
     clientId: p
       .manyToOne(OauthClient)
       .mapToPk()
-      .referenceColumnName('clientId')
+      .referenceColumnName('client_id')
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),

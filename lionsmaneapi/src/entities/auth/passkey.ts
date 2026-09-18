@@ -1,6 +1,6 @@
 import { defineEntity, p, type InferEntity } from '@mikro-orm/core';
 
-import { User } from './user';
+import { User } from './user.js';
 
 export const Passkey = defineEntity({
   name: 'Passkey',

@@ -21,13 +21,18 @@ export class FeedsController {
   @Get('')
   async getFeeds(
     @Session() session: SessionObject,
-    @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered: boolean | undefined,
+    @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered:
+      | boolean
+      | undefined,
   ) {
     return this.feedService.getSubscriptions(session.user.id, { foldered });
   }
 
   @Post('')
-  async newFeed(@Body({ schema: newFeedSchema }) body: NewFeed, @Session() session: SessionObject) {
+  async newFeed(
+    @Body({ schema: newFeedSchema }) body: NewFeed,
+    @Session() session: SessionObject,
+  ) {
     return await this.feedService.newFeed(body, session.user.id);
   }
 }

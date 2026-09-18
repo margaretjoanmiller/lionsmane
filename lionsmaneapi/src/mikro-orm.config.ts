@@ -17,9 +17,11 @@ import { Session } from './entities/auth/session.js';
 import { TwoFactor } from './entities/auth/two-factor.js';
 import { User } from './entities/auth/user.js';
 import { Verification } from './entities/auth/verification.js';
+import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 
 export default defineConfig({
   multipleStatements: true,
+  driver: PostgreSqlDriver,
   extensions: [Migrator],
   discovery: {
     // we need to disable validation for no entities, due to the entity generation
@@ -43,10 +45,10 @@ export default defineConfig({
     TwoFactor,
   ],
   host: process.env.POSTGRES_HOST || 'localhost',
-  user: process.env.POSTGRES_USER,
-  password: process.env.POSTGRES_PASSWORD,
+  user: process.env.POSTGRES_USER || 'lion',
+  password: process.env.POSTGRES_PASSWORD || 'pipgandalf',
   port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
-  dbName: process.env.POSTGRES_DB,
+  dbName: process.env.POSTGRES_DB || 'lion',
   // enable debug mode to log SQL queries and discovery information
   debug: process.env.NODE_ENV !== 'production',
   migrations: {
