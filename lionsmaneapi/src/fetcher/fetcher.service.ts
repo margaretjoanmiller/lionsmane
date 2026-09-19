@@ -5,10 +5,10 @@ import { Injectable } from '@nestjs/common';
 import ipaddr from 'ipaddr.js';
 import ky, { HTTPError } from 'ky';
 
-const USER_AGENT =
-  'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
 @Injectable()
 export class FetcherService {
+  private USER_AGENT =
+    'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
   async dnsCheck(url: URL) {
     const hostname = url.hostname.replace(/^\[|\]$/g, '');
 
@@ -22,7 +22,14 @@ export class FetcherService {
       const range = address.range();
 
       if (
-        ['private', 'loopback', 'linkLocal', 'unspecified', 'multicast', 'reserved'].includes(range)
+        [
+          'private',
+          'loopback',
+          'linkLocal',
+          'unspecified',
+          'multicast',
+          'reserved',
+        ].includes(range)
       ) {
         throw new Error('Blocked address');
       }
@@ -58,7 +65,7 @@ export class FetcherService {
 
       const resp = await ky.get(url, {
         headers: {
-          'User-Agent': USER_AGENT,
+          'User-Agent': this.USER_AGENT,
           ...(etagHeader ? { 'If-None-Match': etagHeader } : {}),
           ...(lastModified ? { 'If-Modified-Since': lastModified } : {}),
         },
@@ -72,7 +79,8 @@ export class FetcherService {
         throw new Error('No body stream');
       }
       const len = resp.headers.get('Content-Length');
-      if (len && Number(len) > 20971520) throw new Error('Content-Length too large');
+      if (len && Number(len) > 20971520)
+        throw new Error('Content-Length too large');
       const chunks: Uint8Array[] = [];
       let total = 0;
       while (true) {
@@ -92,7 +100,11 @@ export class FetcherService {
       };
     } catch (err) {
       if (err instanceof HTTPError && err.response.status === 304) {
-        return { text: 'Not-Modified' as const, etag: null, lastModified: null };
+        return {
+          text: 'Not-Modified' as const,
+          etag: null,
+          lastModified: null,
+        };
       }
       throw err;
     }

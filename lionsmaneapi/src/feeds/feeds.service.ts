@@ -1,15 +1,33 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { BadRequestException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { and, eq, inArray } from 'drizzle-orm';
-import { type AtomFeed, type JsonFeed, parseFeed, type RdfFeed, type RssFeed } from 'feedsmith';
+import {
+  type AtomFeed,
+  type JsonFeed,
+  parseFeed,
+  type RdfFeed,
+  type RssFeed,
+} from 'feedsmith';
 import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
 import { InjectDb } from '../db/db.provider.js';
 import type { DB } from '../db.js';
-import { articles, enclosures, feeds, folders, subscriptions } from '../drizzle/schema.js';
-import type { FetcherService } from '../fetcher/fetcher.service.js';
+import {
+  articles,
+  enclosures,
+  feeds,
+  folders,
+  subscriptions,
+} from '../drizzle/schema.js';
+import { FetcherService } from '../fetcher/fetcher.service.js';
 import type { FeedOut } from './dto/feedOut.zod.js';
 import type { NewFeed } from './dto/newFeed.zod.js';
 import type { FeedJob } from './feeds.consumer.js';
@@ -28,7 +46,7 @@ import {
 export class FeedsService {
   constructor(
     @InjectDb() private readonly db: DB,
-    @InjectQueue('feeds') private feedQueue: Queue<FeedJob>,
+    @InjectQueue('feeds') private readonly feedQueue: Queue<FeedJob>,
     private readonly fetcher: FetcherService,
   ) {}
 
@@ -52,7 +70,10 @@ export class FeedsService {
     );
 
     if (feedXml.text === 'Not-Modified') {
-      await this.db.update(feeds).set({ lastChecked: new Date() }).where(eq(feeds.id, feedId));
+      await this.db
+        .update(feeds)
+        .set({ lastChecked: new Date() })
+        .where(eq(feeds.id, feedId));
       return [];
     }
 
@@ -65,7 +86,9 @@ export class FeedsService {
 
     const arts = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) =>
-        f.entries ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id) : [],
+        f.entries
+          ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id)
+          : [],
       )
       .with({ format: 'rss', feed: P.select() }, (f) =>
         f.items ? parseArticlesRss(f.items, feed.lastChecked, feed.id) : [],
@@ -135,7 +158,8 @@ export class FeedsService {
 
     return arts.filter((a) => {
       const hash = a.article.hash;
-      if (!hash || existingHashes.has(hash) || seenInBatch.has(hash)) return false;
+      if (!hash || existingHashes.has(hash) || seenInBatch.has(hash))
+        return false;
       seenInBatch.add(hash);
       return true;
     });
@@ -159,11 +183,15 @@ export class FeedsService {
       });
 
       if (existingSub) {
-        throw new BadRequestException('You are already subscribed to that feed');
+        throw new BadRequestException(
+          'You are already subscribed to that feed',
+        );
       }
     }
 
-    const parsedFeed = existing ? null : await this.normalizeAndFetchFeed(feedUrl);
+    const parsedFeed = existing
+      ? null
+      : await this.normalizeAndFetchFeed(feedUrl);
 
     const { feed, created } = await this.db.transaction(async (tx) => {
       let feed = existing;
@@ -194,7 +222,9 @@ export class FeedsService {
           feedId: feed.id,
           userId,
         })
-        .onConflictDoNothing({ target: [subscriptions.userId, subscriptions.feedId] });
+        .onConflictDoNothing({
+          target: [subscriptions.userId, subscriptions.feedId],
+        });
 
       if (nf.folderName) {
         await assignFolderToSubscription(tx, feed.id, userId, nf.folderName);
@@ -225,10 +255,15 @@ export class FeedsService {
   async deleteSubscription(feedId: string, userId: string) {
     await this.db
       .delete(subscriptions)
-      .where(and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)));
+      .where(
+        and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)),
+      );
   }
 
-  async getSubscriptions(userId: string, options?: { foldered: boolean | undefined }) {
+  async getSubscriptions(
+    userId: string,
+    options?: { foldered: boolean | undefined },
+  ) {
     if (options?.foldered === true) {
       this.logger.log('Foldered');
       const subs = await this.db.query.subscriptions.findMany({
@@ -359,9 +394,13 @@ export class FeedsService {
     });
 
     return match(parsedFeed)
-      .with({ format: 'atom', feed: P.select() }, (f) => parseAtomFeed(f, urlObj))
+      .with({ format: 'atom', feed: P.select() }, (f) =>
+        parseAtomFeed(f, urlObj),
+      )
       .with({ format: 'rss', feed: P.select() }, (f) => parseRssFeed(f, urlObj))
-      .with({ format: 'json', feed: P.select() }, (f) => parseJsonFeed(f, urlObj))
+      .with({ format: 'json', feed: P.select() }, (f) =>
+        parseJsonFeed(f, urlObj),
+      )
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
   }
