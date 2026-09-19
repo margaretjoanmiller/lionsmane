@@ -1,18 +1,13 @@
-import {
-  EntityManager,
-  EntityRepository,
-  FilterQuery,
-  wrap,
-} from '@mikro-orm/core';
-import { InjectRepository } from '@mikro-orm/nestjs';
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PartialDeep } from 'type-fest';
-import { Articles } from '../entities/Articles.js';
-import { Subscriptions } from '../entities/Subscriptions.js';
-import { UserArticleStates } from '../entities/UserArticleStates.js';
-import { UpdateArticle } from './articles.zod.js';
-import { ArticleListResponse, ArticleOut } from './dto/article.zod.js';
-export type ArticleStatus = 'read' | 'unread' | 'starred';
+import { EntityManager, EntityRepository, FilterQuery, wrap } from "@mikro-orm/core";
+import { InjectRepository } from "@mikro-orm/nestjs";
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { PartialDeep } from "type-fest";
+import { Articles } from "../entities/Articles.js";
+import { Subscriptions } from "../entities/Subscriptions.js";
+import { UserArticleStates } from "../entities/UserArticleStates.js";
+import { UpdateArticle } from "./articles.zod.js";
+import { ArticleListResponse, ArticleOut } from "./dto/article.zod.js";
+export type ArticleStatus = "read" | "unread" | "starred";
 
 export interface GetArticlesOptions {
   feedId: string | undefined;
@@ -34,46 +29,36 @@ export class ArticlesService {
       where: {
         user: userId,
       },
-      exclude: ['description', 'folderId'],
+      exclude: ["description", "folderId"],
     });
 
     return subscriptions.map((s) => s.feed.toObject().id);
   }
 
-  private stateFilter(
-    userId: string,
-    status?: ArticleStatus,
-  ): FilterQuery<Articles> {
+  private stateFilter(userId: string, status?: ArticleStatus): FilterQuery<Articles> {
     switch (status) {
-      case 'read':
+      case "read":
         return { articleStates: { userId, isRead: true } };
-      case 'starred':
+      case "starred":
         return { articleStates: { userId, isStarred: true } };
-      case 'unread':
+      case "unread":
         // "unread" means either an explicit isRead:false state, or no
         // state row exists yet for this user/article at all.
         return {
-          $or: [
-            { articleStates: { userId, isRead: false } },
-            { articleStates: null },
-          ],
+          $or: [{ articleStates: { userId, isRead: false } }, { articleStates: null }],
         };
       case undefined:
         return {};
     }
   }
 
-  private async paginatedArticles(
-    where: FilterQuery<Articles>,
-    userId: string,
-    cursor?: string,
-  ) {
+  private async paginatedArticles(where: FilterQuery<Articles>, userId: string, cursor?: string) {
     const result = await this.articleRepo.findByCursor({
       where,
       first: 10,
       ...(cursor ? { after: cursor } : {}),
-      orderBy: { published: 'desc', id: 'desc' },
-      populate: ['enclosuresCollection', 'articleStates', 'feedId'],
+      orderBy: { published: "desc", id: "desc" },
+      populate: ["enclosuresCollection", "articleStates", "feedId"],
     });
 
     return {
@@ -101,7 +86,7 @@ export class ArticlesService {
     if (feedId) {
       const feedIds = await this.getFeedsForUser(userId);
       if (!feedIds.includes(feedId)) {
-        throw new NotFoundException('Feed not found or subscribed to');
+        throw new NotFoundException("Feed not found or subscribed to");
       }
       feedFilter = { feedId };
     } else {
@@ -125,7 +110,7 @@ export class ArticlesService {
           },
         },
       },
-      { populate: ['enclosuresCollection', 'articleStates', 'feedId'] },
+      { populate: ["enclosuresCollection", "articleStates", "feedId"] },
     );
     const states = article.articleStates.find((c) => c.userId.id === userId);
 
@@ -138,11 +123,7 @@ export class ArticlesService {
     };
   }
 
-  async changeArticleState(
-    articleId: string,
-    userId: string,
-    updateBody: UpdateArticle,
-  ) {
+  async changeArticleState(articleId: string, userId: string, updateBody: UpdateArticle) {
     const article = await this.articleRepo.findOneOrFail({
       id: articleId,
       feedId: {
