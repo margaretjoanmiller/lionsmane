@@ -310,7 +310,11 @@ export class FeedsService {
     return serializeFeed(sub);
   }
 
-  async updateFeed(feedId: string, userId: string, folderName: string | null) {
+  async updateFeed(
+    feedId: string,
+    userId: string,
+    folderName: string | null,
+  ): Promise<FeedOut> {
     const sub = await this.subscriptionRepo.findOneOrFail(
       {
         feed: feedId,
