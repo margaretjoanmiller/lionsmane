@@ -28,10 +28,6 @@ import { UserFilters } from './entities/UserFilters.js';
 export default defineConfig({
   multipleStatements: true,
   extensions: [Migrator],
-  discovery: {
-    // we need to disable validation for no entities, due to the entity generation
-    warnWhenNoEntities: false,
-  },
   entities: [
     User,
     Session,

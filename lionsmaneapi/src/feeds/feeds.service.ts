@@ -25,6 +25,7 @@ import { FeedJob } from './feeds.consumer.js';
 import {
   // assignFolderToSubscription,
   cleanRaw,
+  hashSource,
   // hashSource,
   ParsedItem,
   parseArticlesAtom,
