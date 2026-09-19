@@ -1,0 +1,12 @@
+{
+  "root": false,
+  "extends": "//",
+  "linter": 
+    "rules": 
+      "style": 
+        "useImportType": "off",
+  "javascript": 
+    "parser": 
+      "unsafeParameterDecoratorsEnabled": true
+}
+

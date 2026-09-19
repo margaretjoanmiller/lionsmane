@@ -1,39 +1,26 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
-import { BadRequestException } from '@nestjs/common';
-import { InternalServerErrorException } from '@nestjs/common';
-import { NotFoundException } from '@nestjs/common';
-import { Logger } from '@nestjs/common';
-import { Queue } from 'bullmq';
+import { BadRequestException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
+import type { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
-import { and } from 'drizzle-orm';
-import { eq } from 'drizzle-orm';
-import { inArray } from 'drizzle-orm';
-import { parseFeed } from 'feedsmith';
-import { AtomFeed } from 'feedsmith';
-import { RssFeed } from 'feedsmith';
-import { JsonFeed } from 'feedsmith';
-import { RdfFeed } from 'feedsmith';
-import { isDefined } from 'ts-extras';
-import { isPresent } from 'ts-extras';
-import { match } from 'ts-pattern';
-import { P } from 'ts-pattern';
-
-import { type DB } from '../db.js';
+import { and, eq, inArray } from 'drizzle-orm';
+import { type AtomFeed, type JsonFeed, parseFeed, type RdfFeed, type RssFeed } from 'feedsmith';
+import { isDefined, isPresent } from 'ts-extras';
+import { match, P } from 'ts-pattern';
 import { InjectDb } from '../db/db.provider.js';
+import type { DB } from '../db.js';
 import { articles, enclosures, feeds, folders, subscriptions } from '../drizzle/schema.js';
-import { FetcherService } from '../fetcher/fetcher.service.js';
-import { FeedOut } from './dto/feedOut.zod.js';
-import { NewFeed } from './dto/newFeed.zod.js';
-import { FeedJob } from './feeds.consumer.js';
+import type { FetcherService } from '../fetcher/fetcher.service.js';
+import type { FeedOut } from './dto/feedOut.zod.js';
+import type { NewFeed } from './dto/newFeed.zod.js';
+import type { FeedJob } from './feeds.consumer.js';
 import {
   assignFolderToSubscription,
   cleanRaw,
+  type ParsedItem,
   parseArticlesAtom,
   parseArticlesJson,
   parseArticlesRdf,
   parseArticlesRss,
-  ParsedItem,
   serializeFeed,
 } from './feeds.utils.js';
 
