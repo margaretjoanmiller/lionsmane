@@ -7,11 +7,15 @@ import { Subscriptions } from "../entities/Subscriptions.js";
 import { UserArticleStates } from "../entities/UserArticleStates.js";
 import { UpdateArticle } from "./articles.zod.js";
 import { ArticleListResponse, ArticleOut } from "./dto/article.zod.js";
-export type ArticleStatus = "read" | "unread" | "starred";
+export enum ArticleStatusFilter {
+  Read = "read",
+  Unread = "unread",
+  Starred = "starred",
+}
 
 export interface GetArticlesOptions {
   feedId: string | undefined;
-  status: ArticleStatus | undefined;
+  status: ArticleStatusFilter | undefined;
   cursor: string | undefined;
 }
 @Injectable()
@@ -35,7 +39,7 @@ export class ArticlesService {
     return subscriptions.map((s) => s.feed.toObject().id);
   }
 
-  private stateFilter(userId: string, status?: ArticleStatus): FilterQuery<Articles> {
+  private stateFilter(userId: string, status?: ArticleStatusFilter): FilterQuery<Articles> {
     switch (status) {
       case "read":
         return { articleStates: { userId, isRead: true } };
@@ -47,7 +51,7 @@ export class ArticlesService {
         return {
           $or: [{ articleStates: { userId, isRead: false } }, { articleStates: null }],
         };
-      case undefined:
+      default:
         return {};
     }
   }
