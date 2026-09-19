@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const articleSchema = z.object({
   id: z.uuidv7(),
@@ -75,6 +75,8 @@ export const articleSchema = z.object({
     .nullish(),
 });
 
+export type ArticleOut = z.infer<typeof articleSchema>;
+
 export const newArticleSchema = articleSchema
   .omit({
     id: true,
@@ -107,3 +109,5 @@ export const updateArticleSchema = z.object({
 });
 
 export type UpdateArticle = z.infer<typeof updateArticleSchema>;
+
+export type ArticleListResponse = z.infer<typeof articleList>;

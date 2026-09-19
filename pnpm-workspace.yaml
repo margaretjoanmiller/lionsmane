@@ -3,7 +3,7 @@ packages:
   - "lionsmanefe"
 injectWorkspacePackages: true
 allowBuilds:
-  '@scarf/scarf': true
+  "@scarf/scarf": true
   "@swc/core": true
   esbuild: true
   lefthook: true
@@ -12,3 +12,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - bullmq@5.80.2
   - nest-abort-controller@1.3.2
+
+publicHoistPattern:
+  - "@mikro-orm/core"
+  - "@mikro-orm/postgresql"
