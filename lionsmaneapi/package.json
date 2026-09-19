@@ -67,6 +67,7 @@
     "@nestjs/mau": "^0.2.8",
     "@nestjs/schematics": "^12.0.3",
     "@nestjs/testing": "^12.0.3",
+    "@rspack/core": "^2.2.6",
     "@swc/cli": "^0.8.1",
     "@swc/core": "^1.16.2",
     "@types/express": "^5.0.0",
@@ -81,9 +82,11 @@
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "swc-loader": "^0.2.7",
+    "tsconfig-paths-webpack-plugin": "^4.2.0",
     "tsx": "^4.23.13",
     "typescript": "^6.0.2",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^5.0.1"
+    "vitest": "^5.0.1",
+    "webpack-node-externals": "^3.0.0"
   }
 }

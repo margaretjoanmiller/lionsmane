@@ -5,6 +5,7 @@ import { relations } from './drizzle/relations.js';
 
 export const db = drizzle(process.env.DATABASE_URL!, {
   relations,
+  jit: true,
 });
 
 export type DB = typeof db;
