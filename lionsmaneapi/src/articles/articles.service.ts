@@ -8,7 +8,6 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PartialDeep } from 'type-fest';
 import { Articles } from '../entities/Articles.js';
-import { Feeds } from '../entities/Feeds.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { UserArticleStates } from '../entities/UserArticleStates.js';
 import { UpdateArticle } from './articles.zod.js';

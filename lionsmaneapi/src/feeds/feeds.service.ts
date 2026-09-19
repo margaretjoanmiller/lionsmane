@@ -348,7 +348,11 @@ export class FeedsService {
       await this.em.flush();
     }
 
-    return sub.feed;
+    return {
+      ...sub.feed,
+      lastChecked: sub.feed.lastChecked.toISOString(),
+      updated: sub.feed.updated?.toISOString(),
+    };
   }
 
   async normalizeAndFetchFeed(url: string) {
