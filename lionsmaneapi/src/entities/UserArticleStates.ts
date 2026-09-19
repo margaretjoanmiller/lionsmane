@@ -1,7 +1,7 @@
 import { defineEntity, p } from '@mikro-orm/core';
 
 import { Articles } from './Articles.js';
-import { User } from './User.js';
+import { User } from './auth/user.js';
 
 export const UserArticleStatesSchema = defineEntity({
   name: 'UserArticleStates',

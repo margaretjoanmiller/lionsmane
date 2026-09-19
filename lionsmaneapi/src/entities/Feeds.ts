@@ -13,7 +13,7 @@ export const FeedsSchema = defineEntity({
     title: p.text(),
     subtitle: p.text().nullable(),
     url: p.text(),
-    siteUrl: p.string().length(256).nullable(),
+    siteUrl: p.string().length(256),
     etagHeader: p.string().length(256).nullable(),
     lastModifiedHeader: p.string().length(256).nullable(),
     parsingErrorMessage: p

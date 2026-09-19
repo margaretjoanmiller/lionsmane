@@ -1,14 +1,28 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration20260918235536 extends Migration {
+export class Migration20260919004824 extends Migration {
 
-  override name = 'Migration20260918235536';
+  override name = 'Migration20260919004824';
 
   override up(): void | Promise<void> {
+    this.addSql(`create type "filterAction" as enum ('blur', 'hide', 'mark_read');`);
     this.addSql(`create table "apikey" ("id" varchar(255) not null, "config_id" varchar(255) not null default 'default', "name" text null, "start" text null, "reference_id" varchar(255) not null, "prefix" text null, "key" varchar(255) not null, "refill_interval" int null, "refill_amount" int null, "last_refill_at" timestamptz null, "enabled" boolean null default true, "rate_limit_enabled" boolean null default true, "rate_limit_time_window" int null default 86400000, "rate_limit_max" int null default 10, "request_count" int null default 0, "remaining" int null, "last_request" timestamptz null, "expires_at" timestamptz null, "created_at" timestamptz not null, "updated_at" timestamptz not null, "permissions" text null, "metadata" text null, primary key ("id"));`);
     this.addSql(`create index "apikey_config_id_index" on "apikey" ("config_id");`);
     this.addSql(`create index "apikey_reference_id_index" on "apikey" ("reference_id");`);
     this.addSql(`create index "apikey_key_index" on "apikey" ("key");`);
+
+    this.addSql(`create table "base" ("id" uuid not null default uuidv7(), primary key ("id"));`);
+
+    this.addSql(`create table "feeds" ("id" uuid not null default uuidv7(), "title" text not null, "subtitle" text null, "url" text not null, "site_url" varchar(256) not null, "etag_header" varchar(256) null, "last_modified_header" varchar(256) null, "parsing_error_message" varchar(256) null, "parsing_error_count" int not null default 0, "user_agent" varchar(256) null, "crawler" boolean not null default false, "last_checked" timestamp(6) not null, "updated" timestamptz null, "categories" varchar[] not null, "itunes" jsonb null, "youtube" jsonb null, "favicon" varchar(256) null, "icon" varchar(255) null, primary key ("id"));`);
+    this.addSql(`create index "feeds_url_index" on "feeds" ("url");`);
+    this.addSql(`create index "feeds_last_checked_index" on "feeds" ("last_checked");`);
+
+    this.addSql(`create table "articles" ("id" uuid not null default uuidv7(), "title" text null, "url" text null, "hash" varchar(64) not null, "description" text null, "raw_content" text null, "readable_html" text null, "readable_text" text null, "full_article_html" text null, "full_article_text" text null, "keywords" varchar[] null, "published" timestamptz null, "updated" timestamptz null, "categories" text[] null, "authors" text[] null, "image" varchar(512) null, "image_alt" varchar(512) null, "media" jsonb null, "itunes" jsonb null, "youtube" jsonb null, "feed_id_id" uuid not null, primary key ("id"));`);
+    this.addSql(`create index "articles_feed_id_id_hash_index" on "articles" ("feed_id_id", "hash");`);
+    this.addSql(`create index "fullTextIndex" on "public"."articles" using gin(to_tsvector('simple', "title" || ' ' || "description" || ' ' || "readable_text"));`);
+    this.addSql(`alter table "articles" add constraint "articles_hash_feed_id_id_unique" unique ("hash", "feed_id_id");`);
+
+    this.addSql(`create table "enclosures" ("id" serial primary key, "entry_id" uuid not null, "url" text not null, "size" int null, "mime_type" varchar(256) null, "media_progression" int null);`);
 
     this.addSql(`create table "jwks" ("id" varchar(255) not null, "public_key" text not null, "private_key" text not null, "created_at" timestamptz not null, "expires_at" timestamptz null, "alg" text null, "crv" text null, primary key ("id"));`);
 
@@ -60,11 +74,26 @@ export class Migration20260918235536 extends Migration {
     this.addSql(`create index "oauthAccessToken_authorization_code_id_index" on "oauthAccessToken" ("authorization_code_id");`);
     this.addSql(`create index "oauthAccessToken_refresh_id_id_index" on "oauthAccessToken" ("refresh_id_id");`);
 
+    this.addSql(`create table "folders" ("id" uuid not null default uuidv7(), "name" varchar(100) not null, "user_id_id" varchar(255) not null, primary key ("id"));`);
+    this.addSql(`alter table "folders" add constraint "folders_name_user_id_id_unique" unique ("name", "user_id_id");`);
+
+    this.addSql(`create table "subscriptions" ("user_id" varchar(255) not null, "feed_id" uuid not null, "description" text null, "folder_id_id" uuid null, primary key ("user_id", "feed_id"));`);
+
     this.addSql(`create table "account" ("id" varchar(255) not null, "account_id" text not null, "provider_id" text not null, "user_id_id" varchar(255) not null, "access_token" text null, "refresh_token" text null, "id_token" text null, "access_token_expires_at" timestamptz null, "refresh_token_expires_at" timestamptz null, "scope" text null, "password" text null, "created_at" timestamptz not null, "updated_at" timestamptz not null, primary key ("id"));`);
     this.addSql(`create index "account_user_id_id_index" on "account" ("user_id_id");`);
 
+    this.addSql(`create table "user_article_states" ("user_id_id" varchar(255) not null, "article_id_id" uuid not null, "is_read" boolean not null, "is_starred" boolean not null, "is_blurred" boolean not null, "is_hidden" boolean not null, "content_warning" varchar[] null, primary key ("user_id_id", "article_id_id"));`);
+
+    this.addSql(`create table "user_filters" ("id" uuid not null default uuidv7(), "name" varchar(256) null, "user_id_id" varchar(255) not null, "conditions" jsonb not null, "action" jsonb not null, "enabled" boolean not null, primary key ("id"));`);
+
+    this.addSql(`create table "applied_rules" ("id" uuid not null default uuidv7(), "user_id_id" varchar(255) not null, "article_id_id" uuid not null, "rule_id_id" uuid not null, "applied_at" timestamp(6) not null default now(), "action" "filterAction" not null, "content_warning" varchar(256) null, "is_undone" boolean not null default false, "undone_at" timestamp(6) null, primary key ("id"));`);
+
     this.addSql(`create table "verification" ("id" varchar(255) not null, "identifier" varchar(255) not null, "value" text not null, "expires_at" timestamptz not null, "created_at" timestamptz not null, "updated_at" timestamptz not null, primary key ("id"));`);
     this.addSql(`create index "verification_identifier_index" on "verification" ("identifier");`);
+
+    this.addSql(`alter table "articles" add constraint "articles_feed_id_id_foreign" foreign key ("feed_id_id") references "feeds" ("id") on delete cascade;`);
+
+    this.addSql(`alter table "enclosures" add constraint "enclosures_entry_id_foreign" foreign key ("entry_id") references "articles" ("id");`);
 
     this.addSql(`alter table "twoFactor" add constraint "twoFactor_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id") on delete cascade;`);
 
@@ -89,7 +118,22 @@ export class Migration20260918235536 extends Migration {
     this.addSql(`alter table "oauthAccessToken" add constraint "oauthAccessToken_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id") on delete cascade;`);
     this.addSql(`alter table "oauthAccessToken" add constraint "oauthAccessToken_refresh_id_id_foreign" foreign key ("refresh_id_id") references "oauthRefreshToken" ("id") on delete cascade;`);
 
+    this.addSql(`alter table "folders" add constraint "folders_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id");`);
+
+    this.addSql(`alter table "subscriptions" add constraint "subscriptions_user_id_foreign" foreign key ("user_id") references "user" ("id") on update cascade on delete cascade;`);
+    this.addSql(`alter table "subscriptions" add constraint "subscriptions_feed_id_foreign" foreign key ("feed_id") references "feeds" ("id") on update cascade on delete cascade;`);
+    this.addSql(`alter table "subscriptions" add constraint "subscriptions_folder_id_id_foreign" foreign key ("folder_id_id") references "folders" ("id") on delete set null;`);
+
     this.addSql(`alter table "account" add constraint "account_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id") on delete cascade;`);
+
+    this.addSql(`alter table "user_article_states" add constraint "user_article_states_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id") on update no action on delete cascade;`);
+    this.addSql(`alter table "user_article_states" add constraint "user_article_states_article_id_id_foreign" foreign key ("article_id_id") references "articles" ("id") on update no action on delete cascade;`);
+
+    this.addSql(`alter table "user_filters" add constraint "user_filters_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id") on update no action on delete cascade;`);
+
+    this.addSql(`alter table "applied_rules" add constraint "applied_rules_user_id_id_foreign" foreign key ("user_id_id") references "user" ("id") on update no action on delete cascade;`);
+    this.addSql(`alter table "applied_rules" add constraint "applied_rules_article_id_id_foreign" foreign key ("article_id_id") references "articles" ("id") on update no action on delete cascade;`);
+    this.addSql(`alter table "applied_rules" add constraint "applied_rules_rule_id_id_foreign" foreign key ("rule_id_id") references "user_filters" ("id") on update no action on delete cascade;`);
   }
 
 }

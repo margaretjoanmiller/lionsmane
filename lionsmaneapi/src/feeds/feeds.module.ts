@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 
 import { Articles } from '../entities/Articles.js';
 import { Feeds } from '../entities/Feeds.js';
+import { Subscriptions } from '../entities/Subscriptions.js';
 import { FetcherModule } from '../fetcher/fetcher.module.js';
 import { FeedsConsumer } from './feeds.consumer.js';
 import { FeedsController } from './feeds.controller.js';
@@ -11,7 +12,7 @@ import { FeedsService } from './feeds.service.js';
 
 @Module({
   imports: [
-    MikroOrmModule.forFeature([Feeds, Articles]),
+    MikroOrmModule.forFeature([Feeds, Articles, Subscriptions]),
     FetcherModule,
     BullModule.registerQueue({
       name: 'feeds',

@@ -1,8 +1,7 @@
 import { defineEntity, p } from '@mikro-orm/core';
-
+import { User } from './auth/user.js';
 import { Base } from './Base.js';
 import { Subscriptions } from './Subscriptions.js';
-import { User } from './User.js';
 
 export const FoldersSchema = defineEntity({
   name: 'Folders',

@@ -1,24 +1,16 @@
-import { EntityRepository } from '@mikro-orm/core';
-import { EntityManager } from '@mikro-orm/core';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import {
+  EntityManager,
+  EntityRepository,
+  UniqueConstraintViolationException,
+} from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
-import { BadRequestException } from '@nestjs/common';
-import { InternalServerErrorException } from '@nestjs/common';
-import { NotFoundException } from '@nestjs/common';
-import { Logger } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
-import { parseFeed } from 'feedsmith';
-import { AtomFeed } from 'feedsmith';
-import { RssFeed } from 'feedsmith';
-import { JsonFeed } from 'feedsmith';
-import { RdfFeed } from 'feedsmith';
-import { isDefined } from 'ts-extras';
-import { isPresent } from 'ts-extras';
-import { match } from 'ts-pattern';
-import { P } from 'ts-pattern';
+import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
+import { isDefined, isPresent } from 'ts-extras';
+import { match, P } from 'ts-pattern';
 
 import { Articles } from '../entities/Articles.js';
 import { User } from '../entities/auth/user.js';
@@ -30,14 +22,14 @@ import { FeedOut } from './dto/feedOut.zod.js';
 import { NewFeed } from './dto/newFeed.zod.js';
 import { FeedJob } from './feeds.consumer.js';
 import {
-  assignFolderToSubscription,
+  // assignFolderToSubscription,
   cleanRaw,
-  hashSource,
+  // hashSource,
+  ParsedItem,
   parseArticlesAtom,
   parseArticlesJson,
   parseArticlesRdf,
   parseArticlesRss,
-  ParsedItem,
   serializeFeed,
 } from './feeds.utils.js';
 
@@ -54,8 +46,6 @@ export class FeedsService {
     @InjectQueue('feeds') private feedQueue: Queue<FeedJob>,
     private readonly fetcher: FetcherService,
   ) {}
-
-  private readonly logger = new Logger(FeedsService.name);
 
   async extractArticlesFromFeed(feedId: string, controller: AbortController) {
     const feed = await this.feedRepo.findOneOrFail({
@@ -204,7 +194,6 @@ export class FeedsService {
 
       const newFeed = this.feedRepo.create({
         ...parsedFeed,
-        siteUrl: parsedFeed.site_url,
         categories: cats,
         itunes: null,
         youtube: null,
@@ -385,7 +374,7 @@ function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL) {
     title: feed.title?.value || url.toString(),
     subtitle: feed.subtitle?.value,
     url: url.toString(),
-    site_url: feed.links?.at(0)?.href || url.origin,
+    siteUrl: feed.links?.at(0)?.href || url.origin,
     lastChecked: subMonths(new Date(), 3),
     updated: feed.updated,
     categories: feed.categories?.map((c) => c.label).filter(isDefined) || [],
@@ -398,7 +387,7 @@ function parseRssFeed(feed: RssFeed.Feed<Date>, url: URL) {
   return {
     title: feed.title || url.toString(),
     url: url.toString(),
-    site_url: feed.link || url.origin,
+    siteUrl: feed.link || url.origin,
     lastChecked: subMonths(new Date(), 3),
     categories: feed.categories?.map((c) => c.name).filter(isPresent) || [],
     itunes: feed.itunes,
@@ -408,7 +397,7 @@ function parseJsonFeed(feed: JsonFeed.Feed<Date>, url: URL) {
   return {
     title: feed.title || url.toString(),
     url: url.toString(),
-    site_url: feed.home_page_url || url.origin,
+    siteUrl: feed.home_page_url || url.origin,
     lastChecked: subMonths(new Date(), 3),
     categories: [],
     favicon: feed.icon,
@@ -418,7 +407,7 @@ function parseRdfFeed(feed: RdfFeed.Feed<Date>, url: URL) {
   return {
     title: feed.title || url.toString(),
     url: url.toString(),
-    site_url: feed.link || url.origin,
+    siteUrl: feed.link || url.origin,
     lastChecked: subMonths(new Date(), 3),
     categories: [],
   };

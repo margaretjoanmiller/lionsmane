@@ -1,8 +1,8 @@
 import { defineEntity, p } from '@mikro-orm/core';
 
 import { AppliedRules } from './AppliedRules.js';
+import { User } from './auth/user.js';
 import { Base } from './Base.js';
-import { User } from './User.js';
 
 export const UserFiltersSchema = defineEntity({
   name: 'userFilters',

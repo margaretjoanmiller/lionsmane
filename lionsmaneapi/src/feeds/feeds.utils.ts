@@ -1,22 +1,21 @@
-import { Readability } from '@mozilla/readability';
-import { isAfter } from 'date-fns';
-import createDomPurify, { type WindowLike } from 'dompurify';
-import { AtomFeed } from 'feedsmith';
-import { RssFeed } from 'feedsmith';
-import { JsonFeed } from 'feedsmith';
-import { RdfFeed } from 'feedsmith';
-import { isDefined } from 'ts-extras';
-import { isPresent } from 'ts-extras';
-import { isPropertyDefined } from 'ts-extras';
-import { Merge } from 'type-fest';
+import { Readability } from "@mozilla/readability";
+import { isAfter } from "date-fns";
+import createDomPurify, { type WindowLike } from "dompurify";
+import { AtomFeed } from "feedsmith";
+import { RssFeed } from "feedsmith";
+import { JsonFeed } from "feedsmith";
+import { RdfFeed } from "feedsmith";
+import { isDefined } from "ts-extras";
+import { isPresent } from "ts-extras";
+import { isPropertyDefined } from "ts-extras";
+import { Merge } from "type-fest";
 
-import { NewArticle } from '../articles/articles.js';
 import {
   extractAtomImage,
   extractJsonImage,
   extractRdfImage,
   extractRssImage,
-} from '../fetcher/image.js';
+} from "../fetcher/image.js";
 
 export interface ParsedEnclosure {
   url: string;
@@ -36,8 +35,7 @@ export function parseArticlesAtom(
     .filter((i) => i.published || i.updated)
     .filter((i) => {
       if (i.updated) return isAfter(i.updated, cutoffDate(lastChecked));
-      else if (i.published)
-        return isAfter(i.published, cutoffDate(lastChecked));
+      else if (i.published) return isAfter(i.published, cutoffDate(lastChecked));
       else return false;
     })
     .map((i) => {
@@ -63,15 +61,13 @@ export function parseArticlesAtom(
           published: (i.published || i.updated)!,
           updated: i.updated,
           categories: i.categories?.map((c) => c.label).filter(isPresent),
-          authors: i.authors
-            ?.map((a) => `${a.name} <${a.email}>`)
-            .filter(isDefined),
+          authors: i.authors?.map((a) => `${a.name} <${a.email}>`).filter(isDefined),
           image: extractAtomImage(i),
           feedId,
         },
         enclosures:
           i.links
-            ?.filter((l) => l.rel === 'enclosure')
+            ?.filter((l) => l.rel === "enclosure")
             .map((l) => {
               if (!l.href) {
                 return null;
@@ -94,7 +90,7 @@ export function parseArticlesRss(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter(isPropertyDefined('pubDate'))
+    .filter(isPropertyDefined("pubDate"))
     .filter((i) => i.pubDate && isAfter(i.pubDate, cutoffDate(lastChecked)))
     .map((i) => {
       const hash = resolveHash(
@@ -114,9 +110,7 @@ export function parseArticlesRss(
           rawContent: i.content?.encoded,
           published: i.pubDate,
           categories: i.categories?.map((c) => c.name).filter(isPresent),
-          authors: i.authors
-            ?.map((a) => `${a.name} <${a.email}> ${a.link}`)
-            .filter(isDefined),
+          authors: i.authors?.map((a) => `${a.name} <${a.email}> ${a.link}`).filter(isDefined),
           image: extractRssImage(i),
           media: i.media?.contents,
           itunes: i.itunes,
@@ -146,11 +140,8 @@ export function parseArticlesJson(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter(isPropertyDefined('date_published'))
-    .filter(
-      (i) =>
-        i.date_published && isAfter(i.date_published, cutoffDate(lastChecked)),
-    )
+    .filter(isPropertyDefined("date_published"))
+    .filter((i) => i.date_published && isAfter(i.date_published, cutoffDate(lastChecked)))
     .map((i) => {
       const hash = resolveHash(
         joined(i.external_url, i.content_text),
@@ -168,9 +159,7 @@ export function parseArticlesJson(
           description: i.summary,
           rawContent: i.content_text,
           published: i.date_published,
-          authors: i.authors
-            ?.map((a) => `${a.name} <${a.url}>`)
-            .filter(isDefined),
+          authors: i.authors?.map((a) => `${a.name} <${a.url}>`).filter(isDefined),
           image: extractJsonImage(i),
           feedId,
         },
@@ -198,12 +187,8 @@ export function parseArticlesRdf(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter(isPropertyDefined('atom'))
-    .filter(
-      (i) =>
-        i.atom?.published &&
-        isAfter(i.atom?.published, cutoffDate(lastChecked)),
-    )
+    .filter(isPropertyDefined("atom"))
+    .filter((i) => i.atom?.published && isAfter(i.atom?.published, cutoffDate(lastChecked)))
     .map((i) => {
       if (i.atom?.published) {
         const hash = resolveHash(
@@ -236,18 +221,16 @@ export function parseArticlesRdf(
 }
 
 export function cleanRaw(newArt: NewArticle) {
-  const window = new JSDOM('').window as unknown;
+  const window = new JSDOM("").window as unknown;
   const purify = createDomPurify(window as WindowLike);
-  const cleanContent = purify.sanitize(newArt.rawContent || '');
-  const cleanDescription = purify.sanitize(newArt.description || '');
+  const cleanContent = purify.sanitize(newArt.rawContent || "");
+  const cleanDescription = purify.sanitize(newArt.description || "");
   const cleanDoc = new JSDOM(cleanContent);
   const readableRaw = new Readability(cleanDoc.window.document).parse();
   const readableText = readableRaw?.textContent;
   const readableHtml = readableRaw?.content;
 
-  const descText = new Readability(
-    new JSDOM(cleanDescription).window.document,
-  ).parse();
+  const descText = new Readability(new JSDOM(cleanDescription).window.document).parse();
   return {
     textContent: readableText || null,
     htmlContent: readableHtml || null,
@@ -260,21 +243,16 @@ export function cutoffDate(lastChecked: Date | null): Date {
 }
 
 export function hashSource(input: string): string {
-  return createHash('sha256').update(input, 'utf-8').digest('hex');
+  return createHash("sha256").update(input, "utf-8").digest("hex");
 }
 
-export function joined(
-  a: string | null | undefined,
-  b: string | null | undefined,
-): string | null {
+export function joined(a: string | null | undefined, b: string | null | undefined): string | null {
   const left = a?.trim(); // handles " " case
   const right = b?.trim();
   return left && right ? `${left}/${right}` : null;
 }
 
-export function resolveHash(
-  ...candidates: Array<string | null | undefined>
-): string | null {
+export function resolveHash(...candidates: Array<string | null | undefined>): string | null {
   const input = pipe(
     candidates,
     map((c) => c?.trim()),
@@ -314,7 +292,7 @@ export async function assignFolderToSubscription(
     ).at(0);
 
   if (!folder) {
-    throw new Error('Failed to create folder');
+    throw new Error("Failed to create folder");
   }
 
   await tx
@@ -322,7 +300,5 @@ export async function assignFolderToSubscription(
     .set({
       folderId: folder.id,
     })
-    .where(
-      and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)),
-    );
+    .where(and(eq(subscriptions.feedId, feedId), eq(subscriptions.userId, userId)));
 }

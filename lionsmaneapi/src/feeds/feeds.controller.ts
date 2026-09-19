@@ -1,12 +1,14 @@
-import { UseInterceptors } from '@nestjs/common';
-import { Post } from '@nestjs/common';
-import { StandardSchemaSerializerInterceptor } from '@nestjs/common';
-import { Controller } from '@nestjs/common';
-import { Body } from '@nestjs/common';
-import { Get } from '@nestjs/common';
-import { Query } from '@nestjs/common';
-import { ParseBoolPipe } from '@nestjs/common';
-import { DefaultValuePipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  DefaultValuePipe,
+  Get,
+  ParseBoolPipe,
+  Post,
+  Query,
+  StandardSchemaSerializerInterceptor,
+  UseInterceptors,
+} from '@nestjs/common';
 import { Session } from '@thallesp/nestjs-better-auth';
 
 import { type SessionObject } from '../lib/auth.js';

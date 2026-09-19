@@ -1,8 +1,8 @@
 import { defineEntity, type Opt, p, type Ref } from '@mikro-orm/core';
 
 import { Articles } from './Articles.js';
+import { User } from './auth/user.js';
 import { Base } from './Base.js';
-import { User } from './User.js';
 import { UserFilters } from './UserFilters.js';
 
 export enum FilterAction {
