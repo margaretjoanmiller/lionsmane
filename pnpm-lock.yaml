@@ -200,6 +200,9 @@ importers:
       '@mikro-orm/core':
         specifier: ^7.2.0
         version: 7.2.0
+      '@mikro-orm/decorators':
+        specifier: ^7.2.0
+        version: 7.2.0(@mikro-orm/core@7.2.0)(reflect-metadata@0.2.2)
       '@mikro-orm/migrations':
         specifier: ^7.2.0
         version: 7.2.0(@mikro-orm/core@7.2.0)
@@ -275,6 +278,9 @@ importers:
       ky:
         specifier: ^2.1.0
         version: 2.1.0
+      nest-problem-details-filter:
+        specifier: ^1.10.0
+        version: 1.10.0(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(@nestjs/swagger@12.0.1(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(class-validator@0.15.1)(reflect-metadata@0.2.2))(class-validator@0.15.1)
       nestjs-pino:
         specifier: ^5.2.0
         version: 5.2.0(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(pino-http@11.0.0)(pino@10.3.1)(rxjs@7.8.2)
@@ -1775,6 +1781,16 @@ packages:
       dataloader: 2.2.3
     peerDependenciesMeta:
       dataloader:
+        optional: true
+
+  '@mikro-orm/decorators@7.2.0':
+    resolution: {integrity: sha512-iFhSIoQmt4jFA1+4hLkSEC+cvWOuUdvUv6ljN3h7qgzeSxO3pLc0vHxkUw2QZOSezo0DjOSSzjP+j9ic+l/YFg==}
+    engines: {node: '>= 22.17.0'}
+    peerDependencies:
+      '@mikro-orm/core': 7.2.0
+      reflect-metadata: ^0.1.0 || ^0.2.0
+    peerDependenciesMeta:
+      reflect-metadata:
         optional: true
 
   '@mikro-orm/migrations@7.2.0':
@@ -6479,6 +6495,19 @@ packages:
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
+  nest-problem-details-filter@1.10.0:
+    resolution: {integrity: sha512-cyc0q4Z/qDiu6ORZAUqMZMr/9L2v06BKzgw1chSeqBPZ0Bn65iwvkQYZK5rhvMyM7eGqngBHZwuwlYBxe2ZKAw==}
+    peerDependencies:
+      '@nestjs/common': ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+      '@nestjs/core': ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+      '@nestjs/swagger': ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+      class-validator: ^0.14.0 || ^0.15.0
+    peerDependenciesMeta:
+      '@nestjs/swagger':
+        optional: true
+      class-validator:
+        optional: true
+
   nestjs-pino@5.2.0:
     resolution: {integrity: sha512-w7zIidjqzhvB7TSDBttC//NxKBAz2rr2d6pNctsglWqb/VqNbDj/Hko2VsgHMYmLpIoZ5pka5gASbGc60V8Qvw==}
     engines: {node: '>=22.12.0'}
@@ -9186,6 +9215,12 @@ snapshots:
       - dataloader
 
   '@mikro-orm/core@7.2.0': {}
+
+  '@mikro-orm/decorators@7.2.0(@mikro-orm/core@7.2.0)(reflect-metadata@0.2.2)':
+    dependencies:
+      '@mikro-orm/core': 7.2.0
+    optionalDependencies:
+      reflect-metadata: 0.2.2
 
   '@mikro-orm/migrations@7.2.0(@mikro-orm/core@7.2.0)':
     dependencies:
@@ -13300,6 +13335,14 @@ snapshots:
   negotiator@1.0.0: {}
 
   neo-async@2.6.2: {}
+
+  nest-problem-details-filter@1.10.0(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(@nestjs/swagger@12.0.1(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(class-validator@0.15.1)(reflect-metadata@0.2.2))(class-validator@0.15.1):
+    dependencies:
+      '@nestjs/common': 12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
+      '@nestjs/core': 12.0.3(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/platform-express@12.0.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+    optionalDependencies:
+      '@nestjs/swagger': 12.0.1(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(class-validator@0.15.1)(reflect-metadata@0.2.2)
+      class-validator: 0.15.1
 
   nestjs-pino@5.2.0(@nestjs/common@12.0.3(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.0.3)(pino-http@11.0.0)(pino@10.3.1)(rxjs@7.8.2):
     dependencies:

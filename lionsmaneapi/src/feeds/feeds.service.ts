@@ -3,6 +3,7 @@ import {
   EntityRepository,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
+import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { InjectQueue } from '@nestjs/bullmq';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -47,6 +48,7 @@ export class FeedsService {
     private readonly fetcher: FetcherService,
   ) {}
 
+  @CreateRequestContext()
   async extractArticlesFromFeed(feedId: string, controller: AbortController) {
     const feed = await this.feedRepo.findOneOrFail({
       id: feedId,
