@@ -46,7 +46,7 @@
     "@simplewebauthn/server": "^14.0.2",
     "@thallesp/nestjs-better-auth": "^2.8.0",
     "better-auth": "^1.7.5",
-    "bullmq": "^6.3.6",
+    "bullmq": "^6.3.7",
     "cheerio": "^1.2.0",
     "date-fns": "^4.4.0",
     "dompurify": "^3.4.15",
