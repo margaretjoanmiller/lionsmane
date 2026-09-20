@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { Loaded } from '@mikro-orm/core';
+import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
 import { isAfter, subWeeks } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
@@ -286,7 +286,7 @@ export function resolveHash(
 
 export function serializeFeed(sub: Loaded<Subscriptions, 'feed'>): FeedOut {
   return {
-    ...sub.feed,
+    ...wrap(sub.feed).toObject(['subscriptions']),
     lastChecked: sub.feed.lastChecked.toISOString(),
     updated: sub.feed.updated?.toISOString(),
   };

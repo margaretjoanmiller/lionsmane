@@ -1,10 +1,15 @@
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import {
+  DocumentBuilder,
+  SwaggerDocumentOptions,
+  SwaggerModule,
+} from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import { HttpExceptionFilter } from 'nest-problem-details-filter';
 import { Logger } from 'nestjs-pino';
+import { createSchema } from 'zod-openapi';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
@@ -29,7 +34,17 @@ async function bootstrap() {
     .setVersion('1.0')
     .addTag('lionsmane')
     .build();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  const documentOptions: SwaggerDocumentOptions = {
+    standardSchemaConverter: (schema, { schemaType }) => {
+      const converted = createSchema(schema as never, {
+        io: schemaType,
+        openapiVersion: '3.0.0',
+      });
+      return { schema: converted.schema, components: converted.components };
+    },
+  };
+  const documentFactory = () =>
+    SwaggerModule.createDocument(app, config, documentOptions);
   SwaggerModule.setup('api', app, documentFactory);
 
   app.use(
