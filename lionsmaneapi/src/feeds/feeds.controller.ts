@@ -16,7 +16,7 @@ import { ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
 import { type SessionObject } from '../lib/auth.js';
-import { feedSchema } from './dto/feedOut.zod.js';
+import { FeedOut, feedSchema } from './dto/feedOut.zod.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
 import { FeedsService } from './feeds.service.js';
@@ -37,7 +37,7 @@ export class FeedsController {
     @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered:
       | boolean
       | undefined,
-  ) {
+  ): Promise<Array<FeedOut>> {
     return this.feedService.getSubscriptions(session.user.id, { foldered });
   }
 
@@ -50,7 +50,7 @@ export class FeedsController {
   async newFeed(
     @Body({ schema: newFeedSchema }) body: NewFeed,
     @Session() session: SessionObject,
-  ) {
+  ): Promise<FeedOut> {
     return await this.feedService.newFeed(body, session.user.id);
   }
 

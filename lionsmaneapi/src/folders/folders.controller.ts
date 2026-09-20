@@ -1,9 +1,9 @@
-import { Controller, Delete, Get, Param } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import { z } from 'zod';
 import type { SessionObject } from '../lib/auth.js';
-import { folderSchema } from './dto/folderOut.zod.js';
+import { FolderOut, folderSchema } from './dto/folderOut.zod.js';
 import { FoldersService } from './folders.service.js';
 
 @Controller('folders')
@@ -16,7 +16,9 @@ export class FoldersController {
     description: 'Folder list',
     standardSchema: z.array(folderSchema),
   })
-  async getFolders(@Session() session: SessionObject) {
+  async getFolders(
+    @Session() session: SessionObject,
+  ): Promise<Array<FolderOut>> {
     return this.folderService.getFolders(session.user.id);
   }
 
@@ -29,14 +31,12 @@ export class FoldersController {
   async getFolder(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
-  ) {
+  ): Promise<FolderOut> {
     return this.folderService.getFolder(id, session.user.id);
   }
 
   @Delete(':id')
-  @ApiResponse({
-    status: 204,
-  })
+  @HttpCode(204)
   async deleteFolder(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
