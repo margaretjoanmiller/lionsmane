@@ -1,25 +1,25 @@
-import { mikroOrmAdapter } from "@a77ay/better-auth-mikro-orm";
-import { apiKey } from "@better-auth/api-key";
-import { oauthProvider } from "@better-auth/oauth-provider";
-import { passkey } from "@better-auth/passkey";
-import { MikroORM } from "@mikro-orm/postgresql";
-import { UserSession } from "@thallesp/nestjs-better-auth";
-import { betterAuth } from "better-auth";
-import { jwt, openAPI, twoFactor } from "better-auth/plugins";
-import config from "../mikro-orm.config.js";
+import { mikroOrmAdapter } from '@a77ay/better-auth-mikro-orm';
+import { apiKey } from '@better-auth/api-key';
+import { oauthProvider } from '@better-auth/oauth-provider';
+import { passkey } from '@better-auth/passkey';
+import { MikroORM } from '@mikro-orm/postgresql';
+import { UserSession } from '@thallesp/nestjs-better-auth';
+import { betterAuth } from 'better-auth';
+import { jwt, openAPI, twoFactor } from 'better-auth/plugins';
+import config from '../mikro-orm.config.js';
 
 export const auth = betterAuth({
   database: mikroOrmAdapter(await MikroORM.init(config)),
-  baseURL: process.env.HOST_URL || "http://localhost:4000/",
-  disabledPaths: ["/token"],
+  baseURL: process.env.HOST_URL || 'http://localhost:4000/',
+  disabledPaths: ['/token'],
   plugins: [
     jwt(),
     twoFactor(),
     passkey(),
     apiKey(),
     oauthProvider({
-      loginPage: "/sign-in",
-      consentPage: "/consent",
+      loginPage: '/sign-in',
+      consentPage: '/consent',
       silenceWarnings: { oauthAuthServerConfig: true },
     }),
     openAPI(),
@@ -27,7 +27,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
-  trustedOrigins: [process.env.HOST_FE || "", "http://localhost:3000"],
+  trustedOrigins: [process.env.HOST_FE || '', 'http://localhost:3000'],
   socialProviders: {
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID!,

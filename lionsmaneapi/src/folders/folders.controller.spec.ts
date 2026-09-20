@@ -1,7 +1,7 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { FoldersController } from "./folders.controller.js";
+import { Test, TestingModule } from '@nestjs/testing';
+import { FoldersController } from './folders.controller.js';
 
-describe("FoldersController", () => {
+describe('FoldersController', () => {
   let controller: FoldersController;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe("FoldersController", () => {
     controller = module.get<FoldersController>(FoldersController);
   });
 
-  it("should be defined", () => {
+  it('should be defined', () => {
     expect(controller).toBeDefined();
   });
 });

@@ -7,12 +7,12 @@ export const UserArticleStatesSchema = defineEntity({
   name: 'UserArticleStates',
   properties: {
     userId: () =>
-      p.manyToOne(User).primary().ref().name('userId').updateRule('no action'),
+      p.manyToOne(User).ref().primary().name('userId').updateRule('no action'),
     articleId: () =>
       p
         .manyToOne(Articles)
-        .primary()
         .ref()
+        .primary()
         .name('articleId')
         .updateRule('no action'),
     isRead: p.boolean().name('isRead'),

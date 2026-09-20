@@ -1,8 +1,6 @@
 {
   "name": "public",
-  "namespaces": [
-    "public"
-  ],
+  "namespaces": ["public"],
   "tables": [
     {
       "name": "account",
@@ -232,9 +230,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "account_pkey",
@@ -242,9 +238,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "account_user_id_id_index",
@@ -256,14 +250,10 @@
       "triggers": [],
       "foreignKeys": {
         "account_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "account_user_id_id_foreign",
           "localTableName": "public.account",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -651,9 +641,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "config_id"
-          ],
+          "columnNames": ["config_id"],
           "composite": false,
           "constraint": false,
           "keyName": "apikey_config_id_index",
@@ -661,9 +649,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "key"
-          ],
+          "columnNames": ["key"],
           "composite": false,
           "constraint": false,
           "keyName": "apikey_key_index",
@@ -671,9 +657,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "apikey_pkey",
@@ -681,9 +665,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "reference_id"
-          ],
+          "columnNames": ["reference_id"],
           "composite": false,
           "constraint": false,
           "keyName": "apikey_reference_id_index",
@@ -714,11 +696,7 @@
           "default": null,
           "comment": null,
           "collation": null,
-          "enumItems": [
-            "blur",
-            "hide",
-            "mark_read"
-          ],
+          "enumItems": ["blur", "hide", "mark_read"],
           "mappedType": "enum",
           "nativeEnumName": "filterAction"
         },
@@ -861,9 +839,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "applied_rules_pkey",
@@ -875,38 +851,26 @@
       "triggers": [],
       "foreignKeys": {
         "applied_rules_article_id_id_foreign": {
-          "columnNames": [
-            "article_id_id"
-          ],
+          "columnNames": ["article_id_id"],
           "constraintName": "applied_rules_article_id_id_foreign",
           "localTableName": "public.applied_rules",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.articles",
           "deleteRule": "cascade"
         },
         "applied_rules_rule_id_id_foreign": {
-          "columnNames": [
-            "rule_id_id"
-          ],
+          "columnNames": ["rule_id_id"],
           "constraintName": "applied_rules_rule_id_id_foreign",
           "localTableName": "public.applied_rules",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user_filters",
           "deleteRule": "cascade"
         },
         "applied_rules_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "applied_rules_user_id_id_foreign",
           "localTableName": "public.applied_rules",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -1277,10 +1241,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "feed_id_id",
-            "hash"
-          ],
+          "columnNames": ["feed_id_id", "hash"],
           "composite": true,
           "constraint": false,
           "keyName": "articles_feed_id_id_hash_index",
@@ -1288,10 +1249,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "hash",
-            "feed_id_id"
-          ],
+          "columnNames": ["hash", "feed_id_id"],
           "composite": true,
           "constraint": true,
           "keyName": "articles_hash_feed_id_id_unique",
@@ -1299,9 +1257,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "articles_pkey",
@@ -1309,11 +1265,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "title",
-            "description",
-            "readable_text"
-          ],
+          "columnNames": ["title", "description", "readable_text"],
           "composite": true,
           "constraint": false,
           "keyName": "fullTextIndex",
@@ -1326,14 +1278,10 @@
       "triggers": [],
       "foreignKeys": {
         "articles_feed_id_id_foreign": {
-          "columnNames": [
-            "feed_id_id"
-          ],
+          "columnNames": ["feed_id_id"],
           "constraintName": "articles_feed_id_id_foreign",
           "localTableName": "public.articles",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.feeds",
           "deleteRule": "cascade"
         }
@@ -1364,9 +1312,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "base_pkey",
@@ -1488,9 +1434,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "enclosures_pkey",
@@ -1502,14 +1446,10 @@
       "triggers": [],
       "foreignKeys": {
         "enclosures_entry_id_foreign": {
-          "columnNames": [
-            "entry_id"
-          ],
+          "columnNames": ["entry_id"],
           "constraintName": "enclosures_entry_id_foreign",
           "localTableName": "public.enclosures",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.articles"
         }
       },
@@ -1828,9 +1768,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "last_checked"
-          ],
+          "columnNames": ["last_checked"],
           "composite": false,
           "constraint": false,
           "keyName": "feeds_last_checked_index",
@@ -1838,9 +1776,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "feeds_pkey",
@@ -1848,9 +1784,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "url"
-          ],
+          "columnNames": ["url"],
           "composite": false,
           "constraint": false,
           "keyName": "feeds_url_index",
@@ -1921,10 +1855,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "name",
-            "user_id_id"
-          ],
+          "columnNames": ["name", "user_id_id"],
           "composite": true,
           "constraint": true,
           "keyName": "folders_name_user_id_id_unique",
@@ -1932,9 +1863,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "folders_pkey",
@@ -1946,14 +1875,10 @@
       "triggers": [],
       "foreignKeys": {
         "folders_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "folders_user_id_id_foreign",
           "localTableName": "public.folders",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user"
         }
       },
@@ -2085,9 +2010,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "jwks_pkey",
@@ -2362,9 +2285,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "authorization_code_id"
-          ],
+          "columnNames": ["authorization_code_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthAccessToken_authorization_code_id_index",
@@ -2372,9 +2293,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthAccessToken_client_id_id_index",
@@ -2382,9 +2301,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthAccessToken_pkey",
@@ -2392,9 +2309,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "refresh_id_id"
-          ],
+          "columnNames": ["refresh_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthAccessToken_refresh_id_id_index",
@@ -2402,9 +2317,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "session_id_id"
-          ],
+          "columnNames": ["session_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthAccessToken_session_id_id_index",
@@ -2412,9 +2325,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "token"
-          ],
+          "columnNames": ["token"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthAccessToken_token_unique",
@@ -2422,9 +2333,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthAccessToken_user_id_id_index",
@@ -2436,50 +2345,34 @@
       "triggers": [],
       "foreignKeys": {
         "oauthAccessToken_client_id_id_foreign": {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "constraintName": "oauthAccessToken_client_id_id_foreign",
           "localTableName": "public.oauthAccessToken",
-          "referencedColumnNames": [
-            "client_id"
-          ],
+          "referencedColumnNames": ["client_id"],
           "referencedTableName": "public.oauthClient",
           "deleteRule": "cascade"
         },
         "oauthAccessToken_refresh_id_id_foreign": {
-          "columnNames": [
-            "refresh_id_id"
-          ],
+          "columnNames": ["refresh_id_id"],
           "constraintName": "oauthAccessToken_refresh_id_id_foreign",
           "localTableName": "public.oauthAccessToken",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.oauthRefreshToken",
           "deleteRule": "cascade"
         },
         "oauthAccessToken_session_id_id_foreign": {
-          "columnNames": [
-            "session_id_id"
-          ],
+          "columnNames": ["session_id_id"],
           "constraintName": "oauthAccessToken_session_id_id_foreign",
           "localTableName": "public.oauthAccessToken",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.session",
           "deleteRule": "set null"
         },
         "oauthAccessToken_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "oauthAccessToken_user_id_id_foreign",
           "localTableName": "public.oauthAccessToken",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -3105,9 +2998,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "client_id"
-          ],
+          "columnNames": ["client_id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthClient_client_id_unique",
@@ -3115,9 +3006,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthClient_pkey",
@@ -3125,9 +3014,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthClient_user_id_id_index",
@@ -3139,14 +3026,10 @@
       "triggers": [],
       "foreignKeys": {
         "oauthClient_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "oauthClient_user_id_id_foreign",
           "localTableName": "public.oauthClient",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -3194,9 +3077,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthClientAssertion_pkey",
@@ -3301,9 +3182,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthClientResource_client_id_id_index",
@@ -3311,10 +3190,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "client_id_id",
-            "resource_id_id"
-          ],
+          "columnNames": ["client_id_id", "resource_id_id"],
           "composite": true,
           "constraint": true,
           "keyName": "oauthClientResource_client_id_id_resource_id_id_unique",
@@ -3322,9 +3198,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthClientResource_pkey",
@@ -3332,9 +3206,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "resource_id_id"
-          ],
+          "columnNames": ["resource_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthClientResource_resource_id_id_index",
@@ -3346,26 +3218,18 @@
       "triggers": [],
       "foreignKeys": {
         "oauthClientResource_client_id_id_foreign": {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "constraintName": "oauthClientResource_client_id_id_foreign",
           "localTableName": "public.oauthClientResource",
-          "referencedColumnNames": [
-            "client_id"
-          ],
+          "referencedColumnNames": ["client_id"],
           "referencedTableName": "public.oauthClient",
           "deleteRule": "cascade"
         },
         "oauthClientResource_resource_id_id_foreign": {
-          "columnNames": [
-            "resource_id_id"
-          ],
+          "columnNames": ["resource_id_id"],
           "constraintName": "oauthClientResource_resource_id_id_foreign",
           "localTableName": "public.oauthClientResource",
-          "referencedColumnNames": [
-            "identifier"
-          ],
+          "referencedColumnNames": ["identifier"],
           "referencedTableName": "public.oauthResource",
           "deleteRule": "cascade"
         }
@@ -3532,9 +3396,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthConsent_client_id_id_index",
@@ -3542,9 +3404,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthConsent_pkey",
@@ -3552,9 +3412,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthConsent_user_id_id_index",
@@ -3566,26 +3424,18 @@
       "triggers": [],
       "foreignKeys": {
         "oauthConsent_client_id_id_foreign": {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "constraintName": "oauthConsent_client_id_id_foreign",
           "localTableName": "public.oauthConsent",
-          "referencedColumnNames": [
-            "client_id"
-          ],
+          "referencedColumnNames": ["client_id"],
           "referencedTableName": "public.oauthClient",
           "deleteRule": "cascade"
         },
         "oauthConsent_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "oauthConsent_user_id_id_foreign",
           "localTableName": "public.oauthConsent",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -3905,9 +3755,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "authorization_code_id"
-          ],
+          "columnNames": ["authorization_code_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthRefreshToken_authorization_code_id_index",
@@ -3915,9 +3763,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthRefreshToken_client_id_id_index",
@@ -3925,9 +3771,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthRefreshToken_pkey",
@@ -3935,9 +3779,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "session_id_id"
-          ],
+          "columnNames": ["session_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthRefreshToken_session_id_id_index",
@@ -3945,9 +3787,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "token"
-          ],
+          "columnNames": ["token"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthRefreshToken_token_unique",
@@ -3955,9 +3795,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "oauthRefreshToken_user_id_id_index",
@@ -3969,38 +3807,26 @@
       "triggers": [],
       "foreignKeys": {
         "oauthRefreshToken_client_id_id_foreign": {
-          "columnNames": [
-            "client_id_id"
-          ],
+          "columnNames": ["client_id_id"],
           "constraintName": "oauthRefreshToken_client_id_id_foreign",
           "localTableName": "public.oauthRefreshToken",
-          "referencedColumnNames": [
-            "client_id"
-          ],
+          "referencedColumnNames": ["client_id"],
           "referencedTableName": "public.oauthClient",
           "deleteRule": "cascade"
         },
         "oauthRefreshToken_session_id_id_foreign": {
-          "columnNames": [
-            "session_id_id"
-          ],
+          "columnNames": ["session_id_id"],
           "constraintName": "oauthRefreshToken_session_id_id_foreign",
           "localTableName": "public.oauthRefreshToken",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.session",
           "deleteRule": "set null"
         },
         "oauthRefreshToken_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "oauthRefreshToken_user_id_id_foreign",
           "localTableName": "public.oauthRefreshToken",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -4269,9 +4095,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "identifier"
-          ],
+          "columnNames": ["identifier"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthResource_identifier_unique",
@@ -4279,9 +4103,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "oauthResource_pkey",
@@ -4488,9 +4310,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "credential_id"
-          ],
+          "columnNames": ["credential_id"],
           "composite": false,
           "constraint": false,
           "keyName": "passkey_credential_id_index",
@@ -4498,9 +4318,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "passkey_pkey",
@@ -4508,9 +4326,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "passkey_user_id_id_index",
@@ -4522,14 +4338,10 @@
       "triggers": [],
       "foreignKeys": {
         "passkey_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "passkey_user_id_id_foreign",
           "localTableName": "public.passkey",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -4679,9 +4491,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "session_pkey",
@@ -4689,9 +4499,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "token"
-          ],
+          "columnNames": ["token"],
           "composite": false,
           "constraint": true,
           "keyName": "session_token_unique",
@@ -4699,9 +4507,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "session_user_id_id_index",
@@ -4713,14 +4519,10 @@
       "triggers": [],
       "foreignKeys": {
         "session_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "session_user_id_id_foreign",
           "localTableName": "public.session",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -4802,10 +4604,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "user_id",
-            "feed_id"
-          ],
+          "columnNames": ["user_id", "feed_id"],
           "composite": true,
           "constraint": true,
           "keyName": "subscriptions_pkey",
@@ -4817,39 +4616,27 @@
       "triggers": [],
       "foreignKeys": {
         "subscriptions_feed_id_foreign": {
-          "columnNames": [
-            "feed_id"
-          ],
+          "columnNames": ["feed_id"],
           "constraintName": "subscriptions_feed_id_foreign",
           "localTableName": "public.subscriptions",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.feeds",
           "updateRule": "cascade",
           "deleteRule": "cascade"
         },
         "subscriptions_folder_id_id_foreign": {
-          "columnNames": [
-            "folder_id_id"
-          ],
+          "columnNames": ["folder_id_id"],
           "constraintName": "subscriptions_folder_id_id_foreign",
           "localTableName": "public.subscriptions",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.folders",
           "deleteRule": "set null"
         },
         "subscriptions_user_id_foreign": {
-          "columnNames": [
-            "user_id"
-          ],
+          "columnNames": ["user_id"],
           "constraintName": "subscriptions_user_id_foreign",
           "localTableName": "public.subscriptions",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "updateRule": "cascade",
           "deleteRule": "cascade"
@@ -4983,9 +4770,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "twoFactor_pkey",
@@ -4993,9 +4778,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "secret"
-          ],
+          "columnNames": ["secret"],
           "composite": false,
           "constraint": false,
           "keyName": "twoFactor_secret_index",
@@ -5003,9 +4786,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "composite": false,
           "constraint": false,
           "keyName": "twoFactor_user_id_id_index",
@@ -5017,14 +4798,10 @@
       "triggers": [],
       "foreignKeys": {
         "twoFactor_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "twoFactor_user_id_id_foreign",
           "localTableName": "public.twoFactor",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -5174,9 +4951,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "email"
-          ],
+          "columnNames": ["email"],
           "composite": false,
           "constraint": true,
           "keyName": "user_email_unique",
@@ -5184,9 +4959,7 @@
           "unique": true
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "user_pkey",
@@ -5325,10 +5098,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "user_id_id",
-            "article_id_id"
-          ],
+          "columnNames": ["user_id_id", "article_id_id"],
           "composite": true,
           "constraint": true,
           "keyName": "user_article_states_pkey",
@@ -5340,26 +5110,18 @@
       "triggers": [],
       "foreignKeys": {
         "user_article_states_article_id_id_foreign": {
-          "columnNames": [
-            "article_id_id"
-          ],
+          "columnNames": ["article_id_id"],
           "constraintName": "user_article_states_article_id_id_foreign",
           "localTableName": "public.user_article_states",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.articles",
           "deleteRule": "cascade"
         },
         "user_article_states_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "user_article_states_user_id_id_foreign",
           "localTableName": "public.user_article_states",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -5475,9 +5237,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "user_filters_pkey",
@@ -5489,14 +5249,10 @@
       "triggers": [],
       "foreignKeys": {
         "user_filters_user_id_id_foreign": {
-          "columnNames": [
-            "user_id_id"
-          ],
+          "columnNames": ["user_id_id"],
           "constraintName": "user_filters_user_id_id_foreign",
           "localTableName": "public.user_filters",
-          "referencedColumnNames": [
-            "id"
-          ],
+          "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
           "deleteRule": "cascade"
         }
@@ -5612,9 +5368,7 @@
       },
       "indexes": [
         {
-          "columnNames": [
-            "identifier"
-          ],
+          "columnNames": ["identifier"],
           "composite": false,
           "constraint": false,
           "keyName": "verification_identifier_index",
@@ -5622,9 +5376,7 @@
           "unique": false
         },
         {
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "keyName": "verification_pkey",
@@ -5643,11 +5395,7 @@
     "filterAction": {
       "name": "filterAction",
       "schema": "public",
-      "items": [
-        "blur",
-        "hide",
-        "mark_read"
-      ]
+      "items": ["blur", "hide", "mark_read"]
     }
   }
 }

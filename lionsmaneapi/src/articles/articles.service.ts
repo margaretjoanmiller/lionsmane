@@ -1,16 +1,22 @@
-import { EntityManager, EntityRepository, FilterQuery, wrap } from "@mikro-orm/core";
-import { InjectRepository } from "@mikro-orm/nestjs";
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { PartialDeep } from "type-fest";
-import { Articles } from "../entities/Articles.js";
-import { Subscriptions } from "../entities/Subscriptions.js";
-import { UserArticleStates } from "../entities/UserArticleStates.js";
-import { UpdateArticle } from "./articles.zod.js";
-import { ArticleListResponse, ArticleOut } from "./dto/article.zod.js";
+import {
+  EntityManager,
+  EntityRepository,
+  FilterQuery,
+  type Loaded,
+  wrap,
+} from '@mikro-orm/core';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PartialDeep } from 'type-fest';
+import { Articles } from '../entities/Articles.js';
+import { Subscriptions } from '../entities/Subscriptions.js';
+import { UserArticleStates } from '../entities/UserArticleStates.js';
+import { UpdateArticle } from './articles.zod.js';
+import { ArticleListResponse, ArticleOut } from './dto/article.zod.js';
 export enum ArticleStatusFilter {
-  Read = "read",
-  Unread = "unread",
-  Starred = "starred",
+  Read = 'read',
+  Unread = 'unread',
+  Starred = 'starred',
 }
 
 export interface GetArticlesOptions {
@@ -33,49 +39,75 @@ export class ArticlesService {
       where: {
         user: userId,
       },
-      exclude: ["description", "folderId"],
+      exclude: ['description', 'folderId'],
     });
 
     return subscriptions.map((s) => s.feed.toObject().id);
   }
 
-  private stateFilter(userId: string, status?: ArticleStatusFilter): FilterQuery<Articles> {
+  private stateFilter(
+    userId: string,
+    status?: ArticleStatusFilter,
+  ): FilterQuery<Articles> {
     switch (status) {
-      case "read":
+      case 'read':
         return { articleStates: { userId, isRead: true } };
-      case "starred":
+      case 'starred':
         return { articleStates: { userId, isStarred: true } };
-      case "unread":
+      case 'unread':
         // "unread" means either an explicit isRead:false state, or no
         // state row exists yet for this user/article at all.
         return {
-          $or: [{ articleStates: { userId, isRead: false } }, { articleStates: null }],
+          $or: [
+            { articleStates: { userId, isRead: false } },
+            { articleStates: null },
+          ],
         };
       default:
         return {};
     }
   }
 
-  private async paginatedArticles(where: FilterQuery<Articles>, userId: string, cursor?: string) {
+  private toArticleOut(
+    article: Loaded<
+      Articles,
+      'enclosuresCollection' | 'articleStates' | 'feedId'
+    >,
+    userId: string,
+  ): ArticleOut {
+    const state = article.articleStates.find((c) => c.userId.id === userId);
+
+    return {
+      ...wrap(article).toObject(['articleStates', 'feedId']),
+      isRead: state?.isRead ?? null,
+      isStarred: state?.isStarred ?? null,
+      isHidden: state?.isHidden ?? null,
+      isBlurred: state?.isBlurred ?? null,
+      contentWarning: state?.contentWarning ?? null,
+      feedTitle: article.feedId.title,
+      published: article.published?.toISOString(),
+      updated: article.updated?.toISOString(),
+    };
+  }
+
+  private async paginatedArticles(
+    where: FilterQuery<Articles>,
+    userId: string,
+    cursor?: string,
+  ): Promise<{
+    articles: Array<ArticleOut>;
+    cursor: string | null;
+  }> {
     const result = await this.articleRepo.findByCursor({
       where,
       first: 10,
       ...(cursor ? { after: cursor } : {}),
-      orderBy: { published: "desc", id: "desc" },
-      populate: ["enclosuresCollection", "articleStates", "feedId"],
+      orderBy: { published: 'desc', id: 'desc' },
+      populate: ['enclosuresCollection', 'articleStates', 'feedId'],
     });
 
     return {
-      articles: result.items.map((i) => {
-        const states = i.articleStates.find((c) => c.userId.id === userId);
-        return {
-          ...wrap(i).toObject(),
-          ...states,
-          feedTitle: i.feedId.title,
-          published: i.published?.toISOString(),
-          updated: i.updated?.toISOString(),
-        };
-      }),
+      articles: result.items.map((i) => this.toArticleOut(i, userId)),
       cursor: result.hasNextPage ? result.endCursor : null,
     };
   }
@@ -90,7 +122,7 @@ export class ArticlesService {
     if (feedId) {
       const feedIds = await this.getFeedsForUser(userId);
       if (!feedIds.includes(feedId)) {
-        throw new NotFoundException("Feed not found or subscribed to");
+        throw new NotFoundException('Feed not found or subscribed to');
       }
       feedFilter = { feedId };
     } else {
@@ -114,20 +146,28 @@ export class ArticlesService {
           },
         },
       },
-      { populate: ["enclosuresCollection", "articleStates", "feedId"] },
+      { populate: ['enclosuresCollection', 'articleStates', 'feedId'] },
     );
     const states = article.articleStates.find((c) => c.userId.id === userId);
 
     return {
-      ...wrap(article).toObject(),
-      ...states,
+      ...wrap(article).toObject(['articleStates', 'feedId']),
+      isRead: states?.isRead ?? null,
+      isStarred: states?.isStarred ?? null,
+      isHidden: states?.isHidden ?? null,
+      isBlurred: states?.isBlurred ?? null,
+      contentWarning: states?.contentWarning ?? null,
       feedTitle: article.feedId.title,
       published: article.published?.toISOString(),
       updated: article.updated?.toISOString(),
     };
   }
 
-  async changeArticleState(articleId: string, userId: string, updateBody: UpdateArticle) {
+  async changeArticleState(
+    articleId: string,
+    userId: string,
+    updateBody: UpdateArticle,
+  ) {
     const article = await this.articleRepo.findOneOrFail({
       id: articleId,
       feedId: {
