@@ -1,3 +1,4 @@
+import { MikroORM, RequestContext } from '@mikro-orm/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
 import { Module, StandardSchemaSerializerInterceptor } from '@nestjs/common';
@@ -13,22 +14,29 @@ import { FeedsModule } from './feeds/feeds.module.js';
 import { FetcherModule } from './fetcher/fetcher.module.js';
 import { FetcherService } from './fetcher/fetcher.service.js';
 import { FoldersModule } from './folders/folders.module.js';
-import { auth } from './lib/auth.js';
+import { createAuth } from './lib/auth.js';
 import config from './mikro-orm.config.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
     LoggerModule.forRoot(),
-    AuthModule.forRoot({
-      auth,
-      bodyParser: {
-        json: { limit: '2mb' },
-        urlencoded: { limit: '2mb', extended: true },
-        rawBody: true,
-      },
-    }),
     MikroOrmModule.forRoot(config),
+    AuthModule.forRootAsync({
+      imports: [MikroOrmModule],
+      inject: [MikroORM],
+      useFactory: (orm: MikroORM) => ({
+        auth: createAuth(orm),
+        middleware: (_req, _res, next) => {
+          RequestContext.create(orm.em, next);
+        },
+        bodyParser: {
+          json: { limit: '2mb' },
+          urlencoded: { limit: '2mb', extended: true },
+          rawBody: true,
+        },
+      }),
+    }),
     ThrottlerModule.forRoot({
       throttlers: [
         {
