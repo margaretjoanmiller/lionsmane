@@ -173,11 +173,9 @@ export class FeedsService {
     });
 
     if (existing) {
-      const existingSub = await this.subscriptionRepo.findAll({
-        where: {
-          user,
-          feed: existing,
-        },
+      const existingSub = await this.subscriptionRepo.findOne({
+        user,
+        feed: existing,
       });
 
       if (existingSub) {

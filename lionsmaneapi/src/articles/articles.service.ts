@@ -55,14 +55,8 @@ export class ArticlesService {
       case 'starred':
         return { articleStates: { userId, isStarred: true } };
       case 'unread':
-        // "unread" means either an explicit isRead:false state, or no
-        // state row exists yet for this user/article at all.
-        return {
-          $or: [
-            { articleStates: { userId, isRead: false } },
-            { articleStates: null },
-          ],
-        };
+        // Include articles without an explicit read:true state for this user.
+        return { articleStates: { $none: { userId, isRead: true } } };
       default:
         return {};
     }
