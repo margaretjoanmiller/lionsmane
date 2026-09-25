@@ -6,6 +6,7 @@ import {
   HttpCode,
   Param,
   Post,
+  SerializeOptions,
 } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
@@ -25,6 +26,7 @@ export class FoldersController {
     description: 'Folder list',
     standardSchema: z.array(folderSchema),
   })
+  @SerializeOptions({ schema: folderSchema })
   async getFolders(
     @Session() session: SessionObject,
   ): Promise<Array<FolderOut>> {
@@ -37,6 +39,7 @@ export class FoldersController {
     description: 'Folder',
     standardSchema: folderSchema,
   })
+  @SerializeOptions({ schema: folderSchema })
   async getFolder(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,

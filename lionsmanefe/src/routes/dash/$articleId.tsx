@@ -1,13 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { format } from 'date-fns';
-import SolarStarBold from '~icons/solar/star-bold';
-import SolarStarLinear from '~icons/solar/star-linear';
-
 import { $api } from '#/lib/api/index.ts';
 import { BadgeOverflow } from '@/components/badge-overflow';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import SolarStarBold from '~icons/solar/star-bold';
+import SolarStarLinear from '~icons/solar/star-linear';
 
 export const Route = createFileRoute('/dash/$articleId')({
   component: ArticlePage,
@@ -16,7 +15,7 @@ export const Route = createFileRoute('/dash/$articleId')({
 function ArticlePage() {
   const articleId = Route.useParams().articleId;
   const queryClient = useQueryClient();
-  const { data } = $api.useSuspenseQuery('get', '/article/{id}', {
+  const { data } = $api.useSuspenseQuery('get', '/articles/{id}', {
     params: {
       path: {
         id: articleId,
@@ -24,7 +23,7 @@ function ArticlePage() {
     },
   });
 
-  const { mutate } = $api.useMutation('patch', '/article/{id}', {
+  const { mutate } = $api.useMutation('patch', '/articles/{id}', {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ['get', '/article/{id}'],
@@ -70,7 +69,12 @@ function ArticlePage() {
           </h1>
           <h2 className="scroll-m-20 text-center text-3xl font-semibold tracking-tight first:mt-0">
             {data.isRead ? (
-              <Button className="ml-2" onClick={markUnread} size="sm" variant="ghost">
+              <Button
+                className="ml-2"
+                onClick={markUnread}
+                size="sm"
+                variant="ghost"
+              >
                 <Badge variant="outline">Read</Badge>
               </Button>
             ) : (
@@ -182,9 +186,19 @@ function ArticlePage() {
                   />
                 );
               } else if (e.mimeType.startsWith('image/')) {
-                return <img aria-label="enclosure image did not include alt text" src={e.url} />;
+                return (
+                  <img
+                    aria-label="enclosure image did not include alt text"
+                    src={e.url}
+                  />
+                );
               } else {
-                return <img aria-label="enclosure image did not include alt text" src={e.url} />;
+                return (
+                  <img
+                    aria-label="enclosure image did not include alt text"
+                    src={e.url}
+                  />
+                );
               }
           })}
           {data.media?.map((e) => {
@@ -206,20 +220,35 @@ function ArticlePage() {
                   />
                 );
               } else if (e.type.startsWith('image/')) {
-                return <img aria-label="enclosure image did not include alt text" src={e.url!} />;
+                return (
+                  <img
+                    aria-label="enclosure image did not include alt text"
+                    src={e.url!}
+                  />
+                );
               } else {
-                return <img aria-label="enclosure image did not include alt text" src={e.url!} />;
+                return (
+                  <img
+                    aria-label="enclosure image did not include alt text"
+                    src={e.url!}
+                  />
+                );
               }
           })}
         </div>
         <footer className="flex flex-col items-center pt-8">
-          <a className="text-primary font-bold hover:underline" href={data.url!}>
+          <a
+            className="text-primary font-bold hover:underline"
+            href={data.url!}
+          >
             Original article
           </a>
           <div className="grid-flow-row pt-2">
             {
               //TODO: dynamic width
-              data.categories && <BadgeOverflow items={data.categories} width={4} />
+              data.categories && (
+                <BadgeOverflow items={data.categories} width={4} />
+              )
             }
           </div>
         </footer>

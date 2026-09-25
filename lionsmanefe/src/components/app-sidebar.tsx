@@ -1,7 +1,4 @@
 import type * as React from 'react';
-import RssIcon from '~icons/meteor-icons/rss';
-import FolderBoldIcon from '~icons/solar/folder-bold';
-
 import { authClient } from '#/lib/auth-client.ts';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,11 +10,13 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar';
 import { $api } from '@/lib/api';
+import RssIcon from '~icons/meteor-icons/rss';
+import FolderBoldIcon from '~icons/solar/folder-bold';
 
 import { ModeToggle } from './mode-toggle';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const feedQuery = $api.useQuery('get', '/feed', {
+  const feedQuery = $api.useQuery('get', '/feeds', {
     params: {
       query: {
         foldered: false,
@@ -32,7 +31,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     title: f.title || f.url,
     url: `/dash/feed/${f.id}`,
     isActive: false,
-    icon: f.icon ? <img src={f.icon} alt={`${f.title ?? 'Feed'} icon`} /> : <RssIcon />,
+    icon: f.icon ? (
+      <img src={f.icon} alt={`${f.title ?? 'Feed'} icon`} />
+    ) : (
+      <RssIcon />
+    ),
   }));
 
   const folderData = folderQuery.data?.map((f) => ({
@@ -45,7 +48,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       id: feed.id,
       title: feed.title || feed.url,
       url: `/dash/feed/${feed.id}`,
-      icon: feed.icon ? <img src={feed.icon} alt={`${feed.title ?? 'Feed'} icon`} /> : <RssIcon />,
+      icon: feed.icon ? (
+        <img src={feed.icon} alt={`${feed.title ?? 'Feed'} icon`} />
+      ) : (
+        <RssIcon />
+      ),
     })),
   }));
 
@@ -60,7 +67,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     name: session.data.user.name,
     email: session.data.user.email,
     avatar:
-      session.data.user.image ?? 'https://upload.wikimedia.org/wikipedia/en/9/97/Doc_Brown.JPG',
+      session.data.user.image ??
+      'https://upload.wikimedia.org/wikipedia/en/9/97/Doc_Brown.JPG',
   };
 
   if (ffData) {

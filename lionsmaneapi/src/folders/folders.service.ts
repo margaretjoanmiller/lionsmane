@@ -5,6 +5,7 @@ import { populate } from 'dotenv';
 import { Feeds } from '../entities/Feeds.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
+import { serializeFeed } from '../feeds/feeds.utils.js';
 import { FolderOut } from './dto/folderOut.zod.js';
 import { NewFolder } from './dto/newFolder.zod.js';
 
@@ -21,18 +22,39 @@ export class FoldersService {
   ) {}
 
   async getFolders(userId: string): Promise<Array<FolderOut>> {
-    return this.folderRepo.findAll({
+    const folders = await this.folderRepo.findAll({
       where: {
         userId,
       },
+      populate: ['subscriptionsCollection.feed'],
+    });
+
+    return folders.map((f) => {
+      const { subscriptionsCollection, ...folder } = f;
+
+      return {
+        ...folder,
+        feeds: subscriptionsCollection.map((s) => serializeFeed(s)),
+      };
     });
   }
 
   async getFolder(id: string, userId: string): Promise<FolderOut> {
-    return this.folderRepo.findOneOrFail({
-      id,
-      userId,
-    });
+    const { subscriptionsCollection, ...folder } =
+      await this.folderRepo.findOneOrFail(
+        {
+          id,
+          userId,
+        },
+        {
+          populate: ['subscriptionsCollection.feed'],
+        },
+      );
+
+    return {
+      ...folder,
+      feeds: subscriptionsCollection.map(serializeFeed),
+    };
   }
 
   async createFolder(userId: string, body: NewFolder) {
