@@ -6,14 +6,15 @@ import { Feeds } from '../entities/Feeds.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { FolderOut } from './dto/folderOut.zod.js';
+import { NewFolder } from './dto/newFolder.zod.js';
 
 @Injectable()
 export class FoldersService {
   constructor(
     // // @InjectRepository(Feeds)
     // // private readonly feedRepo: EntityRepository<Feeds>,
-    // @InjectRepository(Subscriptions)
-    // private readonly subscriptionRepo: EntityRepository<Subscriptions>,
+    @InjectRepository(Subscriptions)
+    private readonly subscriptionRepo: EntityRepository<Subscriptions>,
     @InjectRepository(Folders)
     private readonly folderRepo: EntityRepository<Folders>,
     private readonly em: EntityManager,
@@ -32,6 +33,24 @@ export class FoldersService {
       id,
       userId,
     });
+  }
+
+  async createFolder(userId: string, body: NewFolder) {
+    const subs = await this.subscriptionRepo.find({
+      feed: {
+        $in: body.feedIds,
+      },
+      user: userId,
+    });
+    const newFolder = this.folderRepo.create({
+      name: body.name,
+      userId,
+      subscriptionsCollection: subs,
+    });
+
+    await this.em.flush();
+
+    return newFolder;
   }
 
   async deleteFolder(id: string, userId: string) {
