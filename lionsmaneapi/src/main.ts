@@ -73,6 +73,7 @@ async function bootstrap() {
 
   app.enableCors();
   app.enableCsrfProtection();
+  app.useSecurityHeaders();
 
   app.enableShutdownHooks();
 
