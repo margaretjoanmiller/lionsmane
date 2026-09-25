@@ -12,7 +12,7 @@ import {
   StandardSchemaSerializerInterceptor,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiResponse } from '@nestjs/swagger';
+import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
 import { type SessionObject } from '../lib/auth.js';
@@ -40,6 +40,12 @@ export class FeedsController {
     status: 200,
     description: 'Feeds',
     standardSchema: z.array(feedSchema),
+  })
+  @ApiQuery({
+    name: 'foldered',
+    type: 'boolean',
+    description: 'Display orphaned feeds or feeds in folders',
+    required: false,
   })
   async getFeeds(
     @Session() session: SessionObject,

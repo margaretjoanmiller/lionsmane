@@ -33,6 +33,14 @@ async function bootstrap() {
     .setDescription('The lionsmane RSS reader API description')
     .setVersion('1.0')
     .addTag('lionsmane')
+    .addGlobalResponse({
+      status: 500,
+      description: 'Internal server error',
+    })
+    .addGlobalResponse({
+      status: 401,
+      description: 'Unauthorized error',
+    })
     .build();
   const documentOptions: SwaggerDocumentOptions = {
     standardSchemaConverter: (schema, { schemaType }) => {
