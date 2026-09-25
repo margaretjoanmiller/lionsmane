@@ -4,12 +4,14 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
+import { CronModule } from './cron/cron.module.js';
 import { FeedsModule } from './feeds/feeds.module.js';
 import { FetcherModule } from './fetcher/fetcher.module.js';
 import { FetcherService } from './fetcher/fetcher.service.js';
@@ -22,6 +24,7 @@ import config from './mikro-orm.config.js';
     ConfigModule.forRoot(),
     LoggerModule.forRoot(),
     MikroOrmModule.forRoot(config),
+    ScheduleModule.forRoot(),
     AuthModule.forRootAsync({
       imports: [MikroOrmModule],
       inject: [MikroORM],
@@ -59,6 +62,7 @@ import config from './mikro-orm.config.js';
     FetcherModule,
     ArticlesModule,
     FoldersModule,
+    CronModule,
   ],
   controllers: [AppController],
   providers: [
