@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Query,
+  SerializeOptions,
   StandardSchemaSerializerInterceptor,
   UseInterceptors,
 } from '@nestjs/common';
@@ -47,6 +48,7 @@ export class FeedsController {
     description: 'Display orphaned feeds or feeds in folders',
     required: false,
   })
+  @SerializeOptions({ schema: feedSchema })
   async getFeeds(
     @Session() session: SessionObject,
     @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered:
@@ -85,6 +87,7 @@ export class FeedsController {
     description: 'Get feed',
     standardSchema: feedSchema,
   })
+  @SerializeOptions({ schema: feedSchema })
   async getFeed(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,

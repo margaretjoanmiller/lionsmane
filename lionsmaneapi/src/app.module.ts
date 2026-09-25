@@ -1,9 +1,9 @@
 import { MikroORM, RequestContext } from '@mikro-orm/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
-import { Module, StandardSchemaSerializerInterceptor } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { LoggerModule } from 'nestjs-pino';
@@ -68,10 +68,6 @@ import config from './mikro-orm.config.js';
       useClass: ThrottlerGuard,
     },
     FetcherService,
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: StandardSchemaSerializerInterceptor,
-    },
   ],
 })
 export class AppModule {}

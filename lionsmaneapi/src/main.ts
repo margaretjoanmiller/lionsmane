@@ -1,5 +1,8 @@
-import { StandardSchemaValidationPipe } from '@nestjs/common';
-import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import {
+  StandardSchemaSerializerInterceptor,
+  StandardSchemaValidationPipe,
+} from '@nestjs/common';
+import { HttpAdapterHost, NestFactory, Reflector } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import {
   DocumentBuilder,
@@ -27,6 +30,10 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter(app.get(HttpAdapterHost)));
+
+  app.useGlobalInterceptors(
+    new StandardSchemaSerializerInterceptor(app.get(Reflector)),
+  );
 
   const config = new DocumentBuilder()
     .setTitle('lionsmane')
