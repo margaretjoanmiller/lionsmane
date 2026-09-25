@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Query,
+  SerializeOptions,
+} from '@nestjs/common';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
@@ -24,6 +32,7 @@ export class ArticlesController {
   @ApiQuery({ name: 'status', enum: ArticleStatusFilter, required: false })
   @ApiQuery({ name: 'cursor', required: false })
   @ApiQuery({ name: 'feedId', required: false })
+  @SerializeOptions({ schema: articleList })
   async getArticles(
     @Session() session: SessionObject,
     @Query('cursor', { schema: z.base64url().optional() }) cursor:
@@ -47,6 +56,7 @@ export class ArticlesController {
     description: 'Article',
     standardSchema: articleSchema,
   })
+  @SerializeOptions({ schema: articleSchema })
   async getArticle(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,

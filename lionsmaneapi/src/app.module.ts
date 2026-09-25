@@ -8,6 +8,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { LoggerModule } from 'nestjs-pino';
+import { z } from 'zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
@@ -21,7 +22,19 @@ import config from './mikro-orm.config.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot({
+      validationSchema: z.object({
+        NODE_ENV: z
+          .enum(['development', 'production', 'test', 'provision'])
+          .default('development'),
+        PORT: z.coerce.number().default(4000),
+        POSTGRES_HOST: z.string().default('127.0.0.1'),
+        POSTGRES_USER: z.string().default('lion'),
+        POSTGRES_PASSWORD: z.string().default('pipgandalf'),
+        POSTGRES_PORT: z.int().default(5432),
+        POSTGRES_DB: z.string().default('lion'),
+      }),
+    }),
     LoggerModule.forRoot(),
     MikroOrmModule.forRoot(config),
     ScheduleModule.forRoot(),
