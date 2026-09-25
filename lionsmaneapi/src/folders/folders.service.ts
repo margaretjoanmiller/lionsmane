@@ -28,7 +28,7 @@ export class FoldersService {
     });
   }
 
-  async getFolder(id: string, userId: string) {
+  async getFolder(id: string, userId: string): Promise<FolderOut> {
     return this.folderRepo.findOneOrFail({
       id,
       userId,

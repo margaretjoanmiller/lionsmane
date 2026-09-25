@@ -6,6 +6,7 @@ import { Articles } from '../entities/Articles.js';
 import { Feeds } from '../entities/Feeds.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { FetcherModule } from '../fetcher/fetcher.module.js';
+import { FeedDiscoverService } from './feed-discover.service.js';
 import { FeedsConsumer } from './feeds.consumer.js';
 import { FeedsController } from './feeds.controller.js';
 import { FeedsService } from './feeds.service.js';
@@ -25,7 +26,7 @@ import { FeedsService } from './feeds.service.js';
       },
     }),
   ],
-  providers: [FeedsService, FeedsConsumer],
+  providers: [FeedsService, FeedsConsumer, FeedDiscoverService],
   controllers: [FeedsController],
 })
 export class FeedsModule {}

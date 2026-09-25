@@ -45,6 +45,7 @@ export class FoldersController {
   }
 
   @Post()
+  @HttpCode(201)
   async newFolder(
     @Session() session: SessionObject,
     @Body({ schema: newFolder }) body: NewFolder,

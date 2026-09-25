@@ -16,15 +16,24 @@ import { ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
 import { type SessionObject } from '../lib/auth.js';
+import {
+  type DiscoverFeed,
+  discoverFeed,
+  discoverOut,
+} from './dto/discover.zod.js';
 import { FeedOut, feedSchema } from './dto/feedOut.zod.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
+import { FeedDiscoverService } from './feed-discover.service.js';
 import { FeedsService } from './feeds.service.js';
 
 @UseInterceptors(StandardSchemaSerializerInterceptor)
 @Controller('feeds')
 export class FeedsController {
-  constructor(private readonly feedService: FeedsService) {}
+  constructor(
+    private readonly feedService: FeedsService,
+    private readonly discoverService: FeedDiscoverService,
+  ) {}
 
   @Get('')
   @ApiResponse({
@@ -39,6 +48,16 @@ export class FeedsController {
       | undefined,
   ): Promise<Array<FeedOut>> {
     return this.feedService.getSubscriptions(session.user.id, { foldered });
+  }
+
+  @Post('discover')
+  @ApiResponse({
+    status: 200,
+    description: 'Discover feeds from url',
+    standardSchema: discoverOut,
+  })
+  async discoverFeed(@Body({ schema: discoverFeed }) body: DiscoverFeed) {
+    return this.discoverService.discover(body.url);
   }
 
   @Post('')
