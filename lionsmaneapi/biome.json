@@ -2,10 +2,14 @@
   "root": false,
   "extends": "//",
   "linter": {
+    "domains": {
+      "test": "recommended"
+    },
     "rules": {
       "style": {
         "useImportType": "off"
-      }
+      },
+      "correctness": "error"
     }
   },
   "javascript": {

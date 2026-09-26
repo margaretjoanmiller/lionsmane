@@ -3,15 +3,20 @@ import { Link } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import React from 'react';
 import { toast } from 'sonner';
-import SolarStarBold from '~icons/solar/star-bold';
-import SolarStarLinear from '~icons/solar/star-linear';
-
 import type { ArticleDetail } from '#/zod/article.zod.ts';
 import { Badge } from '@/components/ui/badge';
 import { $api } from '@/lib/api';
+import SolarStarBold from '~icons/solar/star-bold';
+import SolarStarLinear from '~icons/solar/star-linear';
 
 import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from './ui/card';
 
 function ReadBadge({ read }: { read: boolean }) {
   if (read) {
@@ -34,7 +39,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
 
   const queryClient = useQueryClient();
 
-  const { mutate, error } = $api.useMutation('patch', '/article/{id}', {
+  const { mutate, error } = $api.useMutation('patch', '/articles/{id}', {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ['get', '/article/unread'],
@@ -49,7 +54,9 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
   });
 
   if (error) {
-    toast.error('Error marking article as read', { description: error.message });
+    toast.error('Error marking article as read', {
+      description: error.message,
+    });
   }
 
   const articleFeed =
@@ -157,7 +164,9 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
             </div>
           </>
         ) : (
-          <div className="text-muted-foreground line-clamp-5 text-sm">{article.readableText}</div>
+          <div className="text-muted-foreground line-clamp-5 text-sm">
+            {article.readableText}
+          </div>
         )}
       </CardContent>
     </>
@@ -201,6 +210,10 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
       </Card>
     );
   } else {
-    return <Card className="group relative flex h-full flex-col shadow-2xl">{card}</Card>;
+    return (
+      <Card className="group relative flex h-full flex-col shadow-2xl">
+        {card}
+      </Card>
+    );
   }
 }

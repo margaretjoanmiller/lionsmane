@@ -1360,9 +1360,134 @@
                       "name": {
                         "type": "string",
                         "minLength": 2
+                      },
+                      "feeds": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                            },
+                            "title": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "subTitle": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "siteUrl": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "etagHeader": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "lastModifiedHeader": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "parsingErrorMessage": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "parsingErrorCount": {
+                              "nullable": true,
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "userAgent": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "crawler": {
+                              "nullable": true,
+                              "default": false,
+                              "type": "boolean"
+                            },
+                            "lastChecked": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            "updated": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            "categories": {
+                              "nullable": true,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "itunes": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "duration": {
+                                  "type": "number"
+                                },
+                                "image": {
+                                  "type": "string"
+                                },
+                                "explicit": {
+                                  "type": "boolean"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "episode": {
+                                  "type": "number"
+                                },
+                                "season": {
+                                  "type": "number"
+                                },
+                                "episodeType": {
+                                  "type": "string"
+                                },
+                                "block": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "youtube": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "channelId": {
+                                  "type": "string"
+                                },
+                                "videoId": {
+                                  "type": "string"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "icon": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": ["id", "url"],
+                          "additionalProperties": false
+                        }
                       }
                     },
-                    "required": ["id", "name"],
+                    "required": ["id", "name", "feeds"],
                     "additionalProperties": false
                   }
                 }
@@ -1451,9 +1576,134 @@
                     "name": {
                       "type": "string",
                       "minLength": 2
+                    },
+                    "feeds": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                          },
+                          "title": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "subTitle": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "siteUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "etagHeader": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "lastModifiedHeader": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "parsingErrorMessage": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "parsingErrorCount": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "userAgent": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "crawler": {
+                            "nullable": true,
+                            "default": false,
+                            "type": "boolean"
+                          },
+                          "lastChecked": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "updated": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "categories": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "itunes": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "duration": {
+                                "type": "number"
+                              },
+                              "image": {
+                                "type": "string"
+                              },
+                              "explicit": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "episode": {
+                                "type": "number"
+                              },
+                              "season": {
+                                "type": "number"
+                              },
+                              "episodeType": {
+                                "type": "string"
+                              },
+                              "block": {
+                                "type": "boolean"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "youtube": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "channelId": {
+                                "type": "string"
+                              },
+                              "videoId": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "icon": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "url"],
+                        "additionalProperties": false
+                      }
                     }
                   },
-                  "required": ["id", "name"],
+                  "required": ["id", "name", "feeds"],
                   "additionalProperties": false
                 }
               }

@@ -1,7 +1,10 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 
 import ArticleList from '#/components/article-list';
-import { articleStatusSearchSchema, defaultArticleStatusSearch } from '#/lib/article-search';
+import {
+  articleStatusSearchSchema,
+  defaultArticleStatusSearch,
+} from '#/lib/article-search';
 
 export const Route = createFileRoute('/dash/')({
   validateSearch: articleStatusSearchSchema,

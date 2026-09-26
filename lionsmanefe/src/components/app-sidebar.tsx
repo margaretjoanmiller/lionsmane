@@ -24,7 +24,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
   });
 
-  const folderQuery = $api.useQuery('get', '/folder');
+  const folderQuery = $api.useQuery('get', '/folders');
 
   const feedData = feedQuery.data?.map((f) => ({
     id: f.id,

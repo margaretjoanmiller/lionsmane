@@ -1,3 +1,4 @@
+import process from 'node:process';
 import {
   StandardSchemaSerializerInterceptor,
   StandardSchemaValidationPipe,
@@ -72,7 +73,9 @@ async function bootstrap() {
   app.useLogger(app.get(Logger));
 
   app.enableCors();
-  app.enableCsrfProtection();
+  app.enableCsrfProtection({
+    trustedOrigins: [process.env.FRONTEND_URL || 'http://localhost:3000'],
+  });
   app.useSecurityHeaders();
 
   app.enableShutdownHooks();

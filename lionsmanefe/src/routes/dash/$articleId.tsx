@@ -26,7 +26,7 @@ function ArticlePage() {
   const { mutate } = $api.useMutation('patch', '/articles/{id}', {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ['get', '/article/{id}'],
+        queryKey: ['get', '/articles/{id}'],
       });
     },
   });

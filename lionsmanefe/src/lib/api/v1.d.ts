@@ -796,6 +796,42 @@ export interface operations {
             /** Format: uuid */
             id: string;
             name: string;
+            feeds: {
+              /** Format: uuid */
+              id: string;
+              title?: string | null;
+              subTitle?: string | null;
+              /** Format: uri */
+              url: string;
+              siteUrl?: string | null;
+              etagHeader?: string | null;
+              lastModifiedHeader?: string | null;
+              parsingErrorMessage?: string | null;
+              parsingErrorCount?: number | null;
+              userAgent?: string | null;
+              /** @default false */
+              crawler: boolean | null;
+              /** Format: date-time */
+              lastChecked?: string | null;
+              /** Format: date-time */
+              updated?: string | null;
+              categories?: string[] | null;
+              itunes?: {
+                duration?: number;
+                image?: string;
+                explicit?: boolean;
+                title?: string;
+                episode?: number;
+                season?: number;
+                episodeType?: string;
+                block?: boolean;
+              } | null;
+              youtube?: {
+                channelId?: string;
+                videoId?: string;
+              } | null;
+              icon?: string | null;
+            }[];
           }[];
         };
       };
@@ -874,6 +910,42 @@ export interface operations {
             /** Format: uuid */
             id: string;
             name: string;
+            feeds: {
+              /** Format: uuid */
+              id: string;
+              title?: string | null;
+              subTitle?: string | null;
+              /** Format: uri */
+              url: string;
+              siteUrl?: string | null;
+              etagHeader?: string | null;
+              lastModifiedHeader?: string | null;
+              parsingErrorMessage?: string | null;
+              parsingErrorCount?: number | null;
+              userAgent?: string | null;
+              /** @default false */
+              crawler: boolean | null;
+              /** Format: date-time */
+              lastChecked?: string | null;
+              /** Format: date-time */
+              updated?: string | null;
+              categories?: string[] | null;
+              itunes?: {
+                duration?: number;
+                image?: string;
+                explicit?: boolean;
+                title?: string;
+                episode?: number;
+                season?: number;
+                episodeType?: string;
+                block?: boolean;
+              } | null;
+              youtube?: {
+                channelId?: string;
+                videoId?: string;
+              } | null;
+              icon?: string | null;
+            }[];
           };
         };
       };

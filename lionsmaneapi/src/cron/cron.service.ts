@@ -1,4 +1,5 @@
 import { EntityRepository } from '@mikro-orm/core';
+import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -18,6 +19,7 @@ export class CronService {
   private readonly logger = new Logger(CronService.name);
 
   @Cron('0/45 * * * *')
+  @CreateRequestContext()
   async fetchFeeds() {
     this.logger.log('Fetching new articles');
     const feeds = await this.feedRepo.findAll({ fields: ['id'] });

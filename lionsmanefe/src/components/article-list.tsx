@@ -34,22 +34,23 @@ function ArticleCardSkeleton() {
 }
 
 export default function ArticleList({ feedId, status }: ArticleListProps) {
-  const { data, isLoading, isFetching, fetchNextPage, hasNextPage } = $api.useInfiniteQuery(
-    'get',
-    '/article',
-    {
-      params: {
-        query: {
-          ...(feedId ? { feedId } : {}),
-          ...(status && status !== 'all' ? { status } : {}),
+  const { data, isLoading, isFetching, fetchNextPage, hasNextPage } =
+    $api.useInfiniteQuery(
+      'get',
+      '/articles',
+      {
+        params: {
+          query: {
+            ...(feedId ? { feedId } : {}),
+            ...(status && status !== 'all' ? { status } : {}),
+          },
         },
       },
-    },
-    {
-      initialPageParam: null,
-      getNextPageParam: (lastPage) => lastPage.cursor,
-    },
-  );
+      {
+        initialPageParam: null,
+        getNextPageParam: (lastPage) => lastPage.cursor,
+      },
+    );
 
   if (isLoading) {
     return (
