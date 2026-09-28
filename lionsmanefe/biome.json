@@ -7,7 +7,10 @@
       "tailwind": "recommended"
     },
     "rules": {
-      "a11y": "warn"
+      "a11y": "warn",
+      "correctness": {
+        "noChildrenProp": "off"
+      }
     }
   }
 }
