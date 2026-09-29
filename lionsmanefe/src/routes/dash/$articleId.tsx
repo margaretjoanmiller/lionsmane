@@ -137,7 +137,7 @@ function ArticlePage() {
             </time>
           </h4>
         </header>
-        <div className="prose prose-lg prose-pink prose-headings:underline">
+        <div className="prose dark:prose-invert prose-lg prose-headings:underline">
           {
             <div
               dangerouslySetInnerHTML={{
