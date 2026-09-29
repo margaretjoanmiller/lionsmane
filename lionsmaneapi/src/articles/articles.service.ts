@@ -84,6 +84,32 @@ export class ArticlesService {
     };
   }
 
+  async searchArticles(
+    query: string,
+    userId: string,
+  ): Promise<Array<ArticleOut>> {
+    const search = await this.articleRepo.find(
+      {
+        readableText: {
+          $fulltext: query,
+        },
+        feedId: {
+          subscriptions: {
+            user: userId,
+          },
+        },
+      },
+      {
+        populate: [
+          'feedId.subscriptions',
+          'enclosuresCollection',
+          'articleStates',
+        ],
+      },
+    );
+    return search.map((a) => this.toArticleOut(a, userId));
+  }
+
   private async paginatedArticles(
     where: FilterQuery<Articles>,
     userId: string,

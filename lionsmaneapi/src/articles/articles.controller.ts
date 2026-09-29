@@ -50,6 +50,21 @@ export class ArticlesController {
     });
   }
 
+  @Get('search')
+  @ApiResponse({
+    status: 200,
+    description: 'Articles search',
+    standardSchema: articleList,
+  })
+  @ApiQuery({ name: 'q' })
+  @SerializeOptions({ schema: articleSchema })
+  async searchArticles(
+    @Session() session: SessionObject,
+    @Query('q', { schema: z.string().min(2) }) query: string,
+  ) {
+    return this.articlesService.searchArticles(query, session.user.id);
+  }
+
   @Get(':id')
   @ApiResponse({
     status: 200,
