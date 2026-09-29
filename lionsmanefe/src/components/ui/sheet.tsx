@@ -88,7 +88,11 @@ function Sheet({
         >
           {children}
           {showCloseButton && (
-            <SheetClose variant="ghost" className="absolute top-3 right-3" size="icon-sm">
+            <SheetClose
+              variant="ghost"
+              className="absolute top-3 right-3"
+              size="icon-sm"
+            >
               <XIcon />
               <span className="sr-only">Close</span>
             </SheetClose>
@@ -110,7 +114,12 @@ function SheetContent({
   showCloseButton?: boolean;
 }) {
   return (
-    <Sheet className={className} side={side} showCloseButton={showCloseButton} {...props}>
+    <Sheet
+      className={className}
+      side={side}
+      showCloseButton={showCloseButton}
+      {...props}
+    >
       {children}
     </Sheet>
   );
@@ -136,18 +145,27 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function SheetTitle({ className, ...props }: Omit<React.ComponentProps<typeof Heading>, 'slot'>) {
+function SheetTitle({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Heading>, 'slot'>) {
   return (
     <Heading
       slot="title"
       data-slot="sheet-title"
-      className={cn('font-heading text-base font-medium text-foreground', className)}
+      className={cn(
+        'font-heading text-base font-medium text-foreground',
+        className,
+      )}
       {...props}
     />
   );
 }
 
-function SheetDescription({ className, ...props }: Omit<React.ComponentProps<'div'>, 'slot'>) {
+function SheetDescription({
+  className,
+  ...props
+}: Omit<React.ComponentProps<'div'>, 'slot'>) {
   return (
     <div
       data-slot="sheet-description"

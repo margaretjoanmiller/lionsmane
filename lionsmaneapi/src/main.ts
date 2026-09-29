@@ -72,7 +72,10 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
-  app.enableCors();
+  app.enableCors({
+    origin: [process.env.FRONTEND_URL || 'http://localhost:3000'],
+    credentials: true,
+  });
   app.enableCsrfProtection({
     trustedOrigins: [process.env.FRONTEND_URL || 'http://localhost:3000'],
   });

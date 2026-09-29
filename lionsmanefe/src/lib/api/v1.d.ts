@@ -351,7 +351,7 @@ export interface operations {
             title: string | null;
             /** Format: uri */
             url: string;
-          };
+          }[];
         };
       };
       /** @description Unauthorized error */

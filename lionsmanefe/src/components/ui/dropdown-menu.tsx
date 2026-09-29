@@ -17,7 +17,9 @@ import {
 
 import { cn } from '@/lib/utils';
 
-function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof MenuTriggerPrimitive>) {
+function DropdownMenuTrigger({
+  ...props
+}: React.ComponentProps<typeof MenuTriggerPrimitive>) {
   return <MenuTriggerPrimitive data-slot="dropdown-menu-trigger" {...props} />;
 }
 
@@ -29,8 +31,14 @@ function DropdownMenu({
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof MenuPrimitive<object>>, 'children' | 'className'> &
-  Pick<React.ComponentProps<typeof PopoverPrimitive>, 'placement' | 'offset' | 'crossOffset'> & {
+}: Omit<
+  React.ComponentProps<typeof MenuPrimitive<object>>,
+  'children' | 'className'
+> &
+  Pick<
+    React.ComponentProps<typeof PopoverPrimitive>,
+    'placement' | 'offset' | 'crossOffset'
+  > & {
     'data-slot'?: string;
     className?: string;
     children?: React.ReactNode;
@@ -120,28 +128,33 @@ function DropdownMenuItem({
       )}
       {...props}
     >
-      {composeRenderProps(children, (children, { isSelected, selectionMode }) => (
-        <>
-          {selectionMode !== 'none' ? (
-            <span
-              className="pointer-events-none absolute right-2 flex items-center justify-center"
-              data-slot={
-                selectionMode === 'single'
-                  ? 'dropdown-menu-radio-item-indicator'
-                  : 'dropdown-menu-checkbox-item-indicator'
-              }
-            >
-              {isSelected ? <CheckIcon /> : null}
-            </span>
-          ) : null}
-          {children}
-        </>
-      ))}
+      {composeRenderProps(
+        children,
+        (children, { isSelected, selectionMode }) => (
+          <>
+            {selectionMode !== 'none' ? (
+              <span
+                className="pointer-events-none absolute right-2 flex items-center justify-center"
+                data-slot={
+                  selectionMode === 'single'
+                    ? 'dropdown-menu-radio-item-indicator'
+                    : 'dropdown-menu-checkbox-item-indicator'
+                }
+              >
+                {isSelected ? <CheckIcon /> : null}
+              </span>
+            ) : null}
+            {children}
+          </>
+        ),
+      )}
     </MenuItemPrimitive>
   );
 }
 
-function DropdownMenuSub({ ...props }: React.ComponentProps<typeof SubmenuTriggerPrimitive>) {
+function DropdownMenuSub({
+  ...props
+}: React.ComponentProps<typeof SubmenuTriggerPrimitive>) {
   return <SubmenuTriggerPrimitive data-slot="dropdown-menu-sub" {...props} />;
 }
 
@@ -209,7 +222,10 @@ function DropdownMenuSeparator({
   );
 }
 
-function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
+function DropdownMenuShortcut({
+  className,
+  ...props
+}: React.ComponentProps<'span'>) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"

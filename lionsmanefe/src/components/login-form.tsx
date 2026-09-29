@@ -5,8 +5,20 @@ import z from 'zod';
 
 import { authClient } from '#/lib/auth-client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +27,10 @@ const loginSchema = z.object({
   password: z.string().min(8),
 });
 
-export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
+export function LoginForm({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
   const navigate = useNavigate({ from: '/login' });
   const form = useForm({
     defaultValues: {
@@ -49,7 +64,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       <Card>
         <CardHeader>
           <CardTitle>Login to your account</CardTitle>
-          <CardDescription>Enter your email below to login to your account</CardDescription>
+          <CardDescription>
+            Enter your email below to login to your account
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -63,7 +80,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
               <form.Field
                 name="email"
                 children={(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <>
                       <Field data-invalid={isInvalid}>
@@ -79,7 +97,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
                           placeholder="m@example.com"
                           required
                         />
-                        {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                        {isInvalid && (
+                          <FieldError errors={field.state.meta.errors} />
+                        )}
                       </Field>
                     </>
                   );
@@ -88,7 +108,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
               <form.Field
                 name="password"
                 children={(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <>
                       <Field data-invalid={isInvalid}>
@@ -104,7 +125,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
                           placeholder="badpass"
                           required
                         />
-                        {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                        {isInvalid && (
+                          <FieldError errors={field.state.meta.errors} />
+                        )}
                       </Field>
                     </>
                   );

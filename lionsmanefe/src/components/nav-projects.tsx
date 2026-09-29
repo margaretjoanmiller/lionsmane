@@ -1,4 +1,9 @@
-import { ArrowRightIcon, FolderIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  FolderIcon,
+  MoreHorizontalIcon,
+  Trash2Icon,
+} from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -42,7 +47,10 @@ export function NavProjects({
                 <MoreHorizontalIcon />
                 <span className="sr-only">More</span>
               </SidebarMenuAction>
-              <DropdownMenu className="w-fit" placement={isMobile ? 'bottom end' : 'right top'}>
+              <DropdownMenu
+                className="w-fit"
+                placement={isMobile ? 'bottom end' : 'right top'}
+              >
                 <DropdownMenuItem>
                   <FolderIcon />
                   <span>View Project</span>

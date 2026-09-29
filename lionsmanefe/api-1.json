@@ -367,26 +367,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "format": {
-                      "type": "string"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "format": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "nullable": true,
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048,
+                        "format": "uri"
+                      }
                     },
-                    "title": {
-                      "nullable": true,
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 255
-                    },
-                    "url": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 2048,
-                      "format": "uri"
-                    }
-                  },
-                  "required": ["format", "title", "url"],
-                  "additionalProperties": false
+                    "required": ["format", "title", "url"],
+                    "additionalProperties": false
+                  }
                 }
               }
             }

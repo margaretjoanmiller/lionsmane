@@ -1,5 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { ToggleButton as TogglePrimitive, type ToggleButtonProps } from 'react-aria-components';
+import {
+  type ToggleButtonProps,
+  ToggleButton as TogglePrimitive,
+} from 'react-aria-components';
 
 import { cn } from '@/lib/utils';
 

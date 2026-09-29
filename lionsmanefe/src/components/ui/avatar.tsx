@@ -27,7 +27,9 @@ function Avatar({
 type ImageState = 'loading' | 'loaded' | 'error';
 
 function AvatarImage({ className, ...props }: React.ComponentProps<'img'>) {
-  const [state, setState] = React.useState<ImageState>(props.src ? 'loading' : 'error');
+  const [state, setState] = React.useState<ImageState>(
+    props.src ? 'loading' : 'error',
+  );
   return (
     <img
       data-slot="avatar-image"
@@ -86,7 +88,10 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function AvatarGroupCount({ className, ...props }: React.ComponentProps<'div'>) {
+function AvatarGroupCount({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="avatar-group-count"
@@ -99,4 +104,11 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<'div'>) 
   );
 }
 
-export { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage };
+export {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+};
