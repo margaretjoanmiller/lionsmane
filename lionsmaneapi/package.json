@@ -26,7 +26,6 @@
     "@a77ay/better-auth-mikro-orm": "^0.1.1",
     "@better-auth/api-key": "^1.7.6",
     "@better-auth/core": "^1.7.6",
-    "@better-auth/drizzle-adapter": "^1.7.6",
     "@better-auth/oauth-provider": "^1.7.6",
     "@better-auth/passkey": "^1.7.6",
     "@mikro-orm/core": "^7.2.1",

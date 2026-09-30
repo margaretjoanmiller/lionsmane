@@ -79,7 +79,17 @@ async function bootstrap() {
   app.enableCsrfProtection({
     trustedOrigins: [process.env.FRONTEND_URL || 'http://localhost:3000'],
   });
-  app.useSecurityHeaders();
+  app.useSecurityHeaders({
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: [
+          "'self'",
+          'https://cdn.jsdelivr.net/npm/@scalar/api-reference',
+        ],
+        upgradeInsecureRequests: null,
+      },
+    },
+  });
 
   app.enableShutdownHooks();
 

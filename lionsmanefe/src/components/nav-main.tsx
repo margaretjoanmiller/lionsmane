@@ -2,7 +2,7 @@
 
 import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon } from 'lucide-react';
-
+import { useDragAndDrop } from 'react-aria-components';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import {
   SidebarGroup,
@@ -14,6 +14,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
+import DragHandleDots2Icon from '~icons/radix-icons/drag-handle-dots-2';
 
 export function NavMain({
   items,
@@ -35,6 +36,12 @@ export function NavMain({
       | undefined;
   }[];
 }) {
+  const { dragAndDropHooks } = useDragAndDrop({
+    onItemDrop(e) {
+      alert(`Dropped on ${e.target.key}`);
+    },
+  });
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Feeds</SidebarGroupLabel>
@@ -57,8 +64,16 @@ export function NavMain({
                   <SidebarMenuSub>
                     {item.items?.map((subItem) => (
                       <SidebarMenuSubItem key={subItem.title}>
-                        <SidebarMenuSubButton href={subItem.url}>
-                          <span>{subItem.title}</span>
+                        <SidebarMenuSubButton>
+                          <DragHandleDots2Icon />
+                          <Link
+                            to="/dash/feed/$id"
+                            params={{
+                              id: subItem.id,
+                            }}
+                          >
+                            {subItem.title}
+                          </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}
@@ -68,6 +83,7 @@ export function NavMain({
             ) : (
               <>
                 <SidebarMenuButton slot="trigger" tooltip={item.title}>
+                  <DragHandleDots2Icon />
                   {item.icon}
                   <Link
                     to="/dash/feed/$id"
