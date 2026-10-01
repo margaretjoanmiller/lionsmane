@@ -472,6 +472,9 @@ importers:
       '@iconify-json/flowbite':
         specifier: ^1.2.7
         version: 1.2.7
+      '@iconify-json/lucide':
+        specifier: ^1.2.137
+        version: 1.2.137
       '@iconify-json/meteor-icons':
         specifier: ^1.2.8
         version: 1.2.8
@@ -1456,6 +1459,9 @@ packages:
 
   '@iconify-json/flowbite@1.2.7':
     resolution: {integrity: sha512-YmjHMSe6zBWI6XMZ35OGxgkX9k0lMiKmJIYOOymhc8rEiVbtZnnujJnGrfTider1JOoArQcCJzhHH6hUoXgiYA==}
+
+  '@iconify-json/lucide@1.2.137':
+    resolution: {integrity: sha512-uKz1+tFbv1RFX/mJQNksdnyKJijNfRGSNnxfiyKtr+dLNfA3ERph+IgpXClKGOlV/5GsZwLv2jgJXQ/bjF/JAg==}
 
   '@iconify-json/meteor-icons@1.2.8':
     resolution: {integrity: sha512-40TdEe7at2drAh0N630Je4I6S+hibGa/u2nm+YEF28sImf4hbZHvhlM2Zcvd7kP1VD8iAQryqoAcq+fHzlc4MQ==}
@@ -8098,6 +8104,10 @@ snapshots:
       hono: 4.12.30
 
   '@iconify-json/flowbite@1.2.7':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify-json/lucide@1.2.137':
     dependencies:
       '@iconify/types': 2.0.0
 

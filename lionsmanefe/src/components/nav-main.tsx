@@ -1,103 +1,43 @@
 'use client';
 
-import { Link } from '@tanstack/react-router';
-import { ChevronRightIcon } from 'lucide-react';
-import { useDragAndDrop } from 'react-aria-components';
-import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { Collection, TreeItem, TreeItemContent } from 'react-aria-components';
+import type { TreeFeedFolder } from '#/types/tree.js';
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
-import DragHandleDots2Icon from '~icons/radix-icons/drag-handle-dots-2';
+import ChevronDownIcon from '~icons/lucide/chevron-down';
+import { Tree } from './ui/tree';
 
-export function NavMain({
-  items,
-}: {
-  items: {
-    id: string;
-    title: string;
-    url: string;
-    icon?: React.ReactNode;
-    isActive?: boolean;
-    items?:
-      | {
-          id: string;
-          title: string;
-          url: string;
-          icon?: React.ReactNode;
-          isActive?: boolean;
-        }[]
-      | undefined;
-  }[];
-}) {
-  const { dragAndDropHooks } = useDragAndDrop({
-    onItemDrop(e) {
-      alert(`Dropped on ${e.target.key}`);
-    },
-  });
-
+export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Feeds</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => (
-          <Collapsible
-            key={item.title}
-            defaultExpanded={item.isActive}
-            className="group/collapsible"
-            render={(props) => <SidebarMenuItem {...props} />}
-          >
-            {item.items ? (
-              <>
-                <SidebarMenuButton slot="trigger" tooltip={item.title}>
-                  {item.icon}
-                  <span>{item.title}</span>
-                  <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-expanded/collapsible:rotate-90" />
-                </SidebarMenuButton>
-                <CollapsibleContent>
-                  <SidebarMenuSub>
-                    {item.items?.map((subItem) => (
-                      <SidebarMenuSubItem key={subItem.title}>
-                        <SidebarMenuSubButton>
-                          <DragHandleDots2Icon />
-                          <Link
-                            to="/dash/feed/$id"
-                            params={{
-                              id: subItem.id,
-                            }}
-                          >
-                            {subItem.title}
-                          </Link>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                </CollapsibleContent>
-              </>
-            ) : (
-              <>
-                <SidebarMenuButton slot="trigger" tooltip={item.title}>
-                  <DragHandleDots2Icon />
-                  {item.icon}
-                  <Link
-                    to="/dash/feed/$id"
-                    params={{
-                      id: item.id,
-                    }}
-                  >
-                    {item.title}
-                  </Link>
-                </SidebarMenuButton>
-              </>
-            )}
-          </Collapsible>
-        ))}
+        <Tree
+          aria-label="Feeds and folders"
+          defaultExpandedKeys={[1, 4]}
+          items={items}
+        >
+          {function renderItem(item) {
+            return (
+              <TreeItem
+                id={item.id}
+                textValue={item.title}
+                className="relative font-sans flex group gap-3 cursor-default select-none py-1 px-3 text-sm text-neutral-900 dark:text-neutral-200 bg-white dark:bg-neutral-900 border-t dark:border-t-neutral-700 border-transparent first:border-t-0 -outline-offset-2 first:rounded-t-lg last:rounded-b-lg"
+              >
+                <TreeItemContent>
+                  {item.title}
+                  {item.type === 'folder' && <ChevronDownIcon />}
+                </TreeItemContent>
+                {item.type === 'folder' && (
+                  <Collection items={item.items ?? []}>{renderItem}</Collection>
+                )}
+              </TreeItem>
+            );
+          }}
+        </Tree>
       </SidebarMenu>
     </SidebarGroup>
   );

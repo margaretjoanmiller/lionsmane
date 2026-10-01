@@ -1,5 +1,6 @@
-import type * as React from 'react';
-import { authClient } from '#/lib/auth-client.ts';
+import { useMemo } from 'react';
+import { authClient } from '#/lib/auth-client';
+import type { Feed, Folder, TreeFeedFolder } from '#/types/tree';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -12,7 +13,6 @@ import {
 import { $api } from '@/lib/api';
 import RssIcon from '~icons/meteor-icons/rss';
 import FolderBoldIcon from '~icons/solar/folder-bold';
-
 import { ModeToggle } from './mode-toggle';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -26,37 +26,45 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const folderQuery = $api.useQuery('get', '/folders');
 
-  const feedData = feedQuery.data?.map((f) => ({
-    id: f.id,
-    title: f.title || f.url,
-    url: `/dash/feed/${f.id}`,
-    isActive: false,
-    icon: f.icon ? (
-      <img src={f.icon} alt={`${f.title ?? 'Feed'} icon`} />
-    ) : (
-      <RssIcon />
-    ),
-  }));
-
-  const folderData = folderQuery.data?.map((f) => ({
-    id: f.id,
-    title: f.name,
-    url: `/dash/folder/${f.id}`,
-    isActive: false,
-    icon: <FolderBoldIcon />,
-    items: f.feeds.map((feed) => ({
-      id: feed.id,
-      title: feed.title || feed.url,
-      url: `/dash/feed/${feed.id}`,
-      icon: feed.icon ? (
-        <img src={feed.icon} alt={`${feed.title ?? 'Feed'} icon`} />
+  const ffData = useMemo<Array<TreeFeedFolder>>(() => {
+    const standaloneFeeds = (feedQuery.data ?? []).map((f) => ({
+      id: `feed:${f.id}`,
+      feedId: f.id,
+      type: 'feed' as const,
+      title: f.title || f.url,
+      url: `/dash/feed/${f.id}`,
+      isActive: false,
+      icon: f.icon ? (
+        <img src={f.icon} alt={`${f.title ?? 'Feed'} icon`} />
       ) : (
         <RssIcon />
       ),
-    })),
-  }));
+    }));
 
-  const ffData = feedData?.concat(folderData ?? []);
+    const folders = (folderQuery.data ?? []).map((f) => ({
+      id: `folder:${f.id}`,
+      folderId: f.id,
+      type: 'folder' as const,
+      title: f.name,
+      url: `/dash/folder/${f.id}`,
+      isActive: false,
+      icon: <FolderBoldIcon />,
+      items: f.feeds.map((feed) => ({
+        id: `feed:${feed.id}`,
+        feedId: feed.id,
+        type: 'feed' as const,
+        title: feed.title || feed.url,
+        url: `/dash/feed/${feed.id}`,
+        icon: feed.icon ? (
+          <img src={feed.icon} alt={`${feed.title ?? 'Feed'} icon`} />
+        ) : (
+          <RssIcon />
+        ),
+      })),
+    }));
+
+    return [...standaloneFeeds, ...folders];
+  }, [feedQuery.data, folderQuery.data]);
 
   const session = authClient.useSession();
   if (!session.data) {
