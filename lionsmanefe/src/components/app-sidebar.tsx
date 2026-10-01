@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { authClient } from '#/lib/auth-client';
 import type { Feed, Folder, TreeFeedFolder } from '#/types/tree';
@@ -8,6 +9,8 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
 import { $api } from '@/lib/api';
@@ -87,6 +90,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarHeader>
         <SidebarContent>
           <NavMain items={ffData} />
+          <SidebarMenuButton>
+            <Link to="/dash/add-feed">Add feed</Link>
+          </SidebarMenuButton>
         </SidebarContent>
         <SidebarFooter>
           <NavUser user={user} />
