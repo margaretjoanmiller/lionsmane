@@ -12,7 +12,11 @@ import { Articles } from '../entities/Articles.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { UserArticleStates } from '../entities/UserArticleStates.js';
 import { UpdateArticle } from './articles.zod.js';
-import { ArticleListResponse, ArticleOut } from './dto/article.zod.js';
+import {
+  ArticleListResponse,
+  ArticleMinimal,
+  ArticleOut,
+} from './dto/article.zod.js';
 export enum ArticleStatusFilter {
   Read = 'read',
   Unread = 'unread',
@@ -65,10 +69,12 @@ export class ArticlesService {
   private toArticleOut(
     article: Loaded<
       Articles,
-      'enclosuresCollection' | 'articleStates' | 'feedId'
+      'enclosuresCollection' | 'articleStates' | 'feedId',
+      never,
+      'fullArticleText' | 'fullArticleHtml' | 'readableText' | 'readableHtml'
     >,
     userId: string,
-  ): ArticleOut {
+  ): ArticleMinimal {
     const state = article.articleStates.find((c) => c.userId.id === userId);
 
     return {
@@ -105,6 +111,12 @@ export class ArticlesService {
           'enclosuresCollection',
           'articleStates',
         ],
+        exclude: [
+          'fullArticleHtml',
+          'fullArticleText',
+          'readableHtml',
+          'readableText',
+        ],
       },
     );
     return search.map((a) => this.toArticleOut(a, userId));
@@ -115,7 +127,7 @@ export class ArticlesService {
     userId: string,
     cursor?: string,
   ): Promise<{
-    articles: Array<ArticleOut>;
+    articles: Array<ArticleMinimal>;
     cursor: string | null;
   }> {
     const result = await this.articleRepo.findByCursor({
@@ -124,6 +136,12 @@ export class ArticlesService {
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
       populate: ['enclosuresCollection', 'articleStates', 'feedId'],
+      exclude: [
+        'fullArticleHtml',
+        'fullArticleText',
+        'readableHtml',
+        'readableText',
+      ],
     });
 
     return {

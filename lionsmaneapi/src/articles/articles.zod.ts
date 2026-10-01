@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { articleMinimal } from './dto/article.zod.js';
 
 export const articleSchema = z.object({
   id: z.uuidv7(),
@@ -97,7 +98,7 @@ export const newArticleSchema = articleSchema
 export type NewArticle = z.infer<typeof newArticleSchema>;
 
 export const articleList = z.object({
-  articles: z.array(articleSchema),
+  articles: z.array(articleMinimal),
   cursor: z.string().nullable(),
 });
 
