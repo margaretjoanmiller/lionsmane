@@ -24,7 +24,7 @@ export class CronService {
 
     const feedArray = feeds.map((f) => f.id);
 
-    for (const feed in feedArray) {
+    for (const feed of feedArray) {
       await this.feedQueue.add(`periodic ${feed}`, {
         type: 'fetch',
         feedId: feed,
