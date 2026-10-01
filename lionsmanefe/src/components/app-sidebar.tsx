@@ -1,14 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { authClient } from '#/lib/auth-client';
-import type { Feed, Folder, TreeFeedFolder } from '#/types/tree';
+import type { TreeFeedFolder } from '#/types/tree';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarHeader,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -16,7 +15,7 @@ import {
 import { $api } from '@/lib/api';
 import RssIcon from '~icons/meteor-icons/rss';
 import FolderBoldIcon from '~icons/solar/folder-bold';
-import { ModeToggle } from './mode-toggle';
+import { SidebarIcon } from './sidebar-icon';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const feedQuery = $api.useQuery('get', '/feeds', {
@@ -85,14 +84,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   if (ffData) {
     return (
       <Sidebar collapsible="icon" {...props}>
-        <SidebarHeader>
-          <ModeToggle />
-        </SidebarHeader>
+        <SidebarIcon />
         <SidebarContent>
           <NavMain items={ffData} />
-          <SidebarMenuButton>
+          <SidebarMenuItem>
             <Link to="/dash/add-feed">Add feed</Link>
-          </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarContent>
         <SidebarFooter>
           <NavUser user={user} />
@@ -103,10 +100,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   } else {
     return (
       <Sidebar collapsible="icon" {...props}>
-        <SidebarHeader>
-          <ModeToggle />
-        </SidebarHeader>
-        <SidebarContent></SidebarContent>
+        <SidebarIcon />
+        <SidebarContent>
+          <SidebarMenuButton>
+            <Link to="/dash/add-feed">Add feed</Link>
+          </SidebarMenuButton>
+        </SidebarContent>
         <SidebarFooter>
           <NavUser user={user} />
         </SidebarFooter>
