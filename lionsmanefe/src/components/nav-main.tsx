@@ -8,6 +8,7 @@ import {
   SidebarMenu,
 } from '@/components/ui/sidebar';
 import ChevronDownIcon from '~icons/lucide/chevron-down';
+import { Button } from './ui/button';
 import { Tree } from './ui/tree';
 
 export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
@@ -29,7 +30,11 @@ export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
               >
                 <TreeItemContent>
                   {item.title}
-                  {item.type === 'folder' && <ChevronDownIcon />}
+                  {item.type === 'folder' && (
+                    <Button slot="chevron">
+                      <ChevronDownIcon />
+                    </Button>
+                  )}
                 </TreeItemContent>
                 {item.type === 'folder' && (
                   <Collection items={item.items ?? []}>{renderItem}</Collection>

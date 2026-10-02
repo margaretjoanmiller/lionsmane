@@ -1,4 +1,4 @@
-import DesertIcon from '~icons/twemoji/desert';
+import DesertIslandIcon from '~icons/noto/desert-island';
 
 import { $api } from '../lib/api';
 import { ArticleCard } from './article-card';
@@ -73,7 +73,7 @@ export default function ArticleList({ feedId, status }: ArticleListProps) {
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <DesertIcon height="1em" />
+              <DesertIslandIcon height="1em" />
             </EmptyMedia>
             <EmptyTitle>No articles found</EmptyTitle>
           </EmptyHeader>
