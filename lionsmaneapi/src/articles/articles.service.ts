@@ -11,11 +11,11 @@ import { PartialDeep } from 'type-fest';
 import { Articles } from '../entities/Articles.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { UserArticleStates } from '../entities/UserArticleStates.js';
-import { UpdateArticle } from './articles.zod.js';
 import {
   ArticleListResponse,
   ArticleMinimal,
   ArticleOut,
+  UpdateArticle,
 } from './dto/article.zod.js';
 export enum ArticleStatusFilter {
   Read = 'read',
@@ -71,7 +71,11 @@ export class ArticlesService {
       Articles,
       'enclosuresCollection' | 'articleStates' | 'feedId',
       never,
-      'fullArticleText' | 'fullArticleHtml' | 'readableText' | 'readableHtml'
+      | 'fullArticleText'
+      | 'fullArticleHtml'
+      | 'readableText'
+      | 'readableHtml'
+      | 'rawContent'
     >,
     userId: string,
   ): ArticleMinimal {
@@ -141,6 +145,7 @@ export class ArticlesService {
         'fullArticleText',
         'readableHtml',
         'readableText',
+        'rawContent',
       ],
     });
 

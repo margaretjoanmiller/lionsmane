@@ -78,6 +78,7 @@ export const articleSchema = z.object({
 export type ArticleOut = z.infer<typeof articleSchema>;
 
 export const articleMinimal = articleSchema.omit({
+  rawContent: true,
   fullArticleHtml: true,
   fullArticleText: true,
   readableHtml: true,

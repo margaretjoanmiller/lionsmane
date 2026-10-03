@@ -12,8 +12,8 @@ import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
 import type { SessionObject } from '../lib/auth.js';
 import { ArticleStatusFilter, ArticlesService } from './articles.service.js';
-import { articleList } from './articles.zod.js';
 import {
+  articleList,
   articleSchema,
   type UpdateArticle,
   updateArticleSchema,
