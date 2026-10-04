@@ -1,14 +1,30 @@
+import { LookupAddress } from 'node:dns';
 import dns from 'node:dns/promises';
 import { isIP } from 'node:net';
-
 import { Injectable } from '@nestjs/common';
-import ipaddr from 'ipaddr.js';
+import ipaddr, { IPv4, IPv6 } from 'ipaddr.js';
 import ky, { HTTPError } from 'ky';
 
 const USER_AGENT =
   'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
 @Injectable()
 export class FetcherService {
+  assertSafeAddress(raw: LookupAddress): void {
+    const addr = ipaddr.parse(raw.address);
+
+    let effective: IPv6 | IPv4;
+    if (addr.kind() === 'ipv6') {
+      const v6 = addr as IPv6;
+      if (v6.isIPv4MappedAddress()) effective = v6.toIPv4Address();
+      else effective = addr;
+    } else {
+      effective = addr;
+    }
+
+    if (!new Set(['unicast']).has(effective.range()))
+      // we only want normal, unicast addresses
+      throw new Error('Blocked address');
+  }
   async dnsCheck(url: URL) {
     const hostname = url.hostname.replace(/^\[|\]$/g, '');
 
@@ -18,21 +34,7 @@ export class FetcherService {
     });
 
     addresses.forEach((a) => {
-      const address = ipaddr.parse(a.address);
-      const range = address.range();
-
-      if (
-        [
-          'private',
-          'loopback',
-          'linkLocal',
-          'unspecified',
-          'multicast',
-          'reserved',
-        ].includes(range)
-      ) {
-        throw new Error('Blocked address');
-      }
+      this.assertSafeAddress(a);
     });
   }
 

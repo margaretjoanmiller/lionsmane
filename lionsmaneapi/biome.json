@@ -9,7 +9,10 @@
       "style": {
         "useImportType": "off"
       },
-      "correctness": "error"
+      "correctness": {
+        "recommended": true,
+        "noNodejsModules": "off"
+      }
     }
   },
   "javascript": {
