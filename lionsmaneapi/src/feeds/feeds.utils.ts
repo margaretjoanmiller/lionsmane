@@ -9,7 +9,6 @@ import { find, map, pipe } from 'remeda';
 import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
 import { Merge } from 'type-fest';
 import { NewArticle } from '../articles/dto/article.zod.js';
-import { Feeds, IFeed } from '../entities/Feeds.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import {
   extractAtomImage,
@@ -250,6 +249,7 @@ export function cleanRaw(newArt: NewArticle) {
     new JSDOM(cleanDescription).window.document,
   ).parse();
   return {
+    rawContent: cleanContent,
     textContent: readableText || null,
     htmlContent: readableHtml || null,
     cleanDescription: descText?.textContent,

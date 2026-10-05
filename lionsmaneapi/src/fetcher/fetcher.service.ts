@@ -55,7 +55,8 @@ function safeLookup(
       const safe = addresses as LookupAddress[];
       options.all
         ? callback(null, safe)
-        : callback(null, safe.at(0)!.address, safe.at(0)!.family);
+        : // biome-ignore lint/style/noNonNullAssertion: we're getting at least one address
+          callback(null, safe.at(0)!.address, safe.at(0)!.family);
     },
   );
 }

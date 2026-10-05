@@ -105,6 +105,7 @@ export class FeedsService {
 
       const a = this.articleRepo.create({
         ...art.article,
+        rawContent: cleanedArt.rawContent,
         readableHtml: cleanedArt.htmlContent,
         readableText: cleanedArt.textContent,
         description: cleanedArt.cleanDescription,
