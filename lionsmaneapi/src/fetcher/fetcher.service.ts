@@ -1,43 +1,66 @@
-import { LookupAddress } from 'node:dns';
-import dns from 'node:dns/promises';
+import { LookupAddress, LookupOptions, lookup } from 'node:dns';
 import { isIP } from 'node:net';
 import { Injectable } from '@nestjs/common';
 import ipaddr, { IPv4, IPv6 } from 'ipaddr.js';
 import ky, { HTTPError } from 'ky';
+import { Agent } from 'undici';
 
 const USER_AGENT =
   'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
+
+declare module 'ky' {
+  interface Options {
+    dispatcher?: Agent;
+  }
+}
+
+type LookupCb = (
+  err: NodeJS.ErrnoException | null,
+  addressOrAddresses: string | LookupAddress[],
+  family?: number,
+) => void;
+
+function assertSafeAddress(raw: string): void {
+  const addr = ipaddr.parse(raw);
+
+  let effective: IPv6 | IPv4;
+  if (addr.kind() === 'ipv6') {
+    const v6 = addr as IPv6;
+    if (v6.isIPv4MappedAddress()) effective = v6.toIPv4Address();
+    else effective = addr;
+  } else {
+    effective = addr;
+  }
+
+  if (!new Set(['unicast']).has(effective.range()))
+    // we only want normal, unicast addresses
+    throw new Error('Blocked address');
+}
+
+function safeLookup(
+  hostname: string,
+  options: LookupOptions,
+  callback: LookupCb,
+) {
+  lookup(
+    hostname,
+    { ...options, all: true, verbatim: true },
+    (err, addresses) => {
+      if (err) return callback(err, addresses);
+      try {
+        for (const { address } of addresses) assertSafeAddress(address);
+      } catch (e) {
+        return callback(e as NodeJS.ErrnoException, addresses);
+      }
+      const safe = addresses as LookupAddress[];
+      options.all
+        ? callback(null, safe)
+        : callback(null, safe.at(0)!.address, safe.at(0)!.family);
+    },
+  );
+}
 @Injectable()
 export class FetcherService {
-  assertSafeAddress(raw: LookupAddress): void {
-    const addr = ipaddr.parse(raw.address);
-
-    let effective: IPv6 | IPv4;
-    if (addr.kind() === 'ipv6') {
-      const v6 = addr as IPv6;
-      if (v6.isIPv4MappedAddress()) effective = v6.toIPv4Address();
-      else effective = addr;
-    } else {
-      effective = addr;
-    }
-
-    if (!new Set(['unicast']).has(effective.range()))
-      // we only want normal, unicast addresses
-      throw new Error('Blocked address');
-  }
-  async dnsCheck(url: URL) {
-    const hostname = url.hostname.replace(/^\[|\]$/g, '');
-
-    const addresses = await dns.lookup(hostname, {
-      all: true,
-      verbatim: true,
-    });
-
-    addresses.forEach((a) => {
-      this.assertSafeAddress(a);
-    });
-  }
-
   async safeFetch(
     url: string,
     controller: AbortController,
@@ -63,9 +86,15 @@ export class FetcherService {
       if (isIP(hostname) !== 0) {
         throw new Error('IP-address feeds are not supported');
       }
-      await this.dnsCheck(urlObj);
+      const safeAgent = new Agent({
+        connect: {
+          lookup: safeLookup,
+          timeout: 10_000,
+        },
+      });
 
       const resp = await ky.get(url, {
+        dispatcher: safeAgent,
         headers: {
           'User-Agent': USER_AGENT,
           ...(etagHeader ? { 'If-None-Match': etagHeader } : {}),
