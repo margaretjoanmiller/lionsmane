@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import { Injectable } from '@nestjs/common';
 import ipaddr, { IPv4, IPv6 } from 'ipaddr.js';
 import ky, { HTTPError } from 'ky';
-import { Agent } from 'undici';
+import { Agent, buildConnector } from 'undici';
 
 const USER_AGENT =
   'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
@@ -87,11 +87,24 @@ export class FetcherService {
       if (isIP(hostname) !== 0) {
         throw new Error('IP-address feeds are not supported');
       }
+
+      const baseConnector = buildConnector({
+        lookup: safeLookup,
+        timeout: 10_000,
+      });
+
+      const safeConnector: typeof baseConnector = (options, callback) => {
+        const hostname = options.hostname.replace(/^\[|\]$/g, '');
+
+        if (isIP(hostname) !== 0) {
+          callback(new Error('IP-address feeds are not supported'), null);
+          return;
+        }
+        return baseConnector(options, callback);
+      };
+
       const safeAgent = new Agent({
-        connect: {
-          lookup: safeLookup,
-          timeout: 10_000,
-        },
+        connect: safeConnector,
       });
 
       const resp = await ky.get(url, {
@@ -102,7 +115,6 @@ export class FetcherService {
           ...(lastModified ? { 'If-Modified-Since': lastModified } : {}),
         },
         timeout: 5000,
-        // redirect: 'manual',
         signal: controller.signal,
       });
       const stream = resp.body?.getReader();
