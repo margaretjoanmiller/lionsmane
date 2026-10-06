@@ -33,7 +33,7 @@ export class FeedsConsumer extends WorkerHost {
   }
 
   @OnWorkerEvent('error')
-  onError(job: Job) {
-    this.logger.error('Error processing feed job', job.failedReason);
+  onError(error: Error) {
+    this.logger.error('Error processing feed job', error);
   }
 }
