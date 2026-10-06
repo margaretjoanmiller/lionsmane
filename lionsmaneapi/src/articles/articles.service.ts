@@ -97,9 +97,10 @@ export class ArticlesService {
   async searchArticles(
     query: string,
     userId: string,
+    cursor: string | undefined,
   ): Promise<Array<ArticleOut>> {
-    const search = await this.articleRepo.find(
-      {
+    const search = await this.articleRepo.findByCursor({
+      where: {
         readableText: {
           $fulltext: query,
         },
@@ -109,21 +110,23 @@ export class ArticlesService {
           },
         },
       },
-      {
-        populate: [
-          'feedId.subscriptions',
-          'enclosuresCollection',
-          'articleStates',
-        ],
-        exclude: [
-          'fullArticleHtml',
-          'fullArticleText',
-          'readableHtml',
-          'readableText',
-        ],
-      },
-    );
-    return search.map((a) => this.toArticleOut(a, userId));
+      populate: [
+        'feedId.subscriptions',
+        'enclosuresCollection',
+        'articleStates',
+      ],
+      first: 10,
+      ...(cursor ? { after: cursor } : {}),
+      orderBy: { published: 'desc', id: 'desc' },
+      exclude: [
+        'fullArticleHtml',
+        'fullArticleText',
+        'readableHtml',
+        'readableText',
+        'rawContent',
+      ],
+    });
+    return search.items.map((a) => this.toArticleOut(a, userId));
   }
 
   private async paginatedArticles(

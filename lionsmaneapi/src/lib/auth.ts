@@ -12,6 +12,9 @@ export const createAuth = (orm: MikroORM) =>
     database: mikroOrmAdapter(orm),
     baseURL: process.env.HOST_URL || 'http://localhost:4000/',
     disabledPaths: ['/token'],
+    account: {
+      encryptOAuthTokens: true,
+    },
     plugins: [
       jwt(),
       twoFactor(),

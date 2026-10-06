@@ -57,12 +57,16 @@ export class ArticlesController {
     standardSchema: articleList,
   })
   @ApiQuery({ name: 'q' })
+  @ApiQuery({ name: 'cursor', required: false })
   @SerializeOptions({ schema: articleSchema })
   async searchArticles(
     @Session() session: SessionObject,
     @Query('q', { schema: z.string().min(2) }) query: string,
+    @Query('cursor', { schema: z.base64url().optional() }) cursor:
+      | string
+      | undefined,
   ) {
-    return this.articlesService.searchArticles(query, session.user.id);
+    return this.articlesService.searchArticles(query, session.user.id, cursor);
   }
 
   @Get(':id')
