@@ -1,8 +1,6 @@
 import { EntityManager, EntityRepository } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
-import { populate } from 'dotenv';
-import { Feeds } from '../entities/Feeds.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { serializeFeed } from '../feeds/feeds.utils.js';
