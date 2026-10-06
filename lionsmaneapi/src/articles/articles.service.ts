@@ -230,8 +230,8 @@ export class ArticlesService {
       {
         articleId: article,
         userId,
-        isStarred: updateBody.isStarred ?? false,
-        isRead: updateBody.isRead ?? false,
+        isStarred: updateBody.isStarred,
+        isRead: updateBody.isRead,
       },
       {
         onConflictAction: 'merge',
