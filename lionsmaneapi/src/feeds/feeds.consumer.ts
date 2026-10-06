@@ -6,7 +6,9 @@ import { FeedsService } from './feeds.service.js';
 
 export type FeedJob = { type: 'fetch'; feedId: string };
 
-@Processor('feeds')
+@Processor('feeds', {
+  concurrency: 5,
+})
 export class FeedsConsumer extends WorkerHost {
   constructor(private readonly feedService: FeedsService) {
     super();

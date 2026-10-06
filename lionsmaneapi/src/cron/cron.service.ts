@@ -16,7 +16,7 @@ export class CronService {
 
   private readonly logger = new Logger(CronService.name);
 
-  @Cron('0/45 * * * *')
+  @Cron('*/45 * * * *')
   @CreateRequestContext()
   async fetchFeeds() {
     this.logger.log('Fetching new articles');
@@ -25,10 +25,16 @@ export class CronService {
     const feedArray = feeds.map((f) => f.id);
 
     for (const feed of feedArray) {
-      await this.feedQueue.add(`periodic ${feed}`, {
-        type: 'fetch',
-        feedId: feed,
-      });
+      await this.feedQueue.add(
+        `periodic ${feed}`,
+        {
+          type: 'fetch',
+          feedId: feed,
+        },
+        {
+          jobId: `periodic ${feed}`,
+        },
+      );
     }
   }
 }
