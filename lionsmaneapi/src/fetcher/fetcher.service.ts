@@ -1,6 +1,6 @@
 import { LookupAddress, LookupOptions, lookup } from 'node:dns';
 import { isIP } from 'node:net';
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import ipaddr, { IPv4, IPv6 } from 'ipaddr.js';
 import ky, { HTTPError } from 'ky';
 import { Agent, buildConnector } from 'undici';
@@ -61,7 +61,33 @@ function safeLookup(
   );
 }
 @Injectable()
-export class FetcherService {
+export class FetcherService implements OnApplicationShutdown {
+  private readonly baseConnector = buildConnector({
+    lookup: safeLookup,
+    timeout: 10_000,
+  });
+
+  private readonly safeConnector: typeof this.baseConnector = (
+    options,
+    callback,
+  ) => {
+    const hostname = options.hostname.replace(/^\[|\]$/g, '');
+
+    if (isIP(hostname) !== 0) {
+      callback(new Error('IP-address feeds are not supported'), null);
+      return;
+    }
+    return this.baseConnector(options, callback);
+  };
+
+  private readonly safeAgent = new Agent({
+    connect: this.safeConnector,
+  });
+
+  async onApplicationShutdown() {
+    await this.safeAgent.close();
+  }
+
   async safeFetch(
     url: string,
     controller: AbortController,
@@ -88,27 +114,8 @@ export class FetcherService {
         throw new Error('IP-address feeds are not supported');
       }
 
-      const baseConnector = buildConnector({
-        lookup: safeLookup,
-        timeout: 10_000,
-      });
-
-      const safeConnector: typeof baseConnector = (options, callback) => {
-        const hostname = options.hostname.replace(/^\[|\]$/g, '');
-
-        if (isIP(hostname) !== 0) {
-          callback(new Error('IP-address feeds are not supported'), null);
-          return;
-        }
-        return baseConnector(options, callback);
-      };
-
-      const safeAgent = new Agent({
-        connect: safeConnector,
-      });
-
       const resp = await ky.get(url, {
-        dispatcher: safeAgent,
+        dispatcher: this.safeAgent,
         headers: {
           'User-Agent': USER_AGENT,
           ...(etagHeader ? { 'If-None-Match': etagHeader } : {}),
