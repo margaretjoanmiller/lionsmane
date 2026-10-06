@@ -2,6 +2,7 @@ services:
   db:
     image: docker.io/postgres:18-alpine
     environment:
+      POSTGRES_HOST: db
       POSTGRES_USER: ${POSTGRES_USER:?error}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?error}
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
@@ -23,6 +24,7 @@ services:
       - "6379:6379"
     environment:
       VALKEY_EXTRA_FLAGS: "--appendonly yes"
+      QUEUE_HOST: valkey
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]

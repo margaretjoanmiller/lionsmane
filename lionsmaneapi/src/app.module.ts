@@ -33,6 +33,8 @@ import config from './mikro-orm.config.js';
         POSTGRES_PASSWORD: z.string(),
         POSTGRES_PORT: z.coerce.number(),
         POSTGRES_DB: z.string(),
+        VALKEY_HOST: z.string(),
+        VALKEY_PORT: z.coerce.number().default(6379),
         BETTER_AUTH_SECRET: z.string(),
       }),
     }),
@@ -66,8 +68,8 @@ import config from './mikro-orm.config.js';
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         connection: {
-          host: configService.get('QUEUE_HOST', 'localhost'),
-          port: configService.get<number>('QUEUE_PORT', 6379),
+          host: configService.get('VALKEY_HOST'),
+          port: configService.get('VALKEY_PORT'),
         },
       }),
       inject: [ConfigService],
