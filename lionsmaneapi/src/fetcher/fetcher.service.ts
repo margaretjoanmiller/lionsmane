@@ -114,6 +114,11 @@ export class FetcherService implements OnApplicationShutdown {
         throw new Error('IP-address feeds are not supported');
       }
 
+      const timeoutAndSignal = AbortSignal.any([
+        AbortSignal.timeout(5000),
+        controller.signal,
+      ]);
+
       const resp = await ky.get(url, {
         dispatcher: this.safeAgent,
         headers: {
@@ -122,7 +127,7 @@ export class FetcherService implements OnApplicationShutdown {
           ...(lastModified ? { 'If-Modified-Since': lastModified } : {}),
         },
         timeout: 5000,
-        signal: controller.signal,
+        signal: timeoutAndSignal,
       });
       const stream = resp.body?.getReader();
       if (!stream) {
