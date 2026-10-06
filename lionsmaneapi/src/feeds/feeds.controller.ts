@@ -62,8 +62,9 @@ export class FeedsController {
   @ApiResponse({
     status: 200,
     description: 'Discover feeds from url',
-    standardSchema: discoverOut,
+    standardSchema: z.array(discoverOut),
   })
+  @SerializeOptions({ schema: discoverOut })
   async discoverFeed(@Body({ schema: discoverFeed }) body: DiscoverFeed) {
     return this.discoverService.discover(body.url);
   }
