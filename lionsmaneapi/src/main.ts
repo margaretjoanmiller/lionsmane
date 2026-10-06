@@ -76,9 +76,6 @@ async function bootstrap() {
     origin: [process.env.FRONTEND_URL || 'http://localhost:3000'],
     credentials: true,
   });
-  app.enableCsrfProtection({
-    trustedOrigins: [process.env.FRONTEND_URL || 'http://localhost:3000'],
-  });
   app.useSecurityHeaders({
     contentSecurityPolicy: {
       directives: {

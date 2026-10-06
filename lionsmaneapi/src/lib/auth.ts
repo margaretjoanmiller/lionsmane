@@ -41,6 +41,7 @@ export const createAuth = (orm: MikroORM) =>
         clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       },
     },
+    hooks: {},
   });
 
 export type Auth = ReturnType<typeof createAuth>;

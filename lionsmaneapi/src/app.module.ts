@@ -71,6 +71,10 @@ import config from './mikro-orm.config.js';
           host: configService.get('VALKEY_HOST'),
           port: configService.get('VALKEY_PORT'),
         },
+        defaultJobOptions: {
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
       }),
       inject: [ConfigService],
     }),
