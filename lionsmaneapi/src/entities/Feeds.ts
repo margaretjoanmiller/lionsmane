@@ -12,7 +12,7 @@ export const FeedsSchema = defineEntity({
     id: p.uuid().defaultRaw(`uuidv7()`).primary(),
     title: p.text(),
     subtitle: p.text().nullable(),
-    url: p.text(),
+    url: p.text().unique(),
     siteUrl: p.string().length(256),
     etagHeader: p.string().length(256).nullable(),
     lastModifiedHeader: p.string().length(256).nullable(),
