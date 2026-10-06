@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import { parseFeed } from 'feedsmith';
+import pMap from 'p-map';
 import { isPresent } from 'ts-extras';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 
@@ -112,37 +113,34 @@ export class FeedDiscoverService {
       );
 
       const controller = new AbortController();
-      const feeds = await Promise.allSettled(
-        feedsRaw.map(async (f) => {
-          const data = await this.fetcher.safeFetch(f, controller);
-          try {
-            const { format, feed } = parseFeed(data.text);
+      const mapper = async (f: string) => {
+        const data = await this.fetcher.safeFetch(f, controller);
+        try {
+          const { format, feed } = parseFeed(data.text);
 
-            if (feed.title instanceof Object) {
-              return {
-                format,
-                url: f,
-                title: feed.title.value || null,
-              };
-            } else {
-              return {
-                format,
-                url: f,
-                title: feed.title || null,
-              };
-            }
-          } catch {
-            return null;
+          if (feed.title instanceof Object) {
+            return {
+              format,
+              url: f,
+              title: feed.title.value || null,
+            };
+          } else {
+            return {
+              format,
+              url: f,
+              title: feed.title || null,
+            };
           }
-        }),
-      );
+        } catch {
+          return null;
+        }
+      };
 
-      return feeds
-        .map((f) => {
-          if (f.status === 'fulfilled') return f.value;
-          else return null;
-        })
-        .filter(isPresent);
+      const feeds = await pMap(feedsRaw, mapper, {
+        concurrency: 2,
+      });
+
+      return feeds.filter(isPresent);
     } catch (error) {
       this.logger.error('Invalid URL or URL contains no feeds', error);
       throw new BadRequestException('Invalid URL or URL contains no feeds', {
