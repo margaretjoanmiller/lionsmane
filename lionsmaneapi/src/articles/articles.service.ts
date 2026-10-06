@@ -12,6 +12,7 @@ import { Articles } from '../entities/Articles.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { UserArticleStates } from '../entities/UserArticleStates.js';
 import {
+  ArticleList,
   ArticleListResponse,
   ArticleMinimal,
   ArticleOut,
@@ -28,6 +29,7 @@ export interface GetArticlesOptions {
   status: ArticleStatusFilter | undefined;
   cursor: string | undefined;
 }
+
 @Injectable()
 export class ArticlesService {
   constructor(
@@ -98,7 +100,7 @@ export class ArticlesService {
     query: string,
     userId: string,
     cursor: string | undefined,
-  ): Promise<Array<ArticleOut>> {
+  ): Promise<ArticleList> {
     const search = await this.articleRepo.findByCursor({
       where: {
         readableText: {
@@ -126,17 +128,17 @@ export class ArticlesService {
         'rawContent',
       ],
     });
-    return search.items.map((a) => this.toArticleOut(a, userId));
+    return {
+      articles: search.items.map((a) => this.toArticleOut(a, userId)),
+      cursor: search.hasNextPage ? search.endCursor : null,
+    };
   }
 
   private async paginatedArticles(
     where: FilterQuery<Articles>,
     userId: string,
     cursor?: string,
-  ): Promise<{
-    articles: Array<ArticleMinimal>;
-    cursor: string | null;
-  }> {
+  ): Promise<ArticleList> {
     const result = await this.articleRepo.findByCursor({
       where,
       first: 10,

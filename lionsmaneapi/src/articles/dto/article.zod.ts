@@ -113,6 +113,8 @@ export const articleList = z.object({
   cursor: z.string().nullable(),
 });
 
+export type ArticleList = z.infer<typeof articleList>;
+
 export const updateArticleSchema = z.object({
   isStarred: z.boolean(),
   isRead: z.boolean(),
