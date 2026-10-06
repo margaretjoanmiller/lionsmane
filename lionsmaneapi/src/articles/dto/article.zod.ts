@@ -116,8 +116,8 @@ export const articleList = z.object({
 export type ArticleList = z.infer<typeof articleList>;
 
 export const updateArticleSchema = z.object({
-  isStarred: z.boolean(),
-  isRead: z.boolean(),
+  isStarred: z.boolean().optional(),
+  isRead: z.boolean().optional(),
 });
 
 export type UpdateArticle = z.infer<typeof updateArticleSchema>;

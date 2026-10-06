@@ -15,10 +15,10 @@ export const UserArticleStatesSchema = defineEntity({
         .primary()
         .name('articleId')
         .updateRule('no action'),
-    isRead: p.boolean().name('isRead'),
-    isStarred: p.boolean().name('isStarred'),
-    isBlurred: p.boolean().name('isBlurred'),
-    isHidden: p.boolean().name('isHidden'),
+    isRead: p.boolean().name('isRead').default(false),
+    isStarred: p.boolean().name('isStarred').default(false),
+    isBlurred: p.boolean().name('isBlurred').default(false),
+    isHidden: p.boolean().name('isHidden').default(false),
     contentWarning: p
       .string()
       .length(50)

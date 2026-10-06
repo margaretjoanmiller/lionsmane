@@ -225,15 +225,18 @@ export class ArticlesService {
       },
     });
 
-    await this.em.upsert(UserArticleStates, {
-      articleId: article,
-      userId,
-      isStarred: updateBody.isStarred,
-      isRead: updateBody.isRead,
-      isHidden: false,
-      isBlurred: false,
-      contentWarning: null,
-    });
+    await this.em.upsert(
+      UserArticleStates,
+      {
+        articleId: article,
+        userId,
+        isStarred: updateBody.isStarred ?? false,
+        isRead: updateBody.isRead ?? false,
+      },
+      {
+        onConflictAction: 'merge',
+      },
+    );
 
     await this.em.flush();
   }
