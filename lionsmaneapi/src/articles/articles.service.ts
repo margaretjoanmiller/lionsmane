@@ -223,7 +223,7 @@ export class ArticlesService {
       },
     });
 
-    this.em.upsert(UserArticleStates, {
+    await this.em.upsert(UserArticleStates, {
       articleId: article,
       userId,
       isStarred: updateBody.isStarred,
