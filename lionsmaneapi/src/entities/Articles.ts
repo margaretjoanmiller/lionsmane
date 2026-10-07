@@ -41,9 +41,8 @@ export const ArticlesSchema = defineEntity({
       properties: ['feedId', 'hash'],
     },
     {
-      name: 'fullTextIndex',
       type: 'fulltext',
-      properties: ['title', 'description', 'readableText'],
+      properties: ['readableText'],
     },
   ],
   uniques: [{ properties: ['hash', 'feedId'] }],
