@@ -45,10 +45,11 @@ export class ArticlesService {
       where: {
         user: userId,
       },
-      exclude: ['description', 'folderId'],
+      populate: ['feed'],
+      exclude: ['description'],
     });
 
-    return subscriptions.map((s) => s.feed.toObject().id);
+    return subscriptions.map((s) => s.feed.id);
   }
 
   private stateFilter(
