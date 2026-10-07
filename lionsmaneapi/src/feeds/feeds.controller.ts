@@ -13,7 +13,7 @@ import {
   StandardSchemaSerializerInterceptor,
   UseInterceptors,
 } from '@nestjs/common';
-import { Resilience, Signal } from '@nestjs/resilience';
+import { Signal, Timeout } from '@nestjs/resilience';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
@@ -30,6 +30,7 @@ import { FeedDiscoverService } from './feed-discover.service.js';
 import { FeedsService } from './feeds.service.js';
 
 @UseInterceptors(StandardSchemaSerializerInterceptor)
+@Timeout('5s')
 @Controller('feeds')
 export class FeedsController {
   constructor(

@@ -54,6 +54,9 @@ const isServerFailure = (e: unknown) =>
     }),
     LoggerModule.forRoot(),
     ResilienceModule.forRoot({
+      defaults: {
+        timeout: '5s',
+      },
       presets: {
         fetcher: {
           retry: {
