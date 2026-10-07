@@ -66,6 +66,11 @@ export class FetcherService implements OnApplicationShutdown {
             throw new Error('Only HTTP(S) feeds are supported');
           }
 
+          if (urlObj.port !== '') {
+            // port is an empty string when it's 80 or 443
+            throw new Error('Feeds with non-standard ports are not supported');
+          }
+
           if (urlObj.username || urlObj.password) {
             throw new Error('Credentials are not allowed');
           }
