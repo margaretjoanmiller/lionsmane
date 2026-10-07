@@ -1,5 +1,6 @@
 import { isIP } from 'node:net';
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
+import { ResiliencePolicy, ResilienceService } from '@nestjs/resilience';
 import ky, { HTTPError } from 'ky';
 import { Agent, buildConnector } from 'undici';
 import { safeLookup } from './fetcher.utils.js';
@@ -15,6 +16,12 @@ declare module 'ky' {
 
 @Injectable()
 export class FetcherService implements OnApplicationShutdown {
+  private readonly resiliencePolicy: ResiliencePolicy;
+
+  constructor(resilience: ResilienceService) {
+    this.resiliencePolicy = resilience.preset('fetcher');
+  }
+
   private readonly baseConnector = buildConnector({
     lookup: safeLookup,
     timeout: 10_000,
@@ -43,7 +50,7 @@ export class FetcherService implements OnApplicationShutdown {
 
   async safeFetch(
     url: string,
-    controller: AbortController,
+    signal: AbortSignal,
     etagHeader?: string | null,
     lastModified?: string | null,
   ): Promise<{
@@ -51,70 +58,70 @@ export class FetcherService implements OnApplicationShutdown {
     etag?: string | null;
     lastModified?: string | null;
   }> {
-    try {
-      const urlObj = new URL(url);
-      if (!['http:', 'https:'].includes(urlObj.protocol)) {
-        throw new Error('Only HTTP(S) feeds are supported');
-      }
+    return this.resiliencePolicy.execute(
+      async ({ signal: attemptSignal }) => {
+        try {
+          const urlObj = new URL(url);
+          if (!['http:', 'https:'].includes(urlObj.protocol)) {
+            throw new Error('Only HTTP(S) feeds are supported');
+          }
 
-      if (urlObj.username || urlObj.password) {
-        throw new Error('Credentials are not allowed');
-      }
+          if (urlObj.username || urlObj.password) {
+            throw new Error('Credentials are not allowed');
+          }
 
-      const hostname = urlObj.hostname.replace(/^\[|\]$/g, '');
+          const hostname = urlObj.hostname.replace(/^\[|\]$/g, '');
 
-      if (isIP(hostname) !== 0) {
-        throw new Error('IP-address feeds are not supported');
-      }
+          if (isIP(hostname) !== 0) {
+            throw new Error('IP-address feeds are not supported');
+          }
 
-      const timeoutAndSignal = AbortSignal.any([
-        AbortSignal.timeout(5000),
-        controller.signal,
-      ]);
-
-      const resp = await ky.get(url, {
-        dispatcher: this.safeAgent,
-        headers: {
-          'User-Agent': USER_AGENT,
-          ...(etagHeader ? { 'If-None-Match': etagHeader } : {}),
-          ...(lastModified ? { 'If-Modified-Since': lastModified } : {}),
-        },
-        timeout: 5000,
-        signal: timeoutAndSignal,
-      });
-      const stream = resp.body?.getReader();
-      if (!stream) {
-        throw new Error('No body stream');
-      }
-      const len = resp.headers.get('Content-Length');
-      if (len && Number(len) > 20971520)
-        throw new Error('Content-Length too large');
-      const chunks: Uint8Array[] = [];
-      let total = 0;
-      while (true) {
-        const { done, value } = await stream.read();
-        if (done) break;
-        total += value.length;
-        if (total > 20971520) {
-          controller.abort();
-          throw new Error('Content-Length too large');
+          const resp = await ky.get(url, {
+            dispatcher: this.safeAgent,
+            headers: {
+              'User-Agent': USER_AGENT,
+              ...(etagHeader ? { 'If-None-Match': etagHeader } : {}),
+              ...(lastModified ? { 'If-Modified-Since': lastModified } : {}),
+            },
+            retry: { limit: 0 },
+            timeout: false,
+            signal: attemptSignal,
+          });
+          const stream = resp.body?.getReader();
+          if (!stream) {
+            throw new Error('No body stream');
+          }
+          const len = resp.headers.get('Content-Length');
+          if (len && Number(len) > 20971520)
+            throw new Error('Content-Length too large');
+          const chunks: Uint8Array[] = [];
+          let total = 0;
+          while (true) {
+            const { done, value } = await stream.read();
+            if (done) break;
+            total += value.length;
+            if (total > 20971520) {
+              throw new Error('Content-Length too large');
+            }
+            chunks.push(value);
+          }
+          return {
+            text: Buffer.concat(chunks).toString(),
+            etag: resp.headers.get('ETag'),
+            lastModified: resp.headers.get('Last-Modified'),
+          };
+        } catch (err) {
+          if (err instanceof HTTPError && err.response.status === 304) {
+            return {
+              text: 'Not-Modified' as const,
+              etag: null,
+              lastModified: null,
+            };
+          }
+          throw err;
         }
-        chunks.push(value);
-      }
-      return {
-        text: Buffer.concat(chunks).toString(),
-        etag: resp.headers.get('ETag'),
-        lastModified: resp.headers.get('Last-Modified'),
-      };
-    } catch (err) {
-      if (err instanceof HTTPError && err.response.status === 304) {
-        return {
-          text: 'Not-Modified' as const,
-          etag: null,
-          lastModified: null,
-        };
-      }
-      throw err;
-    }
+      },
+      { signal },
+    );
   }
 }

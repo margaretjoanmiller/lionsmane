@@ -11,7 +11,7 @@ export class FeedDiscoverService {
 
   private readonly logger = new Logger(FeedDiscoverService.name);
 
-  private async findFeed(url: URL): Promise<URL[]> {
+  private async findFeed(url: URL, signal: AbortSignal): Promise<URL[]> {
     if (url.pathname === '/feed' || url.pathname.endsWith('.xml')) {
       const urlString = url.toString();
       const cleanUrl = urlString.endsWith('/')
@@ -20,8 +20,7 @@ export class FeedDiscoverService {
       return [new URL(cleanUrl)];
     }
     // get html body
-    const controller = new AbortController();
-    const resp = await this.fetcher.safeFetch(url.toString(), controller);
+    const resp = await this.fetcher.safeFetch(url.toString(), signal);
 
     if (!resp) {
       throw new BadRequestException('Failed to fetch the URL');
@@ -85,7 +84,7 @@ export class FeedDiscoverService {
 
       const allFeeds: URL[] = [];
       for (const endpoint of commonEndpoints) {
-        const resp = await this.fetcher.safeFetch(endpoint, controller);
+        const resp = await this.fetcher.safeFetch(endpoint, signal);
         if (resp) {
           allFeeds.push(new URL(endpoint));
         }
@@ -98,7 +97,7 @@ export class FeedDiscoverService {
     }
   }
 
-  async discover(url: string) {
+  async discover(url: string, signal: AbortSignal) {
     try {
       let urlToSearch: URL;
       if (URL.canParse(url)) {
@@ -108,13 +107,12 @@ export class FeedDiscoverService {
       } else {
         throw new BadRequestException('Invalid URL');
       }
-      const feedsRaw = (await this.findFeed(urlToSearch)).map((f) =>
+      const feedsRaw = (await this.findFeed(urlToSearch, signal)).map((f) =>
         f.toString(),
       );
 
-      const controller = new AbortController();
       const mapper = async (f: string) => {
-        const data = await this.fetcher.safeFetch(f, controller);
+        const data = await this.fetcher.safeFetch(f, signal);
         try {
           const { format, feed } = parseFeed(data.text);
 

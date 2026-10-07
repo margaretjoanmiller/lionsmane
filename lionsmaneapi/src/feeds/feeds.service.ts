@@ -47,14 +47,14 @@ export class FeedsService {
   ) {}
 
   @CreateRequestContext()
-  async extractArticlesFromFeed(feedId: string, controller: AbortController) {
+  async extractArticlesFromFeed(feedId: string, signal: AbortSignal) {
     const feed = await this.feedRepo.findOneOrFail({
       id: feedId,
     });
 
     const feedXml = await this.fetcher.safeFetch(
       feed.url,
-      controller,
+      signal,
       feed.etagHeader,
       feed.lastModifiedHeader,
     );
@@ -164,7 +164,11 @@ export class FeedsService {
     );
   }
 
-  async newFeed(nf: NewFeed, userId: string): Promise<FeedOut> {
+  async newFeed(
+    nf: NewFeed,
+    userId: string,
+    signal: AbortSignal,
+  ): Promise<FeedOut> {
     const user = await this.em.findOneOrFail(User, {
       id: userId,
     });
@@ -187,7 +191,7 @@ export class FeedsService {
     }
 
     if (!existing) {
-      const parsedFeed = await this.normalizeAndFetchFeed(nf.url);
+      const parsedFeed = await this.normalizeAndFetchFeed(nf.url, signal);
 
       const cats: string[] = parsedFeed.categories ?? [];
 
@@ -352,12 +356,10 @@ export class FeedsService {
     };
   }
 
-  async normalizeAndFetchFeed(url: string) {
+  async normalizeAndFetchFeed(url: string, signal: AbortSignal) {
     const urlObj = new URL(url);
 
-    const controller = new AbortController();
-
-    const resp = await this.fetcher.safeFetch(urlObj.toString(), controller);
+    const resp = await this.fetcher.safeFetch(urlObj.toString(), signal);
 
     const parsedFeed = parseFeed(resp.text, {
       parseDateFn: (raw) => new Date(raw),

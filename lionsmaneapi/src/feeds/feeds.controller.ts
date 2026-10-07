@@ -13,6 +13,7 @@ import {
   StandardSchemaSerializerInterceptor,
   UseInterceptors,
 } from '@nestjs/common';
+import { Resilience, Signal } from '@nestjs/resilience';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
@@ -65,8 +66,11 @@ export class FeedsController {
     standardSchema: z.array(discoverOut),
   })
   @SerializeOptions({ schema: discoverOut })
-  async discoverFeed(@Body({ schema: discoverFeed }) body: DiscoverFeed) {
-    return this.discoverService.discover(body.url);
+  async discoverFeed(
+    @Body({ schema: discoverFeed }) body: DiscoverFeed,
+    @Signal() signal: AbortSignal,
+  ) {
+    return this.discoverService.discover(body.url, signal);
   }
 
   @Post('')
@@ -78,8 +82,9 @@ export class FeedsController {
   async newFeed(
     @Body({ schema: newFeedSchema }) body: NewFeed,
     @Session() session: SessionObject,
+    @Signal() signal: AbortSignal,
   ): Promise<FeedOut> {
-    return await this.feedService.newFeed(body, session.user.id);
+    return await this.feedService.newFeed(body, session.user.id, signal);
   }
 
   @Get(':id')

@@ -58,7 +58,7 @@ export class ArticlesController {
   })
   @ApiQuery({ name: 'q' })
   @ApiQuery({ name: 'cursor', required: false })
-  @SerializeOptions({ schema: articleSchema })
+  @SerializeOptions({ schema: articleList })
   async searchArticles(
     @Session() session: SessionObject,
     @Query('q', { schema: z.string().min(2) }) query: string,

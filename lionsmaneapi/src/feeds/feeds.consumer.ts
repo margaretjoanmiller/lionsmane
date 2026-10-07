@@ -22,7 +22,7 @@ export class FeedsConsumer extends WorkerHost {
         const controller = new AbortController();
         await this.feedService.extractArticlesFromFeed(
           job.data.feedId,
-          controller,
+          controller.signal,
         );
         break;
       }

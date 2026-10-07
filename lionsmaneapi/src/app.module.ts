@@ -4,9 +4,11 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ResilienceModule } from '@nestjs/resilience';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { HTTPError } from 'ky';
 import { LoggerModule } from 'nestjs-pino';
 import { z } from 'zod';
 import { AppController } from './app.controller.js';
@@ -19,6 +21,18 @@ import { FetcherService } from './fetcher/fetcher.service.js';
 import { FoldersModule } from './folders/folders.module.js';
 import { createAuth } from './lib/auth.js';
 import config from './mikro-orm.config.js';
+
+const isRetryableFeedError = (e: unknown) =>
+  e instanceof HTTPError
+    ? e.response.status === 408 ||
+      e.response.status === 429 ||
+      e.response.status >= 500
+    : true;
+
+const isServerFailure = (e: unknown) =>
+  e instanceof HTTPError
+    ? e.response.status === 429 || e.response.status >= 500
+    : true;
 
 @Module({
   imports: [
@@ -39,6 +53,23 @@ import config from './mikro-orm.config.js';
       }),
     }),
     LoggerModule.forRoot(),
+    ResilienceModule.forRoot({
+      presets: {
+        fetcher: {
+          retry: {
+            attempts: 3,
+            retryIf: isRetryableFeedError,
+          },
+          timeout: '5s',
+          circuitBreaker: {
+            failureRateThreshold: 50,
+            minimumCalls: 10,
+            openDuration: '30s',
+            recordIf: isServerFailure,
+          },
+        },
+      },
+    }),
     MikroOrmModule.forRoot(config),
     ScheduleModule.forRoot(),
     AuthModule.forRootAsync({
