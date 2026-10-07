@@ -92,29 +92,30 @@ export class FetcherService implements OnApplicationShutdown {
             timeout: false,
             signal: attemptSignal,
           });
-          const stream = resp.body?.getReader();
-          if (!stream) {
+          const reader = resp.body?.getReader();
+          if (!reader) {
             throw new Error('No body stream');
           }
-          const len = resp.headers.get('Content-Length');
-          if (len && Number(len) > 20971520)
-            throw new Error('Content-Length too large');
-          const chunks: Uint8Array[] = [];
-          let total = 0;
-          while (true) {
-            const { done, value } = await stream.read();
-            if (done) break;
-            total += value.length;
-            if (total > 20971520) {
-              throw new Error('Content-Length too large');
+          try {
+            const chunks: Uint8Array[] = [];
+            let total = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              total += value.length;
+              if (total > 20971520) {
+                throw new Error('Body too large');
+              }
+              chunks.push(value);
             }
-            chunks.push(value);
+            return {
+              text: Buffer.concat(chunks).toString(),
+              etag: resp.headers.get('ETag'),
+              lastModified: resp.headers.get('Last-Modified'),
+            };
+          } finally {
+            await reader.cancel().catch(() => {});
           }
-          return {
-            text: Buffer.concat(chunks).toString(),
-            etag: resp.headers.get('ETag'),
-            lastModified: resp.headers.get('Last-Modified'),
-          };
         } catch (err) {
           if (err instanceof HTTPError && err.response.status === 304) {
             return {
