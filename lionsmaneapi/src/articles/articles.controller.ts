@@ -32,6 +32,7 @@ export class ArticlesController {
   @ApiQuery({ name: 'status', enum: ArticleStatusFilter, required: false })
   @ApiQuery({ name: 'cursor', required: false })
   @ApiQuery({ name: 'feedId', required: false })
+  @ApiQuery({ name: 'folderId', required: false })
   @SerializeOptions({ schema: articleList })
   async getArticles(
     @Session() session: SessionObject,
@@ -41,11 +42,15 @@ export class ArticlesController {
     @Query('feedId', { schema: z.uuidv7().optional() }) feedId:
       | string
       | undefined,
+    @Query('folderId', { schema: z.uuidv7().optional() }) folderId:
+      | string
+      | undefined,
     @Query('status') status: ArticleStatusFilter | undefined,
   ) {
     return this.articlesService.getArticles(session.user.id, {
       cursor,
       feedId,
+      folderId,
       status,
     });
   }

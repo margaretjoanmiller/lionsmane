@@ -9,6 +9,7 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PartialDeep } from 'type-fest';
 import { Articles } from '../entities/Articles.js';
+import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { UserArticleStates } from '../entities/UserArticleStates.js';
 import {
@@ -26,6 +27,7 @@ export enum ArticleStatusFilter {
 
 export interface GetArticlesOptions {
   feedId: string | undefined;
+  folderId: string | undefined;
   status: ArticleStatusFilter | undefined;
   cursor: string | undefined;
 }
@@ -50,6 +52,17 @@ export class ArticlesService {
     });
 
     return subscriptions.map((s) => s.feed.id);
+  }
+
+  private async getFoldersForUser(userId: string) {
+    const folders = await this.em.findAll(Folders, {
+      where: {
+        userId,
+      },
+      fields: ['id'],
+    });
+
+    return folders.map((f) => f.id);
   }
 
   private stateFilter(
@@ -165,7 +178,7 @@ export class ArticlesService {
     userId: string,
     opts: PartialDeep<GetArticlesOptions>,
   ): Promise<ArticleListResponse> {
-    const { feedId, status, cursor } = opts;
+    const { feedId, folderId, status, cursor } = opts;
 
     let feedFilter: FilterQuery<Articles>;
     if (feedId) {
@@ -174,6 +187,12 @@ export class ArticlesService {
         throw new NotFoundException('Feed not found or subscribed to');
       }
       feedFilter = { feedId };
+    } else if (folderId) {
+      const folderIds = await this.getFoldersForUser(userId);
+      if (!folderIds.includes(folderId)) {
+        throw new NotFoundException('Folder not found');
+      }
+      feedFilter = { feedId: { subscriptions: { user: userId, folderId } } };
     } else {
       feedFilter = { feedId: { subscriptions: { user: userId } } };
     }
