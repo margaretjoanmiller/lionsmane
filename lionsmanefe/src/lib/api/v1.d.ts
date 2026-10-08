@@ -84,6 +84,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/articles/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ArticlesController_searchArticles'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/articles/{id}': {
     parameters: {
       query?: never;
@@ -519,6 +535,7 @@ export interface operations {
       query?: {
         cursor?: string;
         feedId?: string;
+        folderId?: string;
         status?: 'read' | 'unread' | 'starred';
       };
       header?: never;
@@ -528,6 +545,119 @@ export interface operations {
     requestBody?: never;
     responses: {
       /** @description Articles */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            articles: {
+              /** Format: uuid */
+              id: string;
+              title?: string | null;
+              /** Format: uri */
+              url?: string | null;
+              feedTitle: string;
+              isRead?: boolean | null;
+              isStarred?: boolean | null;
+              isHidden?: boolean | null;
+              isBlurred?: boolean | null;
+              contentWarning?: string[] | null;
+              hash?: string | null;
+              description?: string | null;
+              rawContent?: string | null;
+              readableHtml?: string | null;
+              readableText?: string | null;
+              fullArticleHtml?: string | null;
+              fullArticleText?: string | null;
+              keywords?: string[] | null;
+              /** Format: date-time */
+              published?: string | null;
+              /** Format: date-time */
+              updated?: string | null;
+              categories?: string[] | null;
+              authors?: string[] | null;
+              /** Format: uri */
+              image?: string | null;
+              imageAlt?: string | null;
+              media?:
+                | {
+                    /** Format: uri */
+                    url?: string | null;
+                    fileSize?: number | null;
+                    type?: string | null;
+                    medium?: string | null;
+                    isDefault?: boolean | null;
+                    expression?: string | null;
+                    bitrate?: number | null;
+                    framerate?: number | null;
+                    samplingrate?: number | null;
+                    channels?: number | null;
+                    duration?: number | null;
+                    height?: number | null;
+                    width?: number | null;
+                    lang?: string | null;
+                  }[]
+                | null;
+              enclosuresCollection: {
+                /** Format: uri */
+                url: string;
+                mimeType?: string | null;
+                size?: number | null;
+              }[];
+              itunes?: {
+                duration?: number | null;
+                /** Format: uri */
+                image?: string | null;
+                explicit?: boolean | null;
+                author?: string | null;
+                title?: string | null;
+                episode?: number | null;
+                season?: number | null;
+                episodeType?: string | null;
+                block?: boolean | null;
+                summary?: string | null;
+                subtitle?: string | null;
+                keywords?: string[] | null;
+              } | null;
+              youtube?: {
+                videoId?: string | null;
+                channelId?: string | null;
+              } | null;
+            }[];
+            cursor: string | null;
+          };
+        };
+      };
+      /** @description Unauthorized error */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ArticlesController_searchArticles: {
+    parameters: {
+      query: {
+        q: string;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Articles search */
       200: {
         headers: {
           [name: string]: unknown;
@@ -749,8 +879,8 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': {
-          isStarred: boolean;
-          isRead: boolean;
+          isStarred?: boolean;
+          isRead?: boolean;
         };
       };
     };

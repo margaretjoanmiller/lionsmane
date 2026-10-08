@@ -41,15 +41,11 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
 
   const { mutate, error } = $api.useMutation('patch', '/articles/{id}', {
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ['get', '/article/unread'],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ['get', '/article/read'],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ['get', '/article/starred'],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['get', '/articles'],
+        }),
+      ]);
     },
   });
 
@@ -73,7 +69,6 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
       },
       body: {
         isStarred: true,
-        isRead: article.isRead || false,
       },
     });
   }
@@ -86,7 +81,6 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
       },
       body: {
         isStarred: false,
-        isRead: article.isRead || false,
       },
     });
   }
