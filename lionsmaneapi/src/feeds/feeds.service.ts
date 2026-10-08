@@ -1,6 +1,7 @@
 import {
   EntityManager,
   EntityRepository,
+  Loaded,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
 import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
@@ -10,9 +11,9 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
+import pMap from 'p-map';
 import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
-
 import { Articles } from '../entities/Articles.js';
 import { User } from '../entities/auth/user.js';
 import { Feeds } from '../entities/Feeds.js';
@@ -378,6 +379,27 @@ export class FeedsService {
       )
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
+  }
+
+  @CreateRequestContext()
+  async removeOrphanFeeds() {
+    const orphanFeeds = await this.feedRepo.find(
+      {
+        subscriptions: { $none: {} },
+      },
+      {
+        fields: ['id'],
+      },
+    );
+
+    const mapper = async (f: Loaded<Feeds, never, 'id', never>) => {
+      await this.feedQueue.removeJobScheduler(`periodic:${f.id}`);
+      this.em.remove(f);
+    };
+    await pMap(orphanFeeds, mapper, {
+      concurrency: 5,
+    });
+    await this.em.flush();
   }
 }
 

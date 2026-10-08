@@ -1,20 +1,13 @@
-import { EntityManager } from '@mikro-orm/core';
-import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { Queue } from 'bullmq';
-import { Feeds } from '../entities/Feeds.js';
-import { FeedJob } from '../feeds/feeds.consumer.js';
+import { FeedsService } from '../feeds/feeds.service.js';
 
 @Injectable()
 export class CronService {
-  constructor(
-    @InjectQueue('feeds') private feedQueue: Queue<FeedJob>,
-    private readonly em: EntityManager,
-  ) {}
+  constructor(private readonly feedService: FeedsService) {}
 
-  private readonly logger = new Logger(CronService.name);
-
-  //TODO: Reaper for old feeds and their job schedulers
+  @Cron('45 * * * * *')
+  async removeOrphanFeedsCron() {
+    await this.feedService.removeOrphanFeeds();
+  }
 }
