@@ -227,14 +227,17 @@ export class FeedsService {
         }
       }
 
-      await this.feedQueue.add(
-        `initial${newFeed.id}`,
+      await this.feedQueue.upsertJobScheduler(
+        `periodic:${newFeed.id}`,
         {
-          type: 'fetch',
-          feedId: newFeed.id,
+          pattern: '*/45 * * * *',
+          immediately: true,
         },
         {
-          jobId: `initial${newFeed.id}`,
+          data: {
+            type: 'fetch',
+            feedId: newFeed.id,
+          },
         },
       );
 

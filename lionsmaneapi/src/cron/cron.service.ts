@@ -16,25 +16,5 @@ export class CronService {
 
   private readonly logger = new Logger(CronService.name);
 
-  @Cron('*/45 * * * *')
-  @CreateRequestContext()
-  async fetchFeeds() {
-    this.logger.log('Fetching new articles');
-    const feeds = await this.em.findAll(Feeds, { fields: ['id'] });
-
-    const feedArray = feeds.map((f) => f.id);
-
-    for (const feed of feedArray) {
-      await this.feedQueue.add(
-        `periodic ${feed}`,
-        {
-          type: 'fetch',
-          feedId: feed,
-        },
-        {
-          jobId: `periodic ${feed}`,
-        },
-      );
-    }
-  }
+  //TODO: Reaper for old feeds and their job schedulers
 }
