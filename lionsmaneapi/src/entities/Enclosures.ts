@@ -1,4 +1,4 @@
-import { defineEntity, p, type InferEntity } from '@mikro-orm/core';
+import { defineEntity, type InferEntity, p } from '@mikro-orm/core';
 
 import { Articles } from './Articles.js';
 
@@ -6,7 +6,7 @@ export const EnclosuresSchema = defineEntity({
   name: 'Enclosures',
   properties: {
     id: p.integer().primary(),
-    entry: () => p.manyToOne(Articles).inversedBy('enclosuresCollection'),
+    article: () => p.manyToOne(Articles).deleteRule('cascade'),
     url: p.text(),
     size: p.integer().nullable(),
     mimeType: p.string().length(256).nullable(),

@@ -28,5 +28,6 @@ import { FeedsService } from './feeds.service.js';
   ],
   providers: [FeedsService, FeedsConsumer, FeedDiscoverService],
   controllers: [FeedsController],
+  exports: [FeedsService],
 })
 export class FeedsModule {}

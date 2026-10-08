@@ -14,7 +14,8 @@ export const UserArticleStatesSchema = defineEntity({
         .ref()
         .primary()
         .name('articleId')
-        .updateRule('no action'),
+        .updateRule('no action')
+        .deleteRule('cascade'),
     isRead: p
       .boolean()
       .name('isRead')

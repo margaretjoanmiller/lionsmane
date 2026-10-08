@@ -1329,8 +1329,8 @@
       "name": "enclosures",
       "schema": "public",
       "columns": {
-        "entry_id": {
-          "name": "entry_id",
+        "article_id": {
+          "name": "article_id",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -1445,12 +1445,13 @@
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "enclosures_entry_id_foreign": {
-          "columnNames": ["entry_id"],
-          "constraintName": "enclosures_entry_id_foreign",
+        "enclosures_article_id_foreign": {
+          "columnNames": ["article_id"],
+          "constraintName": "enclosures_article_id_foreign",
           "localTableName": "public.enclosures",
           "referencedColumnNames": ["id"],
-          "referencedTableName": "public.articles"
+          "referencedTableName": "public.articles",
+          "deleteRule": "cascade"
         }
       },
       "comment": null

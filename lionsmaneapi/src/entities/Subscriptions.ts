@@ -7,7 +7,7 @@ export const SubscriptionsSchema = defineEntity({
   name: 'Subscriptions',
   properties: {
     user: () => p.manyToOne(User).primary().hidden(),
-    feed: () => p.manyToOne(Feeds).primary(),
+    feed: () => p.manyToOne(Feeds).primary().deleteRule('cascade'),
     description: p.text().nullable(),
     folderId: () => p.manyToOne(Folders).nullable(),
   },
