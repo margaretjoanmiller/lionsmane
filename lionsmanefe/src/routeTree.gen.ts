@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root';
 import { Route as DashArticleIdRouteImport } from './routes/dash/$articleId';
 import { Route as DashAddFeedRouteImport } from './routes/dash/add-feed';
 import { Route as DashFeedIdRouteImport } from './routes/dash/feed/$id';
+import { Route as DashFolderIdRouteImport } from './routes/dash/folder/$id';
 import { Route as DashIndexRouteImport } from './routes/dash/index';
 import { Route as DashRouteRouteImport } from './routes/dash/route';
 import { Route as IndexRouteImport } from './routes/index';
@@ -58,6 +59,11 @@ const DashFeedIdRoute = DashFeedIdRouteImport.update({
   path: '/feed/$id',
   getParentRoute: () => DashRouteRoute,
 } as any);
+const DashFolderIdRoute = DashFolderIdRouteImport.update({
+  id: '/folder/$id',
+  path: '/folder/$id',
+  getParentRoute: () => DashRouteRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/dash/add-feed': typeof DashAddFeedRoute;
   '/dash/': typeof DashIndexRoute;
   '/dash/feed/$id': typeof DashFeedIdRoute;
+  '/dash/folder/$id': typeof DashFolderIdRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/dash/add-feed': typeof DashAddFeedRoute;
   '/dash': typeof DashIndexRoute;
   '/dash/feed/$id': typeof DashFeedIdRoute;
+  '/dash/folder/$id': typeof DashFolderIdRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/dash/add-feed': typeof DashAddFeedRoute;
   '/dash/': typeof DashIndexRoute;
   '/dash/feed/$id': typeof DashFeedIdRoute;
+  '/dash/folder/$id': typeof DashFolderIdRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -99,7 +108,8 @@ export interface FileRouteTypes {
     | '/dash/$articleId'
     | '/dash/add-feed'
     | '/dash/'
-    | '/dash/feed/$id';
+    | '/dash/feed/$id'
+    | '/dash/folder/$id';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -108,7 +118,8 @@ export interface FileRouteTypes {
     | '/dash/$articleId'
     | '/dash/add-feed'
     | '/dash'
-    | '/dash/feed/$id';
+    | '/dash/feed/$id'
+    | '/dash/folder/$id';
   id:
     | '__root__'
     | '/'
@@ -118,7 +129,8 @@ export interface FileRouteTypes {
     | '/dash/$articleId'
     | '/dash/add-feed'
     | '/dash/'
-    | '/dash/feed/$id';
+    | '/dash/feed/$id'
+    | '/dash/folder/$id';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -186,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashFeedIdRouteImport;
       parentRoute: typeof DashRouteRoute;
     };
+    '/dash/folder/$id': {
+      id: '/dash/folder/$id';
+      path: '/folder/$id';
+      fullPath: '/dash/folder/$id';
+      preLoaderRoute: typeof DashFolderIdRouteImport;
+      parentRoute: typeof DashRouteRoute;
+    };
   }
 }
 
@@ -194,6 +213,7 @@ interface DashRouteRouteChildren {
   DashAddFeedRoute: typeof DashAddFeedRoute;
   DashIndexRoute: typeof DashIndexRoute;
   DashFeedIdRoute: typeof DashFeedIdRoute;
+  DashFolderIdRoute: typeof DashFolderIdRoute;
 }
 
 const DashRouteRouteChildren: DashRouteRouteChildren = {
@@ -201,6 +221,7 @@ const DashRouteRouteChildren: DashRouteRouteChildren = {
   DashAddFeedRoute: DashAddFeedRoute,
   DashIndexRoute: DashIndexRoute,
   DashFeedIdRoute: DashFeedIdRoute,
+  DashFolderIdRoute: DashFolderIdRoute,
 };
 
 const DashRouteRouteWithChildren = DashRouteRoute._addFileChildren(

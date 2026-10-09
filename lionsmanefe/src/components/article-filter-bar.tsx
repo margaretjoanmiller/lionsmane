@@ -4,9 +4,11 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 export function ArticleFilterBar({
   feedId,
+  folderId,
   status,
 }: {
   feedId: string | undefined;
+  folderId: string | undefined;
   status: 'all' | 'unread' | 'read' | 'starred' | undefined;
 }) {
   const currentStatus = status ?? 'unread';
@@ -35,6 +37,16 @@ export function ArticleFilterBar({
                 to: '/dash/feed/$id',
                 params: {
                   id: feedId,
+                },
+                search: {
+                  status,
+                },
+              });
+            } else if (folderId) {
+              navigate({
+                to: '/dash/folder/$id',
+                params: {
+                  id: folderId,
                 },
                 search: {
                   status,

@@ -10,6 +10,7 @@ import { Skeleton } from './ui/skeleton';
 
 export type ArticleListProps = {
   feedId?: string;
+  folderId?: string;
   status?: 'all' | 'unread' | 'read' | 'starred';
 };
 
@@ -33,7 +34,11 @@ function ArticleCardSkeleton() {
   );
 }
 
-export default function ArticleList({ feedId, status }: ArticleListProps) {
+export default function ArticleList({
+  feedId,
+  folderId,
+  status,
+}: ArticleListProps) {
   const { data, isLoading, isFetching, fetchNextPage, hasNextPage } =
     $api.useInfiniteQuery(
       'get',
@@ -41,6 +46,7 @@ export default function ArticleList({ feedId, status }: ArticleListProps) {
       {
         params: {
           query: {
+            ...(folderId ? { folderId } : {}),
             ...(feedId ? { feedId } : {}),
             ...(status && status !== 'all' ? { status } : {}),
           },
@@ -69,7 +75,7 @@ export default function ArticleList({ feedId, status }: ArticleListProps) {
   if (allArticles.length === 0) {
     return (
       <>
-        <ArticleFilterBar feedId={feedId} status={status} />
+        <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -84,7 +90,7 @@ export default function ArticleList({ feedId, status }: ArticleListProps) {
 
   return (
     <>
-      <ArticleFilterBar feedId={feedId} status={status} />
+      <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
         {allArticles.map((article) => (
           <ArticleCard article={article} key={article.id} />
