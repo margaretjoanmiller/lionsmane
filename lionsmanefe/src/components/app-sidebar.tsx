@@ -15,6 +15,7 @@ import {
 import { $api } from '@/lib/api';
 import RssIcon from '~icons/meteor-icons/rss';
 import FolderBoldIcon from '~icons/solar/folder-bold';
+import { AddFeed } from './add-feed';
 import { SidebarIcon } from './sidebar-icon';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -88,7 +89,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarContent>
           <NavMain items={ffData} />
           <SidebarMenuItem>
-            <Link to="/dash/add-feed">Add feed</Link>
+            <AddFeed />
           </SidebarMenuItem>
         </SidebarContent>
         <SidebarFooter>
@@ -102,9 +103,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <Sidebar collapsible="icon" {...props}>
         <SidebarIcon />
         <SidebarContent>
-          <SidebarMenuButton>
-            <Link to="/dash/add-feed">Add feed</Link>
-          </SidebarMenuButton>
+          <SidebarMenuButton></SidebarMenuButton>
         </SidebarContent>
         <SidebarFooter>
           <NavUser user={user} />

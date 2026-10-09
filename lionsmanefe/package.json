@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
+    "@iconify-json/basil": "^1.2.4",
     "@iconify-json/flowbite": "^1.2.7",
     "@iconify-json/lucide": "^1.2.140",
     "@iconify-json/meteor-icons": "^1.2.10",
