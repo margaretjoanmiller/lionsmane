@@ -1,10 +1,14 @@
 import process from 'node:process';
+import helmet from '@fastify/helmet';
 import {
   StandardSchemaSerializerInterceptor,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory, Reflector } from '@nestjs/core';
-import { NestExpressApplication } from '@nestjs/platform-express';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
 import {
   DocumentBuilder,
   SwaggerDocumentOptions,
@@ -17,11 +21,14 @@ import { createSchema } from 'zod-openapi';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    bodyParser: false,
-    bufferLogs: true,
-  });
-  app.set('query parser', 'extended');
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FastifyAdapter(),
+    {
+      bodyParser: false,
+      bufferLogs: true,
+    },
+  );
 
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
@@ -67,10 +74,27 @@ async function bootstrap() {
     '/reference',
     apiReference({
       url: '/api-json',
+      withFastify: true,
     }),
   );
 
   app.useLogger(app.get(Logger));
+
+  app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: [`'self'`],
+        styleSrc: [`'self'`, `'unsafe-inline'`],
+        imgSrc: [`'self'`, 'data:', 'validator.swagger.io'],
+        scriptSrc: [`'self'`, `https:`, `'unsafe-inline'`],
+      },
+    },
+  });
+
+  // If you are not going to use CSP at all, you can use this:
+  app.register(helmet, {
+    contentSecurityPolicy: false,
+  });
 
   app.enableCors({
     origin: [process.env.FRONTEND_URL || 'http://localhost:3000'],
