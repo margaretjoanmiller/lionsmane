@@ -58,7 +58,6 @@ export default defineConfig({
   password: process.env.POSTGRES_PASSWORD || 'pipgandalf',
   port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
   dbName: process.env.POSTGRES_DB || 'lion',
-  // enable debug mode to log SQL queries and discovery information
   debug: process.env.NODE_ENV !== 'production',
   migrations: {
     path: 'dist/migrations',

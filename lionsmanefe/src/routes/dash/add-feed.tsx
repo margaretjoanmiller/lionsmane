@@ -6,5 +6,11 @@ export const Route = createFileRoute('/dash/add-feed')({
 });
 
 function AddFeedPage() {
-  return <AddFeed />;
+  return (
+    <div className="flex min-h-svh w-full justify-center">
+      <div className="w-full max-w-sm">
+        <AddFeed />
+      </div>
+    </div>
+  );
 }
