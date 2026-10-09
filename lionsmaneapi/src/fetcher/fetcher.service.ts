@@ -90,32 +90,14 @@ export class FetcherService implements OnApplicationShutdown {
             },
             retry: { limit: 0 },
             timeout: false,
+            maxResponseSize: 20 * 1024 * 1024,
             signal: attemptSignal,
           });
-          const reader = resp.body?.getReader();
-          if (!reader) {
-            throw new Error('No body stream');
-          }
-          try {
-            const chunks: Uint8Array[] = [];
-            let total = 0;
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              total += value.length;
-              if (total > 20971520) {
-                throw new Error('Body too large');
-              }
-              chunks.push(value);
-            }
-            return {
-              text: Buffer.concat(chunks).toString(),
-              etag: resp.headers.get('ETag'),
-              lastModified: resp.headers.get('Last-Modified'),
-            };
-          } finally {
-            await reader.cancel().catch(() => {});
-          }
+          return {
+            text: await resp.text(),
+            etag: resp.headers.get('ETag'),
+            lastModified: resp.headers.get('Last-Modified'),
+          };
         } catch (err) {
           if (err instanceof HTTPError && err.response.status === 304) {
             return {
