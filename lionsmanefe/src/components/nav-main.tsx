@@ -28,7 +28,7 @@ export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
               <TreeItem
                 id={item.id}
                 textValue={item.title}
-                className="relative font-sans flex group gap-3 cursor-default select-none py-1 px-3 text-sm text-neutral-900 dark:text-neutral-200 bg-white dark:bg-neutral-900 border-t dark:border-t-neutral-700 border-transparent first:border-t-0 -outline-offset-2 first:rounded-t-lg last:rounded-b-lg"
+                className="relative font-sans flex group gap-3 cursor-default select-none py-1 px-3 text-sm text-neutral-900 dark:text-neutral-200 bg-white dark:bg-neutral-900 -outline-offset-2 first:rounded-t-lg last:rounded-b-lg"
               >
                 <TreeItemContent>
                   {item.type === 'folder' && (

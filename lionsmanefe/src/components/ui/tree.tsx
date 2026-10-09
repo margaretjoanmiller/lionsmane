@@ -30,10 +30,7 @@ export function Tree<T>({ children, ...props }: TreeProps<T>) {
   return (
     <AriaTree
       {...props}
-      className={cn(
-        props.className,
-        'w-48 max-w-full overflow-auto relative border border-neutral-200 dark:border-neutral-700 rounded-lg',
-      )}
+      className={cn(props.className, 'w-48 max-w-full overflow-auto relative')}
     >
       {children}
     </AriaTree>
