@@ -1,7 +1,9 @@
+import { NotFoundError } from '@mikro-orm/core';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
-import { Job } from 'bullmq';
-
+import { CircuitOpenError } from '@nestjs/resilience';
+import { Job, UnrecoverableError } from 'bullmq';
+import { isPermanentFeedError } from '../fetcher/fetcher.utils.js';
 import { FeedsService } from './feeds.service.js';
 
 export type FeedJob = { type: 'fetch'; feedId: string };
@@ -21,12 +23,25 @@ export class FeedsConsumer extends WorkerHost {
   async process(job: Job<FeedJob>) {
     switch (job.data.type) {
       case 'fetch': {
-        const controller = new AbortController();
-        await this.feedService.extractArticlesFromFeed(
-          job.data.feedId,
-          controller.signal,
-        );
-        break;
+        try {
+          const controller = new AbortController();
+          await this.feedService.extractArticlesFromFeed(
+            job.data.feedId,
+            controller.signal,
+          );
+          break;
+        } catch (error: unknown) {
+          if (error instanceof CircuitOpenError) {
+            this.logger.warn(
+              `host breaker open — deferring feed ${job.data.feedId}`,
+            );
+            throw new UnrecoverableError(`deferred: ${String(error)}`);
+          }
+          if (isPermanentFeedError(error) || error instanceof NotFoundError) {
+            throw new UnrecoverableError('This feed is broken');
+          }
+          break;
+        }
       }
       default: {
         break;
@@ -40,9 +55,17 @@ export class FeedsConsumer extends WorkerHost {
   }
 
   @OnWorkerEvent('failed')
-  onFailed(job: Job<FeedJob> | undefined, err: Error) {
-    if (job && job.attemptsMade >= (job.opts.attempts ?? 1)) {
-      this.logger.error(`feed ${job.data.feedId} failed permanently`, err);
+  async onFailed(job: Job<FeedJob> | undefined, err: Error) {
+    if (!job) return;
+    const state = await job.getState();
+    if (state === 'failed') {
+      this.logger.error(
+        `feed ${job.data.feedId} failed permanently: ${err.message}`,
+      );
+    } else {
+      this.logger.debug(
+        `feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`,
+      );
     }
   }
 }

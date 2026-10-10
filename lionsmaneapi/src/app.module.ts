@@ -22,18 +22,6 @@ import { FoldersModule } from './folders/folders.module.js';
 import { createAuth } from './lib/auth.js';
 import config from './mikro-orm.config.js';
 
-const isRetryableFeedError = (e: unknown) =>
-  e instanceof HTTPError
-    ? e.response.status === 408 ||
-      e.response.status === 429 ||
-      e.response.status >= 500
-    : true;
-
-const isServerFailure = (e: unknown) =>
-  e instanceof HTTPError
-    ? e.response.status === 429 || e.response.status >= 500
-    : true;
-
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -56,21 +44,6 @@ const isServerFailure = (e: unknown) =>
     ResilienceModule.forRoot({
       defaults: {
         timeout: '5s',
-      },
-      presets: {
-        fetcher: {
-          retry: {
-            attempts: 3,
-            retryIf: isRetryableFeedError,
-          },
-          timeout: '5s',
-          circuitBreaker: {
-            failureRateThreshold: 50,
-            minimumCalls: 10,
-            openDuration: '30s',
-            recordIf: isServerFailure,
-          },
-        },
       },
     }),
     MikroOrmModule.forRoot(config),

@@ -3,7 +3,11 @@ import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ResiliencePolicy, ResilienceService } from '@nestjs/resilience';
 import ky, { HTTPError } from 'ky';
 import { Agent, buildConnector } from 'undici';
-import { safeLookup } from './fetcher.utils.js';
+import {
+  assertFetchableUrl,
+  isTransientFeedError,
+  safeLookup,
+} from './fetcher.utils.js';
 
 const USER_AGENT =
   'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
@@ -16,10 +20,32 @@ declare module 'ky' {
 
 @Injectable()
 export class FetcherService implements OnApplicationShutdown {
-  private readonly resiliencePolicy: ResiliencePolicy;
+  private readonly resilience: ResilienceService;
+  private readonly policies = new Map<string, ResiliencePolicy>();
 
   constructor(resilience: ResilienceService) {
-    this.resiliencePolicy = resilience.preset('fetcher');
+    this.resilience = resilience;
+  }
+  private policyFor(target: URL): ResiliencePolicy {
+    const key = `feed-host:${target.hostname}`;
+    let policy = this.policies.get(key);
+    if (!policy) {
+      policy = this.resilience.create(
+        {
+          retry: { attempts: 2, retryIf: isTransientFeedError },
+          timeout: '5s',
+          circuitBreaker: {
+            failureRateThreshold: 50,
+            minimumCalls: 10,
+            openDuration: '30s',
+            recordIf: isTransientFeedError,
+          },
+        },
+        key,
+      );
+      this.policies.set(key, policy);
+    }
+    return policy;
   }
 
   private readonly baseConnector = buildConnector({
@@ -58,30 +84,11 @@ export class FetcherService implements OnApplicationShutdown {
     etag?: string | null;
     lastModified?: string | null;
   }> {
-    return this.resiliencePolicy.execute(
+    const target = assertFetchableUrl(url);
+    return this.policyFor(target).execute(
       async ({ signal: attemptSignal }) => {
         try {
-          const urlObj = new URL(url);
-          if (!['http:', 'https:'].includes(urlObj.protocol)) {
-            throw new Error('Only HTTP(S) feeds are supported');
-          }
-
-          if (urlObj.port !== '') {
-            // port is an empty string when it's 80 or 443
-            throw new Error('Feeds with non-standard ports are not supported');
-          }
-
-          if (urlObj.username || urlObj.password) {
-            throw new Error('Credentials are not allowed');
-          }
-
-          const hostname = urlObj.hostname.replace(/^\[|\]$/g, '');
-
-          if (isIP(hostname) !== 0) {
-            throw new Error('IP-address feeds are not supported');
-          }
-
-          const resp = await ky.get(url, {
+          const resp = await ky.get(target, {
             dispatcher: this.safeAgent,
             headers: {
               'User-Agent': USER_AGENT,
