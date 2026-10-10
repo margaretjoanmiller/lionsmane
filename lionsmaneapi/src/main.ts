@@ -91,11 +91,6 @@ async function bootstrap() {
     },
   });
 
-  // If you are not going to use CSP at all, you can use this:
-  app.register(helmet, {
-    contentSecurityPolicy: false,
-  });
-
   app.enableCors({
     origin: [process.env.FRONTEND_URL || 'http://localhost:3000'],
     credentials: true,
