@@ -80,7 +80,7 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
-  app.register(helmet, {
+  await app.register(helmet, {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: [`'self'`],
@@ -94,17 +94,6 @@ async function bootstrap() {
   app.enableCors({
     origin: [process.env.FRONTEND_URL || 'http://localhost:3000'],
     credentials: true,
-  });
-  app.useSecurityHeaders({
-    contentSecurityPolicy: {
-      directives: {
-        scriptSrc: [
-          "'self'",
-          'https://cdn.jsdelivr.net/npm/@scalar/api-reference',
-        ],
-        upgradeInsecureRequests: null,
-      },
-    },
   });
 
   app.enableShutdownHooks();
