@@ -1,15 +1,8 @@
 import { useForm } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { DialogContext } from 'react-aria-components';
 import { z } from 'zod';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import AddOutlineIcon from '~icons/basil/add-outline';
 import { $api } from '../lib/api';
 import { Button } from './ui/button';
@@ -21,7 +14,13 @@ import {
   ComboboxItem,
   ComboboxList,
 } from './ui/combobox';
-import { Dialog, DialogTrigger } from './ui/dialog';
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './ui/dialog';
 import { Field, FieldLabel } from './ui/field';
 import { Input } from './ui/input';
 import { NativeSelect, NativeSelectOption } from './ui/native-select';
@@ -110,50 +109,45 @@ export function AddFeed() {
             validators={{ onChange: discoverSchema }}
             children={(group) => (
               // Use `group.handleSubmit()` to submit the sub-form, but not the parent form
-              <Card className="w-full sm:max-w-md">
-                <CardHeader>
-                  <CardTitle>Discover feeds</CardTitle>
-                  <CardDescription>
+              <>
+                <DialogHeader>
+                  <DialogTitle>Discover feeds</DialogTitle>
+                  <DialogDescription>
                     Discover new feeds from a URL
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      group.handleSubmit();
+                  </DialogDescription>
+                </DialogHeader>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    group.handleSubmit();
+                  }}
+                >
+                  <form.Field
+                    name="step1.url"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
+                        <Field>
+                          <FieldLabel htmlFor={field.name}>
+                            URL to search for feeds
+                          </FieldLabel>
+                          <Input
+                            id={field.name}
+                            name={field.name}
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            aria-invalid={isInvalid}
+                            autoComplete="off"
+                          />
+                        </Field>
+                      );
                     }}
-                  >
-                    <form.Field
-                      name="step1.url"
-                      children={(field) => {
-                        const isInvalid =
-                          field.state.meta.isTouched &&
-                          !field.state.meta.isValid;
-                        return (
-                          <Field>
-                            <FieldLabel htmlFor={field.name}>
-                              URL to search for feeds
-                            </FieldLabel>
-                            <Input
-                              id={field.name}
-                              name={field.name}
-                              value={field.state.value}
-                              onBlur={field.handleBlur}
-                              onChange={(e) =>
-                                field.handleChange(e.target.value)
-                              }
-                              aria-invalid={isInvalid}
-                              autoComplete="off"
-                            />
-                          </Field>
-                        );
-                      }}
-                    />
-                    <Button type="submit"> Search for feeds </Button>
-                  </form>
-                </CardContent>
-              </Card>
+                  />
+                  <Button type="submit"> Search for feeds </Button>
+                </form>
+              </>
             )}
           />
         ) : null}
@@ -162,98 +156,91 @@ export function AddFeed() {
             name="step2"
             children={(group) => (
               // Then, use `form.handleSubmit()` to submit the entire form
-              <Card className="w-full sm:max-w-md">
-                <CardHeader>
-                  <CardTitle>Create feed</CardTitle>
-                  <CardDescription>Create a new feed</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      form.handleSubmit();
-                    }}
-                  >
-                    <form.Field
-                      name="step2.url"
-                      children={(field) => {
-                        const isInvalid =
-                          field.state.meta.isTouched &&
-                          !field.state.meta.isValid;
-                        return (
-                          <Field>
-                            <FieldLabel htmlFor={field.name}>
-                              Feed URL
-                            </FieldLabel>
-                            <NativeSelect
-                              id={field.name}
-                              name={field.name}
-                              value={field.state.value}
-                              onBlur={field.handleBlur}
-                              onChange={(e) =>
-                                field.handleChange(e.target.value)
-                              }
-                            >
-                              {discovered.map((d) => (
-                                <NativeSelectOption key={d.url} value={d.url}>
-                                  {d.title ?? d.url}
-                                </NativeSelectOption>
-                              ))}
-                            </NativeSelect>
-                          </Field>
-                        );
-                      }}
-                    ></form.Field>
-                    <form.Field
-                      name="step2.folderName"
-                      children={(field) => (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Create feed</DialogTitle>
+                  <DialogDescription>Create a new feed</DialogDescription>
+                </DialogHeader>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    form.handleSubmit();
+                  }}
+                >
+                  <form.Field
+                    name="step2.url"
+                    children={(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      return (
                         <Field>
-                          <FieldLabel htmlFor={field.name}>
-                            Folder name (optional)
-                          </FieldLabel>
-                          <Combobox
-                            allowsEmptyCollection
-                            allowsCustomValue
-                            inputValue={field.state.value}
-                            onInputChange={(value) => field.handleChange(value)}
-                            selectedKey={
-                              folders.data?.find(
-                                (folder) => folder.name === field.state.value,
-                              )?.id ?? null
-                            }
-                            onSelectionChange={(key) => {
-                              const folder = folders.data?.find(
-                                (folder) => folder.id === key,
-                              );
-                              field.handleChange(folder?.name ?? '');
-                            }}
+                          <FieldLabel htmlFor={field.name}>Feed URL</FieldLabel>
+                          <NativeSelect
+                            id={field.name}
+                            name={field.name}
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
                           >
-                            <ComboboxInput
-                              id={field.name}
-                              onBlur={field.handleBlur}
-                              placeholder="Select a folder"
-                            />
-                            <ComboboxContent>
-                              <ComboboxList
-                                renderEmptyState={() => (
-                                  <ComboboxEmpty>No items found.</ComboboxEmpty>
-                                )}
-                              >
-                                {folders.data?.map((item) => (
-                                  <ComboboxItem key={item.id} id={item.id}>
-                                    {item.name}
-                                  </ComboboxItem>
-                                ))}
-                              </ComboboxList>
-                            </ComboboxContent>
-                          </Combobox>
+                            {discovered.map((d) => (
+                              <NativeSelectOption key={d.url} value={d.url}>
+                                {d.title ?? d.url}
+                              </NativeSelectOption>
+                            ))}
+                          </NativeSelect>
                         </Field>
-                      )}
-                    ></form.Field>
-                    <Button type="submit">Subscribe to feed</Button>
-                  </form>
-                </CardContent>
-              </Card>
+                      );
+                    }}
+                  ></form.Field>
+                  <form.Field
+                    name="step2.folderName"
+                    children={(field) => (
+                      <Field>
+                        <FieldLabel htmlFor={field.name}>
+                          Folder name (optional)
+                        </FieldLabel>
+                        <Combobox
+                          allowsEmptyCollection
+                          allowsCustomValue
+                          inputValue={field.state.value}
+                          onInputChange={(value) => field.handleChange(value)}
+                          selectedKey={
+                            folders.data?.find(
+                              (folder) => folder.name === field.state.value,
+                            )?.id ?? null
+                          }
+                          onSelectionChange={(key) => {
+                            const folder = folders.data?.find(
+                              (folder) => folder.id === key,
+                            );
+                            field.handleChange(folder?.name ?? '');
+                          }}
+                        >
+                          <ComboboxInput
+                            id={field.name}
+                            onBlur={field.handleBlur}
+                            placeholder="Select a folder"
+                          />
+                          <ComboboxContent>
+                            <ComboboxList
+                              renderEmptyState={() => (
+                                <ComboboxEmpty>No items found.</ComboboxEmpty>
+                              )}
+                            >
+                              {folders.data?.map((item) => (
+                                <ComboboxItem key={item.id} id={item.id}>
+                                  {item.name}
+                                </ComboboxItem>
+                              ))}
+                            </ComboboxList>
+                          </ComboboxContent>
+                        </Combobox>
+                      </Field>
+                    )}
+                  ></form.Field>
+                  <Button type="submit">Subscribe to feed</Button>
+                </form>
+              </>
             )}
           />
         ) : null}
