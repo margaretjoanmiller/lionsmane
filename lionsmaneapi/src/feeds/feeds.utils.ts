@@ -3,7 +3,14 @@ import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
 import { isAfter, subWeeks } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
-import { AtomFeed, JsonFeed, RdfFeed, RssFeed } from 'feedsmith';
+import {
+  AtomFeed,
+  generateOpml,
+  JsonFeed,
+  parseOpml,
+  RdfFeed,
+  RssFeed,
+} from 'feedsmith';
 import { JSDOM } from 'jsdom';
 import { find, map, pipe } from 'remeda';
 import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
@@ -290,4 +297,39 @@ export function serializeFeed(sub: Loaded<Subscriptions, 'feed'>): FeedOut {
     lastChecked: sub.feed.lastChecked.toISOString(),
     updated: sub.feed.updated?.toISOString(),
   };
+}
+
+export function getFeedsFromOpml(xml: string) {
+  const opml = parseOpml(xml);
+  const feeds = opml?.body?.outlines?.flatMap((outline) => {
+    if (Array.isArray(outline.outlines)) {
+      return outline.outlines.map((subOutline) => ({
+        title: subOutline.title,
+        url: subOutline.xmlUrl,
+        folder: outline.title,
+      }));
+    } else {
+      return {
+        title: outline.title,
+        url: outline.xmlUrl,
+        folder: undefined,
+      };
+    }
+  });
+  return feeds;
+}
+export function createOpml(feeds: { title: string; url: string }[]) {
+  const xml = generateOpml({
+    head: {
+      title: 'My Feeds',
+    },
+    body: {
+      outlines: feeds.map((feed) => ({
+        text: feed.title,
+        type: 'rss',
+        xmlUrl: feed.url,
+      })),
+    },
+  });
+  return xml.toString();
 }

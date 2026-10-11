@@ -1,4 +1,5 @@
 import { NotFoundError } from '@mikro-orm/core';
+import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { CircuitOpenError } from '@nestjs/resilience';
@@ -6,7 +7,9 @@ import { Job, UnrecoverableError } from 'bullmq';
 import { isPermanentFeedError } from '../fetcher/fetcher.utils.js';
 import { FeedsService } from './feeds.service.js';
 
-export type FeedJob = { type: 'fetch'; feedId: string };
+export type FeedJob =
+  | { type: 'fetch'; feedId: string }
+  | { type: 'import'; url: string; folderName?: string; userId: string };
 
 @Processor('feeds', {
   concurrency: 5,
@@ -20,6 +23,7 @@ export class FeedsConsumer extends WorkerHost {
 
   private readonly logger = new Logger(FeedsConsumer.name);
 
+  @CreateRequestContext()
   async process(job: Job<FeedJob>) {
     switch (job.data.type) {
       case 'fetch': {
@@ -42,6 +46,17 @@ export class FeedsConsumer extends WorkerHost {
           }
           break;
         }
+      }
+      case 'import': {
+        const controller = new AbortController();
+        return await this.feedService.newFeed(
+          {
+            url: job.data.url,
+            folderName: job.data.folderName,
+          },
+          job.data.userId,
+          controller.signal,
+        );
       }
       default: {
         break;

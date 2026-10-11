@@ -25,6 +25,7 @@ import { NewFeed } from './dto/newFeed.zod.js';
 import { FeedJob } from './feeds.consumer.js';
 import {
   cleanRaw,
+  getFeedsFromOpml,
   ParsedItem,
   parseArticlesAtom,
   parseArticlesJson,
@@ -400,6 +401,13 @@ export class FeedsService {
       concurrency: 5,
     });
     await this.em.flush();
+  }
+
+  async importOpml(userId: string, opml: string) {
+    const feeds = getFeedsFromOpml(opml)?.map((f) => ({
+      name: `import:${f}`,
+      data: {},
+    }));
   }
 }
 

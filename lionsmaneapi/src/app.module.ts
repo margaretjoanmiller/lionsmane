@@ -21,6 +21,7 @@ import { FetcherService } from './fetcher/fetcher.service.js';
 import { FoldersModule } from './folders/folders.module.js';
 import { createAuth } from './lib/auth.js';
 import config from './mikro-orm.config.js';
+import { OpmlModule } from './opml/opml.module.js';
 
 @Module({
   imports: [
@@ -90,6 +91,7 @@ import config from './mikro-orm.config.js';
     ArticlesModule,
     FoldersModule,
     CronModule,
+    OpmlModule,
   ],
   controllers: [AppController],
   providers: [
