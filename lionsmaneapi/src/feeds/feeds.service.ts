@@ -21,10 +21,11 @@ import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { FeedOut } from './dto/feedOut.zod.js';
-import { NewFeed } from './dto/newFeed.zod.js';
+import { type NewFeed } from './dto/newFeed.zod.js';
 import { FeedJob } from './feeds.consumer.js';
 import {
   cleanRaw,
+  createOpml,
   getFeedsFromOpml,
   ParsedItem,
   parseArticlesAtom,
@@ -166,6 +167,7 @@ export class FeedsService {
     );
   }
 
+  @CreateRequestContext()
   async newFeed(
     nf: NewFeed,
     userId: string,
@@ -406,8 +408,36 @@ export class FeedsService {
   async importOpml(userId: string, opml: string) {
     const feeds = getFeedsFromOpml(opml)?.map((f) => ({
       name: `import:${f}`,
-      data: {},
+      data: {
+        type: 'import' as const,
+        url: f.url,
+        folderName: f.folder,
+        userId,
+      },
     }));
+
+    if (!isDefined(feeds)) {
+      throw new BadRequestException('Opml must contain at least one feed');
+    }
+
+    await this.feedQueue.addBulk(feeds);
+  }
+
+  async buildOpml(userId: string) {
+    const subs = await this.subscriptionRepo.find(
+      {
+        user: userId,
+      },
+      {
+        populate: ['feed'],
+      },
+    );
+
+    const rawSubs = subs.map((s) => ({
+      title: s.feed.title,
+      url: s.feed.url,
+    }));
+    return createOpml(rawSubs);
   }
 }
 

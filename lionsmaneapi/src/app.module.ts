@@ -1,3 +1,5 @@
+import { FastifyAdapter } from '@bull-board/fastify';
+import { BullBoardModule } from '@bull-board/nestjs';
 import { MikroORM, RequestContext } from '@mikro-orm/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
@@ -8,7 +10,6 @@ import { ResilienceModule } from '@nestjs/resilience';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
-import { HTTPError } from 'ky';
 import { LoggerModule } from 'nestjs-pino';
 import { z } from 'zod';
 import { AppController } from './app.controller.js';
@@ -21,7 +22,6 @@ import { FetcherService } from './fetcher/fetcher.service.js';
 import { FoldersModule } from './folders/folders.module.js';
 import { createAuth } from './lib/auth.js';
 import config from './mikro-orm.config.js';
-import { OpmlModule } from './opml/opml.module.js';
 
 @Module({
   imports: [
@@ -86,12 +86,15 @@ import { OpmlModule } from './opml/opml.module.js';
       }),
       inject: [ConfigService],
     }),
+    BullBoardModule.forRoot({
+      route: '/queues',
+      adapter: FastifyAdapter,
+    }),
     FeedsModule,
     FetcherModule,
     ArticlesModule,
     FoldersModule,
     CronModule,
-    OpmlModule,
   ],
   controllers: [AppController],
   providers: [

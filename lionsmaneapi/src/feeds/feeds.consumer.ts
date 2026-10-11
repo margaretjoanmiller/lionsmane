@@ -23,7 +23,6 @@ export class FeedsConsumer extends WorkerHost {
 
   private readonly logger = new Logger(FeedsConsumer.name);
 
-  @CreateRequestContext()
   async process(job: Job<FeedJob>) {
     switch (job.data.type) {
       case 'fetch': {
@@ -73,14 +72,16 @@ export class FeedsConsumer extends WorkerHost {
   async onFailed(job: Job<FeedJob> | undefined, err: Error) {
     if (!job) return;
     const state = await job.getState();
-    if (state === 'failed') {
-      this.logger.error(
-        `feed ${job.data.feedId} failed permanently: ${err.message}`,
-      );
-    } else {
-      this.logger.debug(
-        `feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`,
-      );
+    if (job.data.type === 'fetch') {
+      if (state === 'failed') {
+        this.logger.error(
+          `feed ${job.data.feedId} failed permanently: ${err.message}`,
+        );
+      } else {
+        this.logger.debug(
+          `feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`,
+        );
+      }
     }
   }
 }

@@ -305,13 +305,13 @@ export function getFeedsFromOpml(xml: string) {
     if (Array.isArray(outline.outlines)) {
       return outline.outlines.map((subOutline) => ({
         title: subOutline.title,
-        url: subOutline.xmlUrl,
+        url: subOutline.xmlUrl!,
         folder: outline.title,
       }));
     } else {
       return {
         title: outline.title,
-        url: outline.xmlUrl,
+        url: outline.xmlUrl!,
         folder: undefined,
       };
     }

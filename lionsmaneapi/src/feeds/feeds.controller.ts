@@ -4,15 +4,22 @@ import {
   DefaultValuePipe,
   Delete,
   Get,
+  MaxFileSizeValidator,
   Param,
   ParseBoolPipe,
+  ParseFilePipe,
   Patch,
   Post,
   Query,
   SerializeOptions,
   StandardSchemaSerializerInterceptor,
+  UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import {
+  FileInterceptor,
+  type UploadedMultipartFile,
+} from '@nestjs/platform-fastify';
 import { Signal, Timeout } from '@nestjs/resilience';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
@@ -121,5 +128,22 @@ export class FeedsController {
     @Param('id', { schema: z.uuidv7() }) id: string,
   ) {
     return this.feedService.deleteSubscription(id, session.user.id);
+  }
+
+  @Post('opml')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadOpml(
+    @Session() session: SessionObject,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [new MaxFileSizeValidator({ maxSize: 10000 })],
+      }),
+    )
+    file: UploadedMultipartFile,
+  ) {
+    return this.feedService.importOpml(
+      session.user.id,
+      file.buffer!.toString()!,
+    );
   }
 }
