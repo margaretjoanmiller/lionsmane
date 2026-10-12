@@ -10,7 +10,7 @@ import { jwt, openAPI, twoFactor } from 'better-auth/plugins';
 export const createAuth = (orm: MikroORM) =>
   betterAuth({
     database: mikroOrmAdapter(orm),
-    baseURL: process.env.HOST_URL || 'http://localhost:4000/',
+    baseURL: process.env.HOST_URL || 'http://localhost:4000',
     disabledPaths: ['/token'],
     account: {
       encryptOAuthTokens: true,
@@ -31,8 +31,8 @@ export const createAuth = (orm: MikroORM) =>
       enabled: true,
     },
     trustedOrigins: [
-      process.env.FRONTEND_URL || 'http://localhost:4000',
-      'http://localhost:3000',
+      process.env.FRONTEND_URL || 'http://localhost:3000',
+      process.env.BACKEND_URL || 'http://localhost:4000',
     ],
     socialProviders: {
       discord: {
