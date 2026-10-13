@@ -13,6 +13,7 @@ import {
   Query,
   SerializeOptions,
   StandardSchemaSerializerInterceptor,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -145,5 +146,14 @@ export class FeedsController {
       session.user.id,
       file.buffer!.toString()!,
     );
+  }
+
+  @Get('opml')
+  async downloadOpml(@Session() session: SessionObject) {
+    const buffer = await this.feedService.buildOpml(session.user.id);
+    return new StreamableFile(buffer, {
+      type: 'text/x-opml',
+      disposition: 'attachment; filename="export.opml"',
+    });
   }
 }

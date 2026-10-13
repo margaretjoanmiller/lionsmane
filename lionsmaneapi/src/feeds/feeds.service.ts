@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import {
   EntityManager,
   EntityRepository,
@@ -437,7 +438,15 @@ export class FeedsService {
       title: s.feed.title,
       url: s.feed.url,
     }));
-    return createOpml(rawSubs);
+    const opml = createOpml(rawSubs);
+
+    const s = new Readable({
+      read() {
+        this.push(opml);
+        this.push(null);
+      },
+    });
+    return s;
   }
 }
 
