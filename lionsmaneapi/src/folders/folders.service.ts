@@ -55,13 +55,18 @@ export class FoldersService {
     };
   }
 
-  async createFolder(userId: string, body: NewFolder) {
-    const subs = await this.subscriptionRepo.find({
-      feed: {
-        $in: body.feedIds,
+  async createFolder(userId: string, body: NewFolder): Promise<FolderOut> {
+    const subs = await this.subscriptionRepo.find(
+      {
+        feed: {
+          $in: body.feedIds,
+        },
+        user: userId,
       },
-      user: userId,
-    });
+      {
+        populate: ['feed'],
+      },
+    );
     const newFolder = this.folderRepo.create({
       name: body.name,
       userId,
@@ -70,7 +75,10 @@ export class FoldersService {
 
     await this.em.flush();
 
-    return newFolder;
+    return {
+      ...newFolder,
+      feeds: subs.map(serializeFeed),
+    };
   }
 
   async deleteFolder(id: string, userId: string) {
