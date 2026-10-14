@@ -408,7 +408,7 @@ export class FeedsService {
 
   async importOpml(userId: string, opml: string) {
     const feeds = getFeedsFromOpml(opml)?.map((f) => ({
-      name: `import:${f}`,
+      name: `import:${f.url}`,
       data: {
         type: 'import' as const,
         url: f.url,

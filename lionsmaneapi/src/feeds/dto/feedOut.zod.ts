@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const feedSchema = z.object({
   id: z.uuidv7(),
   title: z.string().nullish(),
-  subTitle: z.string().nullish(),
+  subtitle: z.string().nullish(),
   url: z.url(),
   siteUrl: z.string().nullish(),
   etagHeader: z.string().nullish(),
