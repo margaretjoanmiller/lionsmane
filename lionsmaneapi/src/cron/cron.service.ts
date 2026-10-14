@@ -6,7 +6,7 @@ import { FeedsService } from '../feeds/feeds.service.js';
 export class CronService {
   constructor(private readonly feedService: FeedsService) {}
 
-  @Cron('45 * * * * *')
+  @Cron('*/45 * * * * *')
   async removeOrphanFeedsCron() {
     await this.feedService.removeOrphanFeeds();
   }
