@@ -7,16 +7,18 @@ import {
   AtomFeed,
   generateOpml,
   JsonFeed,
+  Opml,
   parseOpml,
   RdfFeed,
   RssFeed,
 } from 'feedsmith';
 import { JSDOM } from 'jsdom';
-import { find, map, pipe } from 'remeda';
+import { concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
 import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
 import { Merge } from 'type-fest';
 import { NewArticle } from '../articles/dto/article.zod.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
+import { tryParseFetchableUrl } from '../fetcher/fetcher.utils.js';
 import {
   extractAtomImage,
   extractJsonImage,
@@ -298,25 +300,40 @@ export function serializeFeed(sub: Loaded<Subscriptions, 'feed'>): FeedOut {
     updated: sub.feed.updated?.toISOString(),
   };
 }
+type Outline = Opml.Outline<string>;
+const FOLDER_MAX = 100; // folders.name is varchar(100)
 
+export interface OpmlFeed {
+  url: string;
+  folder: string | undefined;
+}
+
+function normalizeFeedUrl(raw: string | undefined): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  return tryParseFetchableUrl(trimmed)?.toString();
+}
 export function getFeedsFromOpml(xml: string) {
-  const opml = parseOpml(xml);
-  const feeds = opml?.body?.outlines?.flatMap((outline) => {
-    if (Array.isArray(outline.outlines)) {
-      return outline.outlines.map((subOutline) => ({
-        title: subOutline.title,
-        url: subOutline.xmlUrl!,
-        folder: outline.title,
-      }));
-    } else {
-      return {
-        title: outline.title,
-        url: outline.xmlUrl!,
-        folder: undefined,
-      };
-    }
-  });
-  return feeds;
+  const visit = (nodes: Array<Outline>, folder?: string): Array<OpmlFeed> =>
+    flatMap(nodes, (node) => {
+      const url = normalizeFeedUrl(node.xmlUrl);
+      const title =
+        node.title?.trim() ||
+        (typeof node.text === 'string' ? node.text.trim() : undefined);
+
+      return concat(
+        url ? [{ url, folder }] : [],
+        visit(
+          node.outlines ?? [],
+          url ? folder : title?.slice(0, FOLDER_MAX) || folder,
+        ),
+      );
+    });
+
+  return pipe(
+    visit(parseOpml(xml).body?.outlines ?? []),
+    uniqueBy((f) => f.url),
+  );
 }
 export function createOpml(feeds: { title: string; url: string }[]) {
   const xml = generateOpml({

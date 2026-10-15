@@ -21,5 +21,13 @@
       "version": "12.11.2",
       "onFail": "download"
     }
-  }
+  },
+  "engines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24.11.0",
+      "onFail": "download"
+    }
+  },
+  "dependencies": {}
 }

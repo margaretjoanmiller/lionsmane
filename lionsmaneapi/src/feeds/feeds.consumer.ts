@@ -1,5 +1,4 @@
 import { NotFoundError } from '@mikro-orm/core';
-import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { CircuitOpenError } from '@nestjs/resilience';

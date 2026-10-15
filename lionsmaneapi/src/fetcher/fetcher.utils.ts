@@ -1,7 +1,6 @@
 import { LookupAddress, LookupOptions, lookup } from 'node:dns';
 import { isIP } from 'node:net';
 import { NotFoundError } from '@mikro-orm/core';
-import { ResilienceTimeoutError } from '@nestjs/resilience';
 import { DetectError, MalformedError, ParseError } from 'feedsmith';
 import ipaddr, { IPv4, IPv6 } from 'ipaddr.js';
 import { HTTPError, NetworkError, ResponseSizeError } from 'ky';
@@ -67,12 +66,13 @@ export function assertFetchableUrl(raw: string): URL {
   return url;
 }
 
-const rootCause = (err: unknown): unknown => {
-  let current = err;
-  while (current instanceof Error && current.cause !== undefined)
-    current = current.cause;
-  return current;
-};
+export function tryParseFetchableUrl(raw: string): URL | undefined {
+  try {
+    return assertFetchableUrl(raw);
+  } catch {
+    return undefined;
+  }
+}
 
 export const isTransientFeedError = (err: unknown): boolean => {
   if (
@@ -81,7 +81,11 @@ export const isTransientFeedError = (err: unknown): boolean => {
     err instanceof MalformedError
   )
     return true;
-  if (err instanceof BlockedAddressError || err instanceof FeedUrlError)
+  if (
+    err instanceof BlockedAddressError ||
+    err instanceof FeedUrlError ||
+    err instanceof NetworkError
+  )
     return true;
   if (err instanceof ResponseSizeError) return true;
   if (err instanceof HTTPError) {
