@@ -2,7 +2,7 @@ import { isIP } from 'node:net';
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ResiliencePolicy, ResilienceService } from '@nestjs/resilience';
 import ky, { HTTPError } from 'ky';
-import { Agent, buildConnector, fetch as undiciFetch } from 'undici';
+import { Agent, buildConnector } from 'undici';
 import {
   assertFetchableUrl,
   isTransientFeedError,
@@ -89,7 +89,6 @@ export class FetcherService implements OnApplicationShutdown {
       async ({ signal: attemptSignal }) => {
         try {
           const resp = await ky.get(target, {
-            fetch: undiciFetch,
             dispatcher: this.safeAgent,
             headers: {
               'User-Agent': USER_AGENT,
