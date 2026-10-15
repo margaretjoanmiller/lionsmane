@@ -1,9 +1,11 @@
 import { LookupAddress, LookupOptions, lookup } from 'node:dns';
 import { isIP } from 'node:net';
+import { NotFoundError } from '@mikro-orm/core';
 import { ResilienceTimeoutError } from '@nestjs/resilience';
+import { DetectError, MalformedError, ParseError } from 'feedsmith';
 import ipaddr, { IPv4, IPv6 } from 'ipaddr.js';
-import { HTTPError, NetworkError } from 'ky';
-import { BlockedAddressError } from './fetcher.errors.js';
+import { HTTPError, NetworkError, ResponseSizeError } from 'ky';
+import { BlockedAddressError, FeedUrlError } from './fetcher.errors.js';
 
 type LookupCb = (
   err: NodeJS.ErrnoException | null,
@@ -55,12 +57,13 @@ export function safeLookup(
 export function assertFetchableUrl(raw: string): URL {
   const url = new URL(raw);
   if (!['http:', 'https:'].includes(url.protocol))
-    throw new Error('Only HTTP(S) feeds are supported');
-  if (url.port !== '') throw new Error('Non-standard ports are not supported');
+    throw new FeedUrlError('Only HTTP(S) feeds are supported');
+  if (url.port !== '')
+    throw new FeedUrlError('Non-standard ports are not supported');
   if (url.username || url.password)
-    throw new Error('Credentials are not allowed');
+    throw new FeedUrlError('Credentials are not allowed');
   if (isIP(url.hostname.replace(/^\[|\]$/g, '')) !== 0)
-    throw new Error('IP-address feeds are not supported');
+    throw new FeedUrlError('IP-address feeds are not supported');
   return url;
 }
 
@@ -71,14 +74,23 @@ const rootCause = (err: unknown): unknown => {
   return current;
 };
 
-export const isTransientFeedError = (err: unknown): boolean =>
-  !(rootCause(err) instanceof BlockedAddressError) &&
-  (err instanceof ResilienceTimeoutError ||
-    err instanceof NetworkError ||
-    (err instanceof HTTPError &&
-      (err.response.status === 408 ||
-        err.response.status === 429 ||
-        err.response.status >= 500)));
+export const isTransientFeedError = (err: unknown): boolean => {
+  if (
+    err instanceof ParseError ||
+    err instanceof DetectError ||
+    err instanceof MalformedError
+  )
+    return true;
+  if (err instanceof BlockedAddressError || err instanceof FeedUrlError)
+    return true;
+  if (err instanceof ResponseSizeError) return true;
+  if (err instanceof HTTPError) {
+    const s = err.response.status;
+    return s >= 400 && s < 500 && s !== 408 && s !== 429;
+  }
+  if (err instanceof NotFoundError) return true;
+  return false;
+};
 
 export const isPermanentFeedError = (err: unknown): boolean =>
   !isTransientFeedError(err);
