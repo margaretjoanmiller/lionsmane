@@ -84,9 +84,13 @@ export class FeedDiscoverService {
 
       const allFeeds: URL[] = [];
       for (const endpoint of commonEndpoints) {
-        const resp = await this.fetcher.safeFetch(endpoint, signal);
-        if (resp) {
-          allFeeds.push(new URL(endpoint));
+        try {
+          const resp = await this.fetcher.safeFetch(endpoint, signal);
+          if (resp) {
+            allFeeds.push(new URL(endpoint));
+          }
+        } catch (error) {
+          this.logger.debug(`Error fetching: ${endpoint}`, error);
         }
       }
       if (allFeeds.length > 0) {
