@@ -3,6 +3,7 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
+
 import { Articles } from '../entities/Articles.js';
 import { Feeds } from '../entities/Feeds.js';
 import { Subscriptions } from '../entities/Subscriptions.js';

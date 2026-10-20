@@ -1,13 +1,8 @@
-import {
-  EntityManager,
-  EntityRepository,
-  FilterQuery,
-  type Loaded,
-  wrap,
-} from '@mikro-orm/core';
+import { EntityManager, EntityRepository, FilterQuery, type Loaded, wrap } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PartialDeep } from 'type-fest';
+
 import { Articles } from '../entities/Articles.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
@@ -65,10 +60,7 @@ export class ArticlesService {
     return folders.map((f) => f.id);
   }
 
-  private stateFilter(
-    userId: string,
-    status?: ArticleStatusFilter,
-  ): FilterQuery<Articles> {
+  private stateFilter(userId: string, status?: ArticleStatusFilter): FilterQuery<Articles> {
     switch (status) {
       case 'read':
         return { articleStates: { userId, isRead: true } };
@@ -87,11 +79,7 @@ export class ArticlesService {
       Articles,
       'enclosuresCollection' | 'articleStates' | 'feedId',
       never,
-      | 'fullArticleText'
-      | 'fullArticleHtml'
-      | 'readableText'
-      | 'readableHtml'
-      | 'rawContent'
+      'fullArticleText' | 'fullArticleHtml' | 'readableText' | 'readableHtml' | 'rawContent'
     >,
     userId: string,
   ): ArticleMinimal {
@@ -126,21 +114,11 @@ export class ArticlesService {
           },
         },
       },
-      populate: [
-        'feedId.subscriptions',
-        'enclosuresCollection',
-        'articleStates',
-      ],
+      populate: ['feedId.subscriptions', 'enclosuresCollection', 'articleStates'],
       first: 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
-      exclude: [
-        'fullArticleHtml',
-        'fullArticleText',
-        'readableHtml',
-        'readableText',
-        'rawContent',
-      ],
+      exclude: ['fullArticleHtml', 'fullArticleText', 'readableHtml', 'readableText', 'rawContent'],
     });
     return {
       articles: search.items.map((a) => this.toArticleOut(a, userId)),
@@ -159,13 +137,7 @@ export class ArticlesService {
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
       populate: ['enclosuresCollection', 'articleStates', 'feedId'],
-      exclude: [
-        'fullArticleHtml',
-        'fullArticleText',
-        'readableHtml',
-        'readableText',
-        'rawContent',
-      ],
+      exclude: ['fullArticleHtml', 'fullArticleText', 'readableHtml', 'readableText', 'rawContent'],
     });
 
     return {
@@ -231,11 +203,7 @@ export class ArticlesService {
     };
   }
 
-  async changeArticleState(
-    articleId: string,
-    userId: string,
-    updateBody: UpdateArticle,
-  ) {
+  async changeArticleState(articleId: string, userId: string, updateBody: UpdateArticle) {
     const article = await this.articleRepo.findOneOrFail({
       id: articleId,
       feedId: {

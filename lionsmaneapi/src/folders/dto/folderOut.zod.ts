@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { feedSchema } from '../../feeds/dto/feedOut.zod.js';
 
 export const folderSchema = z.object({

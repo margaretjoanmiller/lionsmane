@@ -1,13 +1,11 @@
 import { isIP } from 'node:net';
+
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ResiliencePolicy, ResilienceService } from '@nestjs/resilience';
 import ky, { HTTPError } from 'ky';
 import { Agent, buildConnector } from 'undici';
-import {
-  assertFetchableUrl,
-  isTransientFeedError,
-  safeLookup,
-} from './fetcher.utils.js';
+
+import { assertFetchableUrl, isTransientFeedError, safeLookup } from './fetcher.utils.js';
 
 const USER_AGENT =
   'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
@@ -53,10 +51,7 @@ export class FetcherService implements OnApplicationShutdown {
     timeout: 10_000,
   });
 
-  private readonly safeConnector: typeof this.baseConnector = (
-    options,
-    callback,
-  ) => {
+  private readonly safeConnector: typeof this.baseConnector = (options, callback) => {
     const hostname = options.hostname.replace(/^\[|\]$/g, '');
 
     if (isIP(hostname) !== 0) {

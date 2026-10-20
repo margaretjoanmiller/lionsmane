@@ -12,6 +12,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { LoggerModule } from 'nestjs-pino';
 import { z } from 'zod';
+
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
@@ -27,9 +28,7 @@ import config from './mikro-orm.config.js';
   imports: [
     ConfigModule.forRoot({
       validationSchema: z.object({
-        NODE_ENV: z
-          .enum(['development', 'production', 'test', 'provision'])
-          .default('development'),
+        NODE_ENV: z.enum(['development', 'production', 'test', 'provision']).default('development'),
         PORT: z.coerce.number().default(4000),
         POSTGRES_HOST: z.string(),
         POSTGRES_USER: z.string(),

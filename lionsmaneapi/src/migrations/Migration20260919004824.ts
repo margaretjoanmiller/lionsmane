@@ -4,31 +4,21 @@ export class Migration20260919004824 extends Migration {
   override name = 'Migration20260919004824';
 
   override up(): void | Promise<void> {
-    this.addSql(
-      `create type "filterAction" as enum ('blur', 'hide', 'mark_read');`,
-    );
+    this.addSql(`create type "filterAction" as enum ('blur', 'hide', 'mark_read');`);
     this.addSql(
       `create table "apikey" ("id" varchar(255) not null, "config_id" varchar(255) not null default 'default', "name" text null, "start" text null, "reference_id" varchar(255) not null, "prefix" text null, "key" varchar(255) not null, "refill_interval" int null, "refill_amount" int null, "last_refill_at" timestamptz null, "enabled" boolean null default true, "rate_limit_enabled" boolean null default true, "rate_limit_time_window" int null default 86400000, "rate_limit_max" int null default 10, "request_count" int null default 0, "remaining" int null, "last_request" timestamptz null, "expires_at" timestamptz null, "created_at" timestamptz not null, "updated_at" timestamptz not null, "permissions" text null, "metadata" text null, primary key ("id"));`,
     );
-    this.addSql(
-      `create index "apikey_config_id_index" on "apikey" ("config_id");`,
-    );
-    this.addSql(
-      `create index "apikey_reference_id_index" on "apikey" ("reference_id");`,
-    );
+    this.addSql(`create index "apikey_config_id_index" on "apikey" ("config_id");`);
+    this.addSql(`create index "apikey_reference_id_index" on "apikey" ("reference_id");`);
     this.addSql(`create index "apikey_key_index" on "apikey" ("key");`);
 
-    this.addSql(
-      `create table "base" ("id" uuid not null default uuidv7(), primary key ("id"));`,
-    );
+    this.addSql(`create table "base" ("id" uuid not null default uuidv7(), primary key ("id"));`);
 
     this.addSql(
       `create table "feeds" ("id" uuid not null default uuidv7(), "title" text not null, "subtitle" text null, "url" text not null, "site_url" varchar(256) not null, "etag_header" varchar(256) null, "last_modified_header" varchar(256) null, "parsing_error_message" varchar(256) null, "parsing_error_count" int not null default 0, "user_agent" varchar(256) null, "crawler" boolean not null default false, "last_checked" timestamp(6) not null, "updated" timestamptz null, "categories" varchar[] not null, "itunes" jsonb null, "youtube" jsonb null, "favicon" varchar(256) null, "icon" varchar(255) null, primary key ("id"));`,
     );
     this.addSql(`create index "feeds_url_index" on "feeds" ("url");`);
-    this.addSql(
-      `create index "feeds_last_checked_index" on "feeds" ("last_checked");`,
-    );
+    this.addSql(`create index "feeds_last_checked_index" on "feeds" ("last_checked");`);
 
     this.addSql(
       `create table "articles" ("id" uuid not null default uuidv7(), "title" text null, "url" text null, "hash" varchar(64) not null, "description" text null, "raw_content" text null, "readable_html" text null, "readable_text" text null, "full_article_html" text null, "full_article_text" text null, "keywords" varchar[] null, "published" timestamptz null, "updated" timestamptz null, "categories" text[] null, "authors" text[] null, "image" varchar(512) null, "image_alt" varchar(512) null, "media" jsonb null, "itunes" jsonb null, "youtube" jsonb null, "feed_id_id" uuid not null, primary key ("id"));`,
@@ -65,39 +55,25 @@ export class Migration20260919004824 extends Migration {
     this.addSql(
       `create table "user" ("id" varchar(255) not null, "name" varchar(255) not null, "email" varchar(255) not null, "email_verified" boolean not null default false, "image" text null, "created_at" timestamptz not null, "updated_at" timestamptz not null, "two_factor_enabled" boolean null default false, primary key ("id"));`,
     );
-    this.addSql(
-      `alter table "user" add constraint "user_email_unique" unique ("email");`,
-    );
+    this.addSql(`alter table "user" add constraint "user_email_unique" unique ("email");`);
 
     this.addSql(
       `create table "twoFactor" ("id" varchar(255) not null, "secret" varchar(255) not null, "backup_codes" text not null, "user_id_id" varchar(255) not null, "verified" boolean null default true, "failed_verification_count" int null default 0, "locked_until" timestamptz null, primary key ("id"));`,
     );
-    this.addSql(
-      `create index "twoFactor_secret_index" on "twoFactor" ("secret");`,
-    );
-    this.addSql(
-      `create index "twoFactor_user_id_id_index" on "twoFactor" ("user_id_id");`,
-    );
+    this.addSql(`create index "twoFactor_secret_index" on "twoFactor" ("secret");`);
+    this.addSql(`create index "twoFactor_user_id_id_index" on "twoFactor" ("user_id_id");`);
 
     this.addSql(
       `create table "session" ("id" varchar(255) not null, "expires_at" timestamptz not null, "token" varchar(255) not null, "created_at" timestamptz not null, "updated_at" timestamptz not null, "ip_address" text null, "user_agent" text null, "user_id_id" varchar(255) not null, primary key ("id"));`,
     );
-    this.addSql(
-      `alter table "session" add constraint "session_token_unique" unique ("token");`,
-    );
-    this.addSql(
-      `create index "session_user_id_id_index" on "session" ("user_id_id");`,
-    );
+    this.addSql(`alter table "session" add constraint "session_token_unique" unique ("token");`);
+    this.addSql(`create index "session_user_id_id_index" on "session" ("user_id_id");`);
 
     this.addSql(
       `create table "passkey" ("id" varchar(255) not null, "name" text null, "public_key" text not null, "user_id_id" varchar(255) not null, "credential_id" varchar(255) not null, "counter" int not null, "device_type" text not null, "backed_up" boolean not null, "transports" text null, "created_at" timestamptz null, "aaguid" text null, primary key ("id"));`,
     );
-    this.addSql(
-      `create index "passkey_user_id_id_index" on "passkey" ("user_id_id");`,
-    );
-    this.addSql(
-      `create index "passkey_credential_id_index" on "passkey" ("credential_id");`,
-    );
+    this.addSql(`create index "passkey_user_id_id_index" on "passkey" ("user_id_id");`);
+    this.addSql(`create index "passkey_credential_id_index" on "passkey" ("credential_id");`);
 
     this.addSql(
       `create table "oauthClient" ("id" varchar(255) not null, "client_id" varchar(255) not null, "client_secret" text null, "client_discovery_id" text null, "disabled" boolean null default false, "skip_consent" boolean null, "enable_end_session" boolean null, "subject_type" text null, "scopes" text null, "client_credentials_scopes" text null, "user_id_id" varchar(255) null, "created_at" timestamptz null, "updated_at" timestamptz null, "name" text null, "uri" text null, "icon" text null, "contacts" text null, "tos" text null, "policy" text null, "software_id" text null, "software_version" text null, "software_statement" text null, "redirect_uris" text not null, "post_logout_redirect_uris" text null, "backchannel_logout_uri" text null, "backchannel_logout_session_required" boolean null, "token_endpoint_auth_method" text null, "application_type" text null, "jwks" text null, "jwks_uri" text null, "grant_types" text null, "response_types" text null, "require_pkce" boolean null, "dpop_bound_access_tokens" boolean null default false, "reference_id" text null, "metadata" jsonb null, primary key ("id"));`,
@@ -105,9 +81,7 @@ export class Migration20260919004824 extends Migration {
     this.addSql(
       `alter table "oauthClient" add constraint "oauthClient_client_id_unique" unique ("client_id");`,
     );
-    this.addSql(
-      `create index "oauthClient_user_id_id_index" on "oauthClient" ("user_id_id");`,
-    );
+    this.addSql(`create index "oauthClient_user_id_id_index" on "oauthClient" ("user_id_id");`);
 
     this.addSql(
       `create table "oauthRefreshToken" ("id" varchar(255) not null, "token" varchar(255) not null, "client_id_id" varchar(255) not null, "session_id_id" varchar(255) null, "user_id_id" varchar(255) not null, "reference_id" text null, "authorization_code_id" varchar(255) null, "resources" text null, "requested_user_info_claims" text null, "expires_at" timestamptz not null, "created_at" timestamptz not null, "revoked" timestamptz null, "rotated_at" timestamptz null, "rotation_replay_response" text null, "rotation_replay_expires_at" timestamptz null, "auth_time" timestamptz null, "confirmation" jsonb null, "scopes" text not null, primary key ("id"));`,
@@ -134,9 +108,7 @@ export class Migration20260919004824 extends Migration {
     this.addSql(
       `create index "oauthConsent_client_id_id_index" on "oauthConsent" ("client_id_id");`,
     );
-    this.addSql(
-      `create index "oauthConsent_user_id_id_index" on "oauthConsent" ("user_id_id");`,
-    );
+    this.addSql(`create index "oauthConsent_user_id_id_index" on "oauthConsent" ("user_id_id");`);
 
     this.addSql(
       `create table "oauthClientResource" ("id" varchar(255) not null, "client_id_id" varchar(255) not null, "resource_id_id" varchar(255) not null, "metadata" jsonb null, "created_at" timestamptz null, primary key ("id"));`,
@@ -187,9 +159,7 @@ export class Migration20260919004824 extends Migration {
     this.addSql(
       `create table "account" ("id" varchar(255) not null, "account_id" text not null, "provider_id" text not null, "user_id_id" varchar(255) not null, "access_token" text null, "refresh_token" text null, "id_token" text null, "access_token_expires_at" timestamptz null, "refresh_token_expires_at" timestamptz null, "scope" text null, "password" text null, "created_at" timestamptz not null, "updated_at" timestamptz not null, primary key ("id"));`,
     );
-    this.addSql(
-      `create index "account_user_id_id_index" on "account" ("user_id_id");`,
-    );
+    this.addSql(`create index "account_user_id_id_index" on "account" ("user_id_id");`);
 
     this.addSql(
       `create table "user_article_states" ("user_id_id" varchar(255) not null, "article_id_id" uuid not null, "is_read" boolean not null, "is_starred" boolean not null, "is_blurred" boolean not null, "is_hidden" boolean not null, "content_warning" varchar[] null, primary key ("user_id_id", "article_id_id"));`,
@@ -206,9 +176,7 @@ export class Migration20260919004824 extends Migration {
     this.addSql(
       `create table "verification" ("id" varchar(255) not null, "identifier" varchar(255) not null, "value" text not null, "expires_at" timestamptz not null, "created_at" timestamptz not null, "updated_at" timestamptz not null, primary key ("id"));`,
     );
-    this.addSql(
-      `create index "verification_identifier_index" on "verification" ("identifier");`,
-    );
+    this.addSql(`create index "verification_identifier_index" on "verification" ("identifier");`);
 
     this.addSql(
       `alter table "articles" add constraint "articles_feed_id_id_foreign" foreign key ("feed_id_id") references "feeds" ("id") on delete cascade;`,

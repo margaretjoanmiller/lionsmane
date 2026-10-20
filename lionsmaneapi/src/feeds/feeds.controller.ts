@@ -17,20 +17,14 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  FileInterceptor,
-  type UploadedMultipartFile,
-} from '@nestjs/platform-fastify';
+import { FileInterceptor, type UploadedMultipartFile } from '@nestjs/platform-fastify';
 import { Signal, Timeout } from '@nestjs/resilience';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
+
 import { type SessionObject } from '../lib/auth.js';
-import {
-  type DiscoverFeed,
-  discoverFeed,
-  discoverOut,
-} from './dto/discover.zod.js';
+import { type DiscoverFeed, discoverFeed, discoverOut } from './dto/discover.zod.js';
 import { FeedOut, feedSchema } from './dto/feedOut.zod.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
@@ -61,9 +55,7 @@ export class FeedsController {
   @SerializeOptions({ schema: feedSchema })
   async getFeeds(
     @Session() session: SessionObject,
-    @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered:
-      | boolean
-      | undefined,
+    @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered: boolean | undefined,
   ): Promise<Array<FeedOut>> {
     return this.feedService.getSubscriptions(session.user.id, { foldered });
   }
@@ -142,10 +134,7 @@ export class FeedsController {
     )
     file: UploadedMultipartFile,
   ) {
-    return this.feedService.importOpml(
-      session.user.id,
-      file.buffer!.toString()!,
-    );
+    return this.feedService.importOpml(session.user.id, file.buffer!.toString()!);
   }
 
   @Get('opml')

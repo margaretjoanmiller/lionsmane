@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream';
+
 import {
   EntityManager,
   EntityRepository,
@@ -15,6 +16,7 @@ import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
 import pMap from 'p-map';
 import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
+
 import { Articles } from '../entities/Articles.js';
 import { User } from '../entities/auth/user.js';
 import { Feeds } from '../entities/Feeds.js';
@@ -85,9 +87,7 @@ export class FeedsService {
 
     const articles = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) =>
-        f.entries
-          ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id)
-          : [],
+        f.entries ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id) : [],
       )
       .with({ format: 'rss', feed: P.select() }, (f) =>
         f.items ? parseArticlesRss(f.items, feed.lastChecked, feed.id) : [],
@@ -163,17 +163,11 @@ export class FeedsService {
     });
     const existingHashes = new Set(existing.map((a) => a.hash));
 
-    return articles.filter(
-      (a) => a.article.hash && !existingHashes.has(a.article.hash),
-    );
+    return articles.filter((a) => a.article.hash && !existingHashes.has(a.article.hash));
   }
 
   @CreateRequestContext()
-  async newFeed(
-    nf: NewFeed,
-    userId: string,
-    signal: AbortSignal,
-  ): Promise<FeedOut> {
+  async newFeed(nf: NewFeed, userId: string, signal: AbortSignal): Promise<FeedOut> {
     const user = await this.em.findOneOrFail(User, {
       id: userId,
     });
@@ -189,9 +183,7 @@ export class FeedsService {
       });
 
       if (existingSub) {
-        throw new BadRequestException(
-          'You are already subscribed to that feed',
-        );
+        throw new BadRequestException('You are already subscribed to that feed');
       }
     }
 
@@ -284,10 +276,7 @@ export class FeedsService {
     });
   }
 
-  async getSubscriptions(
-    userId: string,
-    options?: { foldered?: boolean | undefined },
-  ) {
+  async getSubscriptions(userId: string, options?: { foldered?: boolean | undefined }) {
     const folderFilter =
       options?.foldered === false
         ? { folderId: null }
@@ -319,11 +308,7 @@ export class FeedsService {
     return serializeFeed(sub);
   }
 
-  async updateFeed(
-    feedId: string,
-    userId: string,
-    folderName: string | null,
-  ): Promise<FeedOut> {
+  async updateFeed(feedId: string, userId: string, folderName: string | null): Promise<FeedOut> {
     const sub = await this.subscriptionRepo.findOneOrFail(
       {
         feed: feedId,
@@ -374,13 +359,9 @@ export class FeedsService {
     });
 
     return match(parsedFeed)
-      .with({ format: 'atom', feed: P.select() }, (f) =>
-        parseAtomFeed(f, urlObj),
-      )
+      .with({ format: 'atom', feed: P.select() }, (f) => parseAtomFeed(f, urlObj))
       .with({ format: 'rss', feed: P.select() }, (f) => parseRssFeed(f, urlObj))
-      .with({ format: 'json', feed: P.select() }, (f) =>
-        parseJsonFeed(f, urlObj),
-      )
+      .with({ format: 'json', feed: P.select() }, (f) => parseJsonFeed(f, urlObj))
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
   }

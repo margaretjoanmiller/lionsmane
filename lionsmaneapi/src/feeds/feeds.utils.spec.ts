@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { joined } from './feeds.utils.js';
 
 describe('joined', () => {

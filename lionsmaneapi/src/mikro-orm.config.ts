@@ -1,15 +1,16 @@
 import 'dotenv/config';
 import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig } from '@mikro-orm/postgresql';
+
 import { AppliedRules } from './entities/AppliedRules.js';
 import { Articles } from './entities/Articles.js';
 import { Account } from './entities/auth/account.js';
 import { Apikey } from './entities/auth/apikey.js';
 import { Jwks } from './entities/auth/jwks.js';
 import { OauthAccessToken } from './entities/auth/oauth-access-token.js';
-import { OauthClient } from './entities/auth/oauth-client.js';
 import { OauthClientAssertion } from './entities/auth/oauth-client-assertion.js';
 import { OauthClientResource } from './entities/auth/oauth-client-resource.js';
+import { OauthClient } from './entities/auth/oauth-client.js';
 import { OauthConsent } from './entities/auth/oauth-consent.js';
 import { OauthRefreshToken } from './entities/auth/oauth-refresh-token.js';
 import { OauthResource } from './entities/auth/oauth-resource.js';

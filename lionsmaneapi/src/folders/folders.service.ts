@@ -1,6 +1,7 @@
 import { EntityManager, EntityRepository } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
+
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { serializeFeed } from '../feeds/feeds.utils.js';
@@ -38,16 +39,15 @@ export class FoldersService {
   }
 
   async getFolder(id: string, userId: string): Promise<FolderOut> {
-    const { subscriptionsCollection, ...folder } =
-      await this.folderRepo.findOneOrFail(
-        {
-          id,
-          userId,
-        },
-        {
-          populate: ['subscriptionsCollection.feed'],
-        },
-      );
+    const { subscriptionsCollection, ...folder } = await this.folderRepo.findOneOrFail(
+      {
+        id,
+        userId,
+      },
+      {
+        populate: ['subscriptionsCollection.feed'],
+      },
+    );
 
     return {
       ...folder,

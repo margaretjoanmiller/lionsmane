@@ -3,6 +3,7 @@ import * as cheerio from 'cheerio';
 import { parseFeed } from 'feedsmith';
 import pMap from 'p-map';
 import { isPresent } from 'ts-extras';
+
 import { FetcherService } from '../fetcher/fetcher.service.js';
 
 @Injectable()
@@ -14,9 +15,7 @@ export class FeedDiscoverService {
   private async findFeed(url: URL, signal: AbortSignal): Promise<URL[]> {
     if (url.pathname === '/feed' || url.pathname.endsWith('.xml')) {
       const urlString = url.toString();
-      const cleanUrl = urlString.endsWith('/')
-        ? urlString.slice(0, -1)
-        : urlString;
+      const cleanUrl = urlString.endsWith('/') ? urlString.slice(0, -1) : urlString;
       return [new URL(cleanUrl)];
     }
     // get html body
@@ -43,10 +42,7 @@ export class FeedDiscoverService {
 
         $link.each((index, element) => {
           const type = $(element).attr('type');
-          if (
-            type === 'application/rss+xml' ||
-            type === 'application/atom+xml'
-          ) {
+          if (type === 'application/rss+xml' || type === 'application/atom+xml') {
             const href = $(element).attr('href');
             if (!href) {
               return;
@@ -111,9 +107,7 @@ export class FeedDiscoverService {
       } else {
         throw new BadRequestException('Invalid URL');
       }
-      const feedsRaw = (await this.findFeed(urlToSearch, signal)).map((f) =>
-        f.toString(),
-      );
+      const feedsRaw = (await this.findFeed(urlToSearch, signal)).map((f) => f.toString());
 
       const mapper = async (f: string) => {
         const data = await this.fetcher.safeFetch(f, signal);

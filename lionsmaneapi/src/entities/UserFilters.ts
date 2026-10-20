@@ -11,12 +11,7 @@ export const UserFiltersSchema = defineEntity({
     id: p.uuid().primary().defaultRaw(`uuidv7()`),
     name: p.string().length(256).nullable(),
     userId: () =>
-      p
-        .manyToOne(User)
-        .ref()
-        .name('userId')
-        .updateRule('no action')
-        .deleteRule('cascade'),
+      p.manyToOne(User).ref().name('userId').updateRule('no action').deleteRule('cascade'),
     conditions: p.json(),
     action: p.json(),
     enabled: p.boolean(),

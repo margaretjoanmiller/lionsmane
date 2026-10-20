@@ -17,12 +17,7 @@ export const OauthRefreshToken = defineEntity({
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),
-    sessionId: p
-      .manyToOne(Session)
-      .mapToPk()
-      .deleteRule('set null')
-      .nullable()
-      .index(),
+    sessionId: p.manyToOne(Session).mapToPk().deleteRule('set null').nullable().index(),
     userId: p.manyToOne(User).mapToPk().deleteRule('cascade').index(),
     referenceId: p.text().nullable(),
     authorizationCodeId: p.string().nullable().index(),

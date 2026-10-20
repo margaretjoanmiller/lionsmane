@@ -6,8 +6,7 @@ import { User } from './auth/user.js';
 export const UserArticleStatesSchema = defineEntity({
   name: 'UserArticleStates',
   properties: {
-    userId: () =>
-      p.manyToOne(User).ref().primary().name('userId').updateRule('no action'),
+    userId: () => p.manyToOne(User).ref().primary().name('userId').updateRule('no action'),
     articleId: () =>
       p
         .manyToOne(Articles)
