@@ -1,6 +1,17 @@
 {
   "lsp": {
-    "biome": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "configPath": null,
+          "run": "onType",
+          "disableNestedConfig": false,
+          "fixKind": "safe_fix",
+          "unusedDisableDirectives": "deny"
+        }
+      }
+    },
+    "oxfmt": {
       "initialization_options": {
         "settings": {
           "fmt.configPath": null,
@@ -18,7 +29,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -31,7 +42,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -44,7 +55,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -57,7 +68,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -70,7 +81,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         },
         {
@@ -86,7 +97,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -99,7 +110,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -112,7 +123,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -125,7 +136,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -138,7 +149,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -151,7 +162,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
@@ -164,60 +175,67 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
     },
     "TypeScript": {
+      "language_servers": [
+        "typescript-ls",
+        "oxfmt",
+        "oxlint",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "..."
+      ],
       "format_on_save": "on",
       "prettier": {
         "allowed": false
       },
-      "language_servers": [
-        "typescript-ls",
-        "biome",
-        "!eslint",
-        "!vtsls",
-        "!typescript-language-server",
-        "..."
-      ],
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
-      ],
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
-      }
+      ]
     },
     "TSX": {
+      "language_servers": [
+        "typescript-ls",
+        "oxfmt",
+        "oxlint",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "..."
+      ],
       "format_on_save": "on",
       "prettier": {
         "allowed": false
       },
-      "language_servers": [
-        "typescript-ls",
-        "biome",
-        "!eslint",
-        "!vtsls",
-        "!typescript-language-server",
-        "..."
-      ],
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
-      ],
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
-      }
+      ]
+    },
+    "Vue.js": {
+      "format_on_save": "on",
+      "prettier": {
+        "allowed": false
+      },
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "YAML": {
       "format_on_save": "on",
@@ -227,7 +245,7 @@
       "formatter": [
         {
           "language_server": {
-            "name": "biome"
+            "name": "oxfmt"
           }
         }
       ]
