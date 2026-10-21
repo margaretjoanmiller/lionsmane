@@ -68,6 +68,22 @@ export interface paths {
     patch: operations['FeedsController_updateFeed'];
     trace?: never;
   };
+  '/feeds/opml': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['FeedsController_downloadOpml'];
+    put?: never;
+    post: operations['FeedsController_uploadOpml'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/articles': {
     parameters: {
       query?: never;
@@ -213,7 +229,7 @@ export interface operations {
             /** Format: uuid */
             id: string;
             title?: string | null;
-            subTitle?: string | null;
+            subtitle?: string | null;
             /** Format: uri */
             url: string;
             siteUrl?: string | null;
@@ -244,6 +260,7 @@ export interface operations {
               videoId?: string;
             } | null;
             icon?: string | null;
+            unreadCount?: number;
           }[];
         };
       };
@@ -290,7 +307,7 @@ export interface operations {
             /** Format: uuid */
             id: string;
             title?: string | null;
-            subTitle?: string | null;
+            subtitle?: string | null;
             /** Format: uri */
             url: string;
             siteUrl?: string | null;
@@ -321,6 +338,7 @@ export interface operations {
               videoId?: string;
             } | null;
             icon?: string | null;
+            unreadCount?: number;
           };
         };
       };
@@ -407,7 +425,7 @@ export interface operations {
             /** Format: uuid */
             id: string;
             title?: string | null;
-            subTitle?: string | null;
+            subtitle?: string | null;
             /** Format: uri */
             url: string;
             siteUrl?: string | null;
@@ -438,6 +456,7 @@ export interface operations {
               videoId?: string;
             } | null;
             icon?: string | null;
+            unreadCount?: number;
           };
         };
       };
@@ -509,6 +528,68 @@ export interface operations {
     responses: {
       /** @description Update feed */
       204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized error */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  FeedsController_downloadOpml: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized error */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  FeedsController_uploadOpml: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
         headers: {
           [name: string]: unknown;
         };
@@ -930,7 +1011,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               title?: string | null;
-              subTitle?: string | null;
+              subtitle?: string | null;
               /** Format: uri */
               url: string;
               siteUrl?: string | null;
@@ -961,6 +1042,7 @@ export interface operations {
                 videoId?: string;
               } | null;
               icon?: string | null;
+              unreadCount?: number;
             }[];
           }[];
         };
@@ -1044,7 +1126,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               title?: string | null;
-              subTitle?: string | null;
+              subtitle?: string | null;
               /** Format: uri */
               url: string;
               siteUrl?: string | null;
@@ -1075,6 +1157,7 @@ export interface operations {
                 videoId?: string;
               } | null;
               icon?: string | null;
+              unreadCount?: number;
             }[];
           };
         };

@@ -52,7 +52,7 @@
                         "nullable": true,
                         "type": "string"
                       },
-                      "subTitle": {
+                      "subtitle": {
                         "nullable": true,
                         "type": "string"
                       },
@@ -157,6 +157,11 @@
                       "icon": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": ["id", "url"],
@@ -217,7 +222,7 @@
                       "nullable": true,
                       "type": "string"
                     },
-                    "subTitle": {
+                    "subtitle": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -322,6 +327,11 @@
                     "icon": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "unreadCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": ["id", "url"],
@@ -436,7 +446,7 @@
                       "nullable": true,
                       "type": "string"
                     },
-                    "subTitle": {
+                    "subtitle": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -541,6 +551,11 @@
                     "icon": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "unreadCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": ["id", "url"],
@@ -617,6 +632,40 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized error"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": ["Feeds"]
+      }
+    },
+    "/feeds/opml": {
+      "post": {
+        "operationId": "FeedsController_uploadOpml",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized error"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": ["Feeds"]
+      },
+      "get": {
+        "operationId": "FeedsController_downloadOpml",
+        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -1726,7 +1775,7 @@
                               "nullable": true,
                               "type": "string"
                             },
-                            "subTitle": {
+                            "subtitle": {
                               "nullable": true,
                               "type": "string"
                             },
@@ -1831,6 +1880,11 @@
                             "icon": {
                               "nullable": true,
                               "type": "string"
+                            },
+                            "unreadCount": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": ["id", "url"],
@@ -1942,7 +1996,7 @@
                             "nullable": true,
                             "type": "string"
                           },
-                          "subTitle": {
+                          "subtitle": {
                             "nullable": true,
                             "type": "string"
                           },
@@ -2047,6 +2101,11 @@
                           "icon": {
                             "nullable": true,
                             "type": "string"
+                          },
+                          "unreadCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": ["id", "url"],

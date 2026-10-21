@@ -34,6 +34,7 @@ export const feedSchema = z.object({
     })
     .nullish(),
   icon: z.string().nullish(),
+  unreadCount: z.int().nonnegative().optional(),
 });
 
 export type FeedOut = z.infer<typeof feedSchema>;

@@ -17,7 +17,6 @@
     "strict": true,
     "incremental": true,
     "strictPropertyInitialization": false,
-    "preserveSymlinks": true,
     "types": ["vitest/globals", "node"],
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,

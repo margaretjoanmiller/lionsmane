@@ -1,13 +1,14 @@
 import { Readable } from 'node:stream';
 
 import {
-  EntityManager,
   EntityRepository,
   Loaded,
+  raw,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
 import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
+import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectQueue } from '@nestjs/bullmq';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Queue } from 'bullmq';
@@ -16,7 +17,6 @@ import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
 import pMap from 'p-map';
 import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
-
 import { Articles } from '../entities/Articles.js';
 import { User } from '../entities/auth/user.js';
 import { Feeds } from '../entities/Feeds.js';
@@ -87,7 +87,9 @@ export class FeedsService {
 
     const articles = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) =>
-        f.entries ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id) : [],
+        f.entries
+          ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id)
+          : [],
       )
       .with({ format: 'rss', feed: P.select() }, (f) =>
         f.items ? parseArticlesRss(f.items, feed.lastChecked, feed.id) : [],
@@ -163,11 +165,17 @@ export class FeedsService {
     });
     const existingHashes = new Set(existing.map((a) => a.hash));
 
-    return articles.filter((a) => a.article.hash && !existingHashes.has(a.article.hash));
+    return articles.filter(
+      (a) => a.article.hash && !existingHashes.has(a.article.hash),
+    );
   }
 
   @CreateRequestContext()
-  async newFeed(nf: NewFeed, userId: string, signal: AbortSignal): Promise<FeedOut> {
+  async newFeed(
+    nf: NewFeed,
+    userId: string,
+    signal: AbortSignal,
+  ): Promise<FeedOut> {
     const user = await this.em.findOneOrFail(User, {
       id: userId,
     });
@@ -183,7 +191,9 @@ export class FeedsService {
       });
 
       if (existingSub) {
-        throw new BadRequestException('You are already subscribed to that feed');
+        throw new BadRequestException(
+          'You are already subscribed to that feed',
+        );
       }
     }
 
@@ -276,7 +286,10 @@ export class FeedsService {
     });
   }
 
-  async getSubscriptions(userId: string, options?: { foldered?: boolean | undefined }) {
+  async getSubscriptions(
+    userId: string,
+    options?: { foldered?: boolean | undefined },
+  ): Promise<Array<FeedOut>> {
     const folderFilter =
       options?.foldered === false
         ? { folderId: null }
@@ -293,7 +306,37 @@ export class FeedsService {
         populate: ['feed'],
       },
     );
-    return subs.map(serializeFeed);
+
+    if (subs.length === 0) return [];
+
+    const unreadByFeed = await this.getUnreadCounts(
+      subs.map((s) => s.feed.id),
+      userId,
+    );
+
+    return subs.map((sub) => ({
+      ...serializeFeed(sub),
+      unreadCount: unreadByFeed.get(sub.feed.id) ?? 0,
+    }));
+  }
+
+  private async getUnreadCounts(
+    feedIds: Array<string>,
+    userId: string,
+  ): Promise<Map<string, number>> {
+    const rows = await this.em
+      .createQueryBuilder(Articles, 'a')
+      .select(['a.feedId as feedId'])
+      .addSelect(raw('count(*)::int as unread'))
+      .leftJoin('a.articleStates', 'uas', { 'uas.userId': userId })
+      .where({
+        'a.feedId': { $in: feedIds },
+        $or: [{ 'uas.isRead': { $ne: true } }, { 'uas.articleId': null }],
+      })
+      .groupBy('a.feedId')
+      .execute<Array<{ feedId: string; unread: number }>>('all');
+
+    return new Map(rows.map((r) => [r.feedId, r.unread]));
   }
 
   async getSubscription(feedId: string, userId: string): Promise<FeedOut> {
@@ -308,7 +351,11 @@ export class FeedsService {
     return serializeFeed(sub);
   }
 
-  async updateFeed(feedId: string, userId: string, folderName: string | null): Promise<FeedOut> {
+  async updateFeed(
+    feedId: string,
+    userId: string,
+    folderName: string | null,
+  ): Promise<FeedOut> {
     const sub = await this.subscriptionRepo.findOneOrFail(
       {
         feed: feedId,
@@ -359,9 +406,13 @@ export class FeedsService {
     });
 
     return match(parsedFeed)
-      .with({ format: 'atom', feed: P.select() }, (f) => parseAtomFeed(f, urlObj))
+      .with({ format: 'atom', feed: P.select() }, (f) =>
+        parseAtomFeed(f, urlObj),
+      )
       .with({ format: 'rss', feed: P.select() }, (f) => parseRssFeed(f, urlObj))
-      .with({ format: 'json', feed: P.select() }, (f) => parseJsonFeed(f, urlObj))
+      .with({ format: 'json', feed: P.select() }, (f) =>
+        parseJsonFeed(f, urlObj),
+      )
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
   }
