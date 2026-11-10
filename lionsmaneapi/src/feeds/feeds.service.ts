@@ -449,7 +449,7 @@ export class FeedsService {
       },
     }));
 
-    if (!isDefined(feeds)) {
+    if (!isDefined(feeds) || feeds.length === 0) {
       throw new BadRequestException('Opml must contain at least one feed');
     }
 
