@@ -31,12 +31,16 @@ minimumReleaseAgeExclude:
   - "@tanstack/router-plugin@1.168.46"
   - "@tanstack/router-utils@1.162.4"
   - better-auth@1.7.18
+  - "@better-auth/core@1.7.18"
   - dotenv@18.0.8
   - qs@6.16.1
   - react-dom@19.3.1
   - react@19.3.1
   - remeda@2.52.0
   - shadcn@4.21.5
+
+overrides:
+  "kysely": "0.29.8"
 
 publicHoistPattern:
   - "@mikro-orm/core"

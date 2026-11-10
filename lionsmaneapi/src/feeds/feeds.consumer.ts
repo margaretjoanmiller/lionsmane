@@ -28,17 +28,22 @@ export class FeedsConsumer extends WorkerHost {
       case 'fetch': {
         try {
           const controller = new AbortController();
-          await this.feedService.extractArticlesFromFeed(job.data.feedId, controller.signal);
+          await this.feedService.extractArticlesFromFeed(
+            job.data.feedId,
+            controller.signal,
+          );
           break;
         } catch (error: unknown) {
           if (error instanceof CircuitOpenError) {
-            this.logger.warn(`host breaker open — deferring feed ${job.data.feedId}`);
+            this.logger.warn(
+              `host breaker open — deferring feed ${job.data.feedId}`,
+            );
             throw new UnrecoverableError(`deferred: ${String(error)}`);
           }
           if (isPermanentFeedError(error) || error instanceof NotFoundError) {
             throw new UnrecoverableError('This feed is broken');
           }
-          break;
+          throw error;
         }
       }
       case 'import': {
@@ -69,9 +74,13 @@ export class FeedsConsumer extends WorkerHost {
     const state = await job.getState();
     if (job.data.type === 'fetch') {
       if (state === 'failed') {
-        this.logger.error(`feed ${job.data.feedId} failed permanently: ${err.message}`);
+        this.logger.error(
+          `feed ${job.data.feedId} failed permanently: ${err.message}`,
+        );
       } else {
-        this.logger.debug(`feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`);
+        this.logger.debug(
+          `feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`,
+        );
       }
     }
   }

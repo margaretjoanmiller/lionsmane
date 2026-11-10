@@ -76,7 +76,7 @@ export function tryParseFetchableUrl(raw: string): URL | undefined {
   }
 }
 
-export const isPermFeedError = (err: unknown): boolean => {
+export const isPermanentFeedError = (err: unknown): boolean => {
   if (
     err instanceof ParseError ||
     err instanceof DetectError ||
@@ -99,4 +99,4 @@ export const isPermFeedError = (err: unknown): boolean => {
 };
 
 export const isTransientFeedError = (err: unknown): boolean =>
-  !isPermFeedError(err);
+  !isPermanentFeedError(err);
