@@ -31,28 +31,38 @@ export function assertSafeAddress(raw: string): void {
     throw new BlockedAddressError('Blocked address');
 }
 
-export function safeLookup(hostname: string, options: LookupOptions, callback: LookupCb) {
-  lookup(hostname, { ...options, all: true, verbatim: true }, (err, addresses) => {
-    if (err) return callback(err, addresses);
-    try {
-      for (const { address } of addresses) assertSafeAddress(address);
-    } catch (e) {
-      return callback(e as NodeJS.ErrnoException, addresses);
-    }
-    const safe = addresses as LookupAddress[];
-    options.all
-      ? callback(null, safe)
-      : // biome-ignore lint/style/noNonNullAssertion: we're getting at least one address
-        callback(null, safe.at(0)!.address, safe.at(0)!.family);
-  });
+export function safeLookup(
+  hostname: string,
+  options: LookupOptions,
+  callback: LookupCb,
+) {
+  lookup(
+    hostname,
+    { ...options, all: true, verbatim: true },
+    (err, addresses) => {
+      if (err) return callback(err, addresses);
+      try {
+        for (const { address } of addresses) assertSafeAddress(address);
+      } catch (e) {
+        return callback(e as NodeJS.ErrnoException, addresses);
+      }
+      const safe = addresses as LookupAddress[];
+      options.all
+        ? callback(null, safe)
+        : // biome-ignore lint/style/noNonNullAssertion: we're getting at least one address
+          callback(null, safe.at(0)!.address, safe.at(0)!.family);
+    },
+  );
 }
 
 export function assertFetchableUrl(raw: string): URL {
   const url = new URL(raw);
   if (!['http:', 'https:'].includes(url.protocol))
     throw new FeedUrlError('Only HTTP(S) feeds are supported');
-  if (url.port !== '') throw new FeedUrlError('Non-standard ports are not supported');
-  if (url.username || url.password) throw new FeedUrlError('Credentials are not allowed');
+  if (url.port !== '')
+    throw new FeedUrlError('Non-standard ports are not supported');
+  if (url.username || url.password)
+    throw new FeedUrlError('Credentials are not allowed');
   if (isIP(url.hostname.replace(/^\[|\]$/g, '')) !== 0)
     throw new FeedUrlError('IP-address feeds are not supported');
   return url;
@@ -66,8 +76,12 @@ export function tryParseFetchableUrl(raw: string): URL | undefined {
   }
 }
 
-export const isTransientFeedError = (err: unknown): boolean => {
-  if (err instanceof ParseError || err instanceof DetectError || err instanceof MalformedError)
+export const isPermFeedError = (err: unknown): boolean => {
+  if (
+    err instanceof ParseError ||
+    err instanceof DetectError ||
+    err instanceof MalformedError
+  )
     return true;
   if (
     err instanceof BlockedAddressError ||
@@ -84,4 +98,5 @@ export const isTransientFeedError = (err: unknown): boolean => {
   return false;
 };
 
-export const isPermanentFeedError = (err: unknown): boolean => !isTransientFeedError(err);
+export const isTransientFeedError = (err: unknown): boolean =>
+  !isPermFeedError(err);
