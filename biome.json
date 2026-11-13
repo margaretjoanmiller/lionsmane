@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -15,7 +15,34 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noCommonJs": "on",
+        "noExportedImports": "on",
+        "noMagicNumbers": "on",
+        "noNegationElse": "on",
+        "noNestedTernary": "on",
+        "noProcessEnv": "on",
+        "noUselessElse": "on",
+        "noYodaExpression": "on",
+        "useCollapsedElseIf": "on",
+        "useCollapsedIf": "on",
+        "useConsistentArrayType": "on",
+        "useConsistentArrowReturn": "on",
+        "useConsistentMethodSignatures": "on",
+        "useConsistentTestIt": "on",
+        "useConsistentTypeDefinitions": "on",
+        "useDefaultSwitchClause": "on",
+        "useErrorCause": "on",
+        "useImportType": "on"
+      },
+      "suspicious": {
+        "noDoubleEquals": "on",
+        "noMisplacedAssertion": "on",
+        "noShadow": "on",
+        "useAwait": "on",
+        "useIsArray": "on"
+      }
     }
   },
   "javascript": {
