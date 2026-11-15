@@ -10,9 +10,9 @@ import { ResilienceModule } from '@nestjs/resilience';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { createPostgresBackend } from 'bullmq';
 import { LoggerModule } from 'nestjs-pino';
 import { z } from 'zod';
-
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
@@ -28,15 +28,16 @@ import config from './mikro-orm.config.js';
   imports: [
     ConfigModule.forRoot({
       validationSchema: z.object({
-        NODE_ENV: z.enum(['development', 'production', 'test', 'provision']).default('development'),
+        NODE_ENV: z
+          .enum(['development', 'production', 'test', 'provision'])
+          .default('development'),
         PORT: z.coerce.number().default(4000),
         POSTGRES_HOST: z.string(),
         POSTGRES_USER: z.string(),
         POSTGRES_PASSWORD: z.string(),
         POSTGRES_PORT: z.coerce.number(),
-        POSTGRES_DB: z.string(),
-        VALKEY_HOST: z.string(),
-        VALKEY_PORT: z.coerce.number().default(6379),
+        POSTGRES_DB_MAIN: z.string(),
+        POSTGRES_DB_QUEUE: z.string(),
         BETTER_AUTH_SECRET: z.string(),
       }),
     }),
@@ -74,9 +75,14 @@ import config from './mikro-orm.config.js';
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
+        backendFactory: createPostgresBackend,
         connection: {
-          host: configService.get('VALKEY_HOST'),
-          port: configService.get('VALKEY_PORT'),
+          host: configService.get('POSTGRES_HOST'),
+          port: configService.get('POSTGRES_PORT'),
+          user: configService.get('POSTGRES_USER'),
+          password: configService.get('POSTGRES_PASSWORD'),
+          database: configService.get('POSTGRES_DB_QUEUE'),
+          migrate: true,
         },
         defaultJobOptions: {
           removeOnComplete: true,

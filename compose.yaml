@@ -6,9 +6,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?error}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?error}
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: lion
+      POSTGRES_DB: ${POSTGRES_DB_MAIN:-lion}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_DB_QUEUE:-queue}
     volumes:
       - db:/var/lib/postgresql
+      - "./deploy/pg:/docker-entrypoint-initdb.d"
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     restart: unless-stopped
@@ -17,23 +19,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-  valkey:
-    container_name: valkey
-    image: valkey/valkey:latest
-    ports:
-      - "6379:6379"
-    environment:
-      VALKEY_EXTRA_FLAGS: "--appendonly yes"
-      QUEUE_HOST: valkey
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "valkey-cli", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-    volumes:
-      - valkey:/data
-
   api:
     build: ./
     ports:
