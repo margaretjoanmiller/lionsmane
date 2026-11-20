@@ -23,15 +23,14 @@ export function BadgeOverflow({
         </Badge>
       </>
     );
-  } else {
-    return (
-      <>
-        {items.map((item, index) => (
-          <Badge className="mx-1" key={index}>
-            {item}
-          </Badge>
-        ))}
-      </>
-    );
   }
+  return (
+    <>
+      {items.map((item, index) => (
+        <Badge className="mx-1" key={index}>
+          {item}
+        </Badge>
+      ))}
+    </>
+  );
 }

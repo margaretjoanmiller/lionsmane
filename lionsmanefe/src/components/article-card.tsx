@@ -25,13 +25,12 @@ function ReadBadge({ read }: { read: boolean }) {
         Read
       </Badge>
     );
-  } else {
-    return (
-      <Badge aria-label="Unread" variant="default">
-        Unread
-      </Badge>
-    );
   }
+  return (
+    <Badge aria-label="Unread" variant="default">
+      Unread
+    </Badge>
+  );
 }
 
 export function ArticleCard({ article }: { article: ArticleDetail }) {
@@ -189,7 +188,8 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
         </Button>
       </Card>
     );
-  } else if (article.isBlurred && dismissBlur) {
+  }
+  if (article.isBlurred && dismissBlur) {
     return (
       <Card className="group relative flex h-full flex-col shadow-2xl">
         {card}
@@ -203,11 +203,10 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
         </Button>
       </Card>
     );
-  } else {
-    return (
-      <Card className="group relative flex h-full flex-col shadow-2xl">
-        {card}
-      </Card>
-    );
   }
+  return (
+    <Card className="group relative flex h-full flex-col shadow-2xl">
+      {card}
+    </Card>
+  );
 }

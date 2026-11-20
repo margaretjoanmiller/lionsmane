@@ -15,7 +15,9 @@ export class FeedDiscoverService {
   private async findFeed(url: URL, signal: AbortSignal): Promise<URL[]> {
     if (url.pathname === '/feed' || url.pathname.endsWith('.xml')) {
       const urlString = url.toString();
-      const cleanUrl = urlString.endsWith('/') ? urlString.slice(0, -1) : urlString;
+      const cleanUrl = urlString.endsWith('/')
+        ? urlString.slice(0, -1)
+        : urlString;
       return [new URL(cleanUrl)];
     }
     // get html body
@@ -26,7 +28,7 @@ export class FeedDiscoverService {
     }
 
     // test base
-    const allFeeds: URL[] = [];
+    let allFeeds: URL[] = [];
 
     try {
       const { feed } = parseFeed(resp.text, {
@@ -42,7 +44,10 @@ export class FeedDiscoverService {
 
         $link.each((index, element) => {
           const type = $(element).attr('type');
-          if (type === 'application/rss+xml' || type === 'application/atom+xml') {
+          if (
+            type === 'application/rss+xml' ||
+            type === 'application/atom+xml'
+          ) {
             const href = $(element).attr('href');
             if (!href) {
               return;
@@ -64,37 +69,35 @@ export class FeedDiscoverService {
       }
     }
     if (allFeeds.length > 0) return allFeeds;
-    else {
-      // test common feed endpoints
 
-      const commonEndpoints = [
-        `https://${url.host}/feed`,
-        `https://${url.host}/feed.xml`,
-        `https://${url.host}/feed.atom`,
-        `https://${url.host}/index.rss`,
-        `https://${url.host}/index.xml`,
-        `https://${url.host}/rss`,
-        `https://${url.host}/rss/feed.xml`,
-        `https://${url.host}/atom.xml`,
-      ];
+    // test common feed endpoints
 
-      const allFeeds: URL[] = [];
-      for (const endpoint of commonEndpoints) {
-        try {
-          const resp = await this.fetcher.safeFetch(endpoint, signal);
-          if (resp) {
-            allFeeds.push(new URL(endpoint));
-          }
-        } catch (error) {
-          this.logger.debug(`Error fetching: ${endpoint}`, error);
+    const commonEndpoints = [
+      `https://${url.host}/feed`,
+      `https://${url.host}/feed.xml`,
+      `https://${url.host}/feed.atom`,
+      `https://${url.host}/index.rss`,
+      `https://${url.host}/index.xml`,
+      `https://${url.host}/rss`,
+      `https://${url.host}/rss/feed.xml`,
+      `https://${url.host}/atom.xml`,
+    ];
+
+    allFeeds = [];
+    for (const endpoint of commonEndpoints) {
+      try {
+        const resp = await this.fetcher.safeFetch(endpoint, signal);
+        if (resp) {
+          allFeeds.push(new URL(endpoint));
         }
-      }
-      if (allFeeds.length > 0) {
-        return allFeeds;
-      } else {
-        throw new BadRequestException('This url does not contain any feeds');
+      } catch (error) {
+        this.logger.debug(`Error fetching: ${endpoint}`, error);
       }
     }
+    if (allFeeds.length > 0) {
+      return allFeeds;
+    }
+    throw new BadRequestException('This url does not contain any feeds');
   }
 
   async discover(url: string, signal: AbortSignal) {
@@ -107,7 +110,9 @@ export class FeedDiscoverService {
       } else {
         throw new BadRequestException('Invalid URL');
       }
-      const feedsRaw = (await this.findFeed(urlToSearch, signal)).map((f) => f.toString());
+      const feedsRaw = (await this.findFeed(urlToSearch, signal)).map((f) =>
+        f.toString(),
+      );
 
       const mapper = async (f: string) => {
         const data = await this.fetcher.safeFetch(f, signal);
@@ -120,13 +125,12 @@ export class FeedDiscoverService {
               url: f,
               title: feed.title.value || null,
             };
-          } else {
-            return {
-              format,
-              url: f,
-              title: feed.title || null,
-            };
           }
+          return {
+            format,
+            url: f,
+            title: feed.title || null,
+          };
         } catch {
           return null;
         }

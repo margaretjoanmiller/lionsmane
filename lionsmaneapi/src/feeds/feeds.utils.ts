@@ -4,7 +4,15 @@ import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
 import { isAfter, subWeeks } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
-import { AtomFeed, generateOpml, JsonFeed, Opml, parseOpml, RdfFeed, RssFeed } from 'feedsmith';
+import {
+  AtomFeed,
+  generateOpml,
+  JsonFeed,
+  Opml,
+  parseOpml,
+  RdfFeed,
+  RssFeed,
+} from 'feedsmith';
 import { JSDOM } from 'jsdom';
 import { concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
 import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
@@ -39,8 +47,8 @@ export function parseArticlesAtom(
     .filter((i) => i.published || i.updated)
     .filter((i) => {
       if (i.updated) return isAfter(i.updated, cutoffDate(lastChecked));
-      else if (i.published) return isAfter(i.published, cutoffDate(lastChecked));
-      else return false;
+      if (i.published) return isAfter(i.published, cutoffDate(lastChecked));
+      return false;
     })
     .map((i) => {
       const hash = resolveHash(
@@ -65,7 +73,9 @@ export function parseArticlesAtom(
           published: (i.published || i.updated)!,
           updated: i.updated,
           categories: i.categories?.map((c) => c.label).filter(isPresent),
-          authors: i.authors?.map((a) => `${a.name} <${a.email}>`).filter(isDefined),
+          authors: i.authors
+            ?.map((a) => `${a.name} <${a.email}>`)
+            .filter(isDefined),
           image: extractAtomImage(i),
           feedId,
         },
@@ -114,7 +124,9 @@ export function parseArticlesRss(
           rawContent: i.content?.encoded,
           published: i.pubDate,
           categories: i.categories?.map((c) => c.name).filter(isPresent),
-          authors: i.authors?.map((a) => `${a.name} <${a.email}> ${a.link}`).filter(isDefined),
+          authors: i.authors
+            ?.map((a) => `${a.name} <${a.email}> ${a.link}`)
+            .filter(isDefined),
           image: extractRssImage(i),
           media: i.media?.contents,
           itunes: i.itunes,
@@ -145,7 +157,10 @@ export function parseArticlesJson(
 ): Array<ParsedItem> {
   return items
     .filter(isPropertyDefined('date_published'))
-    .filter((i) => i.date_published && isAfter(i.date_published, cutoffDate(lastChecked)))
+    .filter(
+      (i) =>
+        i.date_published && isAfter(i.date_published, cutoffDate(lastChecked)),
+    )
     .map((i) => {
       const hash = resolveHash(
         joined(i.external_url, i.content_text),
@@ -163,7 +178,9 @@ export function parseArticlesJson(
           description: i.summary,
           rawContent: i.content_text,
           published: i.date_published,
-          authors: i.authors?.map((a) => `${a.name} <${a.url}>`).filter(isDefined),
+          authors: i.authors
+            ?.map((a) => `${a.name} <${a.url}>`)
+            .filter(isDefined),
           image: extractJsonImage(i),
           feedId,
         },
@@ -192,7 +209,11 @@ export function parseArticlesRdf(
 ): Array<ParsedItem> {
   return items
     .filter(isPropertyDefined('atom'))
-    .filter((i) => i.atom?.published && isAfter(i.atom?.published, cutoffDate(lastChecked)))
+    .filter(
+      (i) =>
+        i.atom?.published &&
+        isAfter(i.atom?.published, cutoffDate(lastChecked)),
+    )
     .map((i) => {
       if (i.atom?.published) {
         const hash = resolveHash(
@@ -234,7 +255,9 @@ export function cleanRaw(newArt: NewArticle) {
   const readableText = readableRaw?.textContent;
   const readableHtml = readableRaw?.content;
 
-  const descText = new Readability(new JSDOM(cleanDescription).window.document).parse();
+  const descText = new Readability(
+    new JSDOM(cleanDescription).window.document,
+  ).parse();
   return {
     rawContent: cleanContent,
     textContent: readableText || null,
@@ -251,13 +274,18 @@ export function hashSource(input: string): string {
   return createHash('sha256').update(input, 'utf-8').digest('hex');
 }
 
-export function joined(a: string | null | undefined, b: string | null | undefined): string | null {
+export function joined(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): string | null {
   const left = a?.trim(); // handles " " case
   const right = b?.trim();
   return left && right ? `${left}/${right}` : null;
 }
 
-export function resolveHash(...candidates: Array<string | null | undefined>): string | null {
+export function resolveHash(
+  ...candidates: Array<string | null | undefined>
+): string | null {
   const input = pipe(
     candidates,
     map((c) => c?.trim()),
@@ -291,11 +319,15 @@ export function getFeedsFromOpml(xml: string) {
     flatMap(nodes, (node) => {
       const url = normalizeFeedUrl(node.xmlUrl);
       const title =
-        node.title?.trim() || (typeof node.text === 'string' ? node.text.trim() : undefined);
+        node.title?.trim() ||
+        (typeof node.text === 'string' ? node.text.trim() : undefined);
 
       return concat(
         url ? [{ url, folder }] : [],
-        visit(node.outlines ?? [], url ? folder : title?.slice(0, FOLDER_MAX) || folder),
+        visit(
+          node.outlines ?? [],
+          url ? folder : title?.slice(0, FOLDER_MAX) || folder,
+        ),
       );
     });
 

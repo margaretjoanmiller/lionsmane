@@ -1,4 +1,3 @@
-import { FastifyAdapter } from '@bull-board/fastify';
 import { MikroORM, RequestContext } from '@mikro-orm/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
@@ -18,7 +17,6 @@ import { ArticlesModule } from './articles/articles.module.js';
 import { CronModule } from './cron/cron.module.js';
 import { FeedsModule } from './feeds/feeds.module.js';
 import { FetcherModule } from './fetcher/fetcher.module.js';
-import { FetcherService } from './fetcher/fetcher.service.js';
 import { FoldersModule } from './folders/folders.module.js';
 import { createAuth } from './lib/auth.js';
 import config from './mikro-orm.config.js';

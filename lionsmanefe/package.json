@@ -45,7 +45,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.7",
+    "@biomejs/biome": "2.6.8",
     "@iconify-json/basil": "^1.2.4",
     "@iconify-json/flowbite": "^1.2.7",
     "@iconify-json/lucide": "^1.2.154",

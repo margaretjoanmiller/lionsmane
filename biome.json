@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -41,7 +41,8 @@
         "noMisplacedAssertion": "on",
         "noShadow": "on",
         "useAwait": "on",
-        "useIsArray": "on"
+        "useIsArray": "on",
+        "noArrayIndexKey": "off"
       }
     }
   },

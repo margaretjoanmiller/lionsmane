@@ -132,7 +132,7 @@ function DropdownMenuItem({
         children,
         (children, { isSelected, selectionMode }) => (
           <>
-            {selectionMode !== 'none' ? (
+            {selectionMode === 'none' ? null : (
               <span
                 className="pointer-events-none absolute right-2 flex items-center justify-center"
                 data-slot={
@@ -143,7 +143,7 @@ function DropdownMenuItem({
               >
                 {isSelected ? <CheckIcon /> : null}
               </span>
-            ) : null}
+            )}
             {children}
           </>
         ),

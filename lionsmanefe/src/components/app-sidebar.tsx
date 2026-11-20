@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { authClient } from '#/lib/auth-client';
 import type { TreeFeedFolder } from '#/types/tree';
@@ -98,18 +97,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarRail />
       </Sidebar>
     );
-  } else {
-    return (
-      <Sidebar collapsible="icon" {...props}>
-        <SidebarIcon />
-        <SidebarContent>
-          <SidebarMenuButton></SidebarMenuButton>
-        </SidebarContent>
-        <SidebarFooter>
-          <NavUser user={user} />
-        </SidebarFooter>
-        <SidebarRail />
-      </Sidebar>
-    );
   }
+  return (
+    <Sidebar collapsible="icon" {...props}>
+      <SidebarIcon />
+      <SidebarContent>
+        <SidebarMenuButton></SidebarMenuButton>
+      </SidebarContent>
+      <SidebarFooter>
+        <NavUser user={user} />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
 }

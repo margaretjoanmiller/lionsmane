@@ -92,9 +92,11 @@ function SidebarProvider({
   );
 
   // Helper to toggle the sidebar.
-  const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-  }, [isMobile, setOpen, setOpenMobile]);
+  const toggleSidebar = React.useCallback(
+    () =>
+      isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open),
+    [isMobile, setOpen, setOpenMobile],
+  );
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -500,8 +502,8 @@ function SidebarMenuButton({
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
   const comp =
-    props.href !== undefined ? (
-      <LinkPrimitive
+    props.href === undefined ? (
+      <ButtonPrimitive
         data-slot="sidebar-menu-button"
         data-sidebar="menu-button"
         data-size={size}
@@ -510,7 +512,7 @@ function SidebarMenuButton({
         {...props}
       />
     ) : (
-      <ButtonPrimitive
+      <LinkPrimitive
         data-slot="sidebar-menu-button"
         data-sidebar="menu-button"
         data-size={size}
@@ -585,9 +587,9 @@ function SidebarMenuSkeleton({
   showIcon?: boolean;
 }) {
   // Random width between 50 to 90%.
-  const [width] = React.useState(() => {
-    return `${Math.floor(Math.random() * 40) + 50}%`;
-  });
+  const [width] = React.useState(
+    () => `${Math.floor(Math.random() * 40) + 50}%`,
+  );
 
   return (
     <div
@@ -652,8 +654,8 @@ function SidebarMenuSubButton({
   size?: 'sm' | 'md';
   isActive?: boolean;
 }) {
-  return props.href !== undefined ? (
-    <LinkPrimitive
+  return props.href === undefined ? (
+    <ButtonPrimitive
       data-slot="sidebar-menu-sub-button"
       data-sidebar="menu-sub-button"
       data-size={size}
@@ -665,7 +667,7 @@ function SidebarMenuSubButton({
       {...props}
     />
   ) : (
-    <ButtonPrimitive
+    <LinkPrimitive
       data-slot="sidebar-menu-sub-button"
       data-sidebar="menu-sub-button"
       data-size={size}
