@@ -1,5 +1,4 @@
 import { FastifyAdapter } from '@bull-board/fastify';
-import { BullBoardModule } from '@bull-board/nestjs';
 import { MikroORM, RequestContext } from '@mikro-orm/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
@@ -90,10 +89,6 @@ import config from './mikro-orm.config.js';
         },
       }),
       inject: [ConfigService],
-    }),
-    BullBoardModule.forRoot({
-      route: '/queues',
-      adapter: FastifyAdapter,
     }),
     FeedsModule,
     FetcherModule,
