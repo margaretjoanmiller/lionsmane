@@ -1,11 +1,20 @@
 import process from 'node:process';
 
-import FastifyCors from '@fastify/cors';
 import helmet from '@fastify/helmet';
-import { StandardSchemaSerializerInterceptor, StandardSchemaValidationPipe } from '@nestjs/common';
+import {
+  StandardSchemaSerializerInterceptor,
+  StandardSchemaValidationPipe,
+} from '@nestjs/common';
 import { HttpAdapterHost, NestFactory, Reflector } from '@nestjs/core';
-import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
-import { DocumentBuilder, SwaggerDocumentOptions, SwaggerModule } from '@nestjs/swagger';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
+import {
+  DocumentBuilder,
+  SwaggerDocumentOptions,
+  SwaggerModule,
+} from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import { HttpExceptionFilter } from 'nest-problem-details-filter';
 import { Logger } from 'nestjs-pino';
@@ -14,10 +23,14 @@ import { createSchema } from 'zod-openapi';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), {
-    bodyParser: false,
-    bufferLogs: true,
-  });
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FastifyAdapter(),
+    {
+      bodyParser: false,
+      bufferLogs: true,
+    },
+  );
 
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
@@ -28,7 +41,9 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter(app.get(HttpAdapterHost)));
 
-  app.useGlobalInterceptors(new StandardSchemaSerializerInterceptor(app.get(Reflector)));
+  app.useGlobalInterceptors(
+    new StandardSchemaSerializerInterceptor(app.get(Reflector)),
+  );
 
   const config = new DocumentBuilder()
     .setTitle('lionsmane')
@@ -53,7 +68,8 @@ async function bootstrap() {
       return { schema: converted.schema, components: converted.components };
     },
   };
-  const documentFactory = () => SwaggerModule.createDocument(app, config, documentOptions);
+  const documentFactory = () =>
+    SwaggerModule.createDocument(app, config, documentOptions);
   SwaggerModule.setup('api', app, documentFactory, {
     ui: false,
   });

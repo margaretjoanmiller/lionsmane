@@ -8,9 +8,9 @@ import { Account } from './entities/auth/account.js';
 import { Apikey } from './entities/auth/apikey.js';
 import { Jwks } from './entities/auth/jwks.js';
 import { OauthAccessToken } from './entities/auth/oauth-access-token.js';
+import { OauthClient } from './entities/auth/oauth-client.js';
 import { OauthClientAssertion } from './entities/auth/oauth-client-assertion.js';
 import { OauthClientResource } from './entities/auth/oauth-client-resource.js';
-import { OauthClient } from './entities/auth/oauth-client.js';
 import { OauthConsent } from './entities/auth/oauth-consent.js';
 import { OauthRefreshToken } from './entities/auth/oauth-refresh-token.js';
 import { OauthResource } from './entities/auth/oauth-resource.js';
@@ -58,7 +58,7 @@ export default defineConfig({
   user: process.env.POSTGRES_USER || 'lion',
   password: process.env.POSTGRES_PASSWORD || 'pipgandalf',
   port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
-  dbName: process.env.POSTGRES_DB || 'lion',
+  dbName: process.env.POSTGRES_DB_MAIN || 'lion',
   debug: process.env.NODE_ENV !== 'production',
   migrations: {
     path: 'dist/migrations',
