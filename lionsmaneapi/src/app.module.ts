@@ -108,7 +108,6 @@ import config from './mikro-orm.config.js';
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
-    FetcherService,
   ],
 })
 export class AppModule {}
