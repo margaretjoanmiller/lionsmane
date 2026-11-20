@@ -4,6 +4,7 @@ import {
   DefaultValuePipe,
   Delete,
   Get,
+  HttpCode,
   MaxFileSizeValidator,
   Param,
   ParseBoolPipe,
@@ -47,6 +48,33 @@ export class FeedsController {
     private readonly discoverService: FeedDiscoverService,
   ) {}
 
+  // OPML
+  @Post('opml')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadOpml(
+    @Session() session: SessionObject,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [new MaxFileSizeValidator({ maxSize: 10000 })],
+      }),
+    )
+    file: UploadedMultipartFile,
+  ) {
+    return this.feedService.importOpml(
+      session.user.id,
+      file.buffer!.toString()!,
+    );
+  }
+
+  @Get('opml')
+  async downloadOpml(@Session() session: SessionObject) {
+    const buffer = await this.feedService.buildOpml(session.user.id);
+    return new StreamableFile(buffer, {
+      type: 'text/x-opml',
+      disposition: 'attachment; filename="export.opml"',
+    });
+  }
+
   @Get('')
   @ApiResponse({
     status: 200,
@@ -60,7 +88,7 @@ export class FeedsController {
     required: false,
   })
   @SerializeOptions({ schema: feedSchema })
-  async getFeeds(
+  getFeeds(
     @Session() session: SessionObject,
     @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered:
       | boolean
@@ -76,7 +104,7 @@ export class FeedsController {
     standardSchema: z.array(discoverOut),
   })
   @SerializeOptions({ schema: discoverOut })
-  async discoverFeed(
+  discoverFeed(
     @Body({ schema: discoverFeed }) body: DiscoverFeed,
     @Signal() signal: AbortSignal,
   ) {
@@ -104,7 +132,7 @@ export class FeedsController {
     standardSchema: feedSchema,
   })
   @SerializeOptions({ schema: feedSchema })
-  async getFeed(
+  getFeed(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
   ) {
@@ -116,7 +144,8 @@ export class FeedsController {
     status: 204,
     description: 'Update feed',
   })
-  async updateFeed(
+  @HttpCode(204)
+  updateFeed(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
     @Body({ schema: updateFeedSchema }) body: UpdateFeed,
@@ -125,36 +154,10 @@ export class FeedsController {
   }
 
   @Delete(':id')
-  async deleteFeed(
+  deleteFeed(
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
   ) {
     return this.feedService.deleteSubscription(id, session.user.id);
-  }
-
-  @Post('opml')
-  @UseInterceptors(FileInterceptor('file'))
-  uploadOpml(
-    @Session() session: SessionObject,
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [new MaxFileSizeValidator({ maxSize: 10000 })],
-      }),
-    )
-    file: UploadedMultipartFile,
-  ) {
-    return this.feedService.importOpml(
-      session.user.id,
-      file.buffer!.toString()!,
-    );
-  }
-
-  @Get('opml')
-  async downloadOpml(@Session() session: SessionObject) {
-    const buffer = await this.feedService.buildOpml(session.user.id);
-    return new StreamableFile(buffer, {
-      type: 'text/x-opml',
-      disposition: 'attachment; filename="export.opml"',
-    });
   }
 }

@@ -22,7 +22,7 @@ export const articleSchema = z.object({
   updated: z.iso.datetime().nullish(),
   categories: z.array(z.string()).nullish(),
   authors: z.array(z.string()).nullish(),
-  image: z.url().nullish(),
+  image: z.string().nullish(),
   imageAlt: z.string().nullish(),
   enclosuresCollection: z.array(
     z.object({

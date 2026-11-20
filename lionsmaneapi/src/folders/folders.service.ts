@@ -1,4 +1,4 @@
-import { EntityManager, EntityRepository } from '@mikro-orm/core';
+import { EntityManager, EntityRepository, wrap } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
 
@@ -32,22 +32,23 @@ export class FoldersService {
       const { subscriptionsCollection, ...folder } = f;
 
       return {
-        ...folder,
+        ...wrap(folder).toObject(),
         feeds: subscriptionsCollection.map((s) => serializeFeed(s)),
       };
     });
   }
 
   async getFolder(id: string, userId: string): Promise<FolderOut> {
-    const { subscriptionsCollection, ...folder } = await this.folderRepo.findOneOrFail(
-      {
-        id,
-        userId,
-      },
-      {
-        populate: ['subscriptionsCollection.feed'],
-      },
-    );
+    const { subscriptionsCollection, ...folder } =
+      await this.folderRepo.findOneOrFail(
+        {
+          id,
+          userId,
+        },
+        {
+          populate: ['subscriptionsCollection.feed'],
+        },
+      );
 
     return {
       ...folder,

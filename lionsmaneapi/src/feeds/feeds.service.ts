@@ -197,59 +197,7 @@ export class FeedsService {
       }
     }
 
-    if (!existing) {
-      const parsedFeed = await this.normalizeAndFetchFeed(nf.url, signal);
-
-      const cats: string[] = parsedFeed.categories ?? [];
-
-      const newFeed = this.feedRepo.create({
-        ...parsedFeed,
-        categories: cats,
-        itunes: null,
-        youtube: null,
-      });
-
-      const newSub = this.subscriptionRepo.create({
-        feed: newFeed,
-        user,
-      });
-      await this.em.flush();
-
-      if (nf.folderName) {
-        const folder = await this.em.findOne(Folders, {
-          name: nf.folderName,
-          userId,
-        });
-
-        if (!folder) {
-          this.em.create(Folders, {
-            name: nf.folderName,
-            userId,
-            subscriptionsCollection: [newSub],
-          });
-          await this.em.flush();
-        } else {
-          folder.subscriptionsCollection.add(newSub);
-          await this.em.flush();
-        }
-      }
-
-      await this.feedQueue.upsertJobScheduler(
-        `periodic:${newFeed.id}`,
-        {
-          pattern: '*/45 * * * *',
-          immediately: true,
-        },
-        {
-          data: {
-            type: 'fetch',
-            feedId: newFeed.id,
-          },
-        },
-      );
-
-      return serializeFeed(newSub);
-    } else {
+    if (existing) {
       const newSub = this.subscriptionRepo.create({
         feed: existing,
         user,
@@ -262,21 +210,72 @@ export class FeedsService {
           userId,
         });
 
-        if (!folder) {
+        if (folder) {
+          folder.subscriptionsCollection.add(newSub);
+          await this.em.flush();
+        } else {
           this.em.create(Folders, {
             name: nf.folderName,
             userId,
             subscriptionsCollection: [newSub],
           });
           await this.em.flush();
-        } else {
-          folder.subscriptionsCollection.add(newSub);
-          await this.em.flush();
         }
       }
 
       return serializeFeed(newSub);
     }
+    const parsedFeed = await this.normalizeAndFetchFeed(nf.url, signal);
+
+    const cats: string[] = parsedFeed.categories ?? [];
+
+    const newFeed = this.feedRepo.create({
+      ...parsedFeed,
+      categories: cats,
+      itunes: null,
+      youtube: null,
+    });
+
+    const newSub = this.subscriptionRepo.create({
+      feed: newFeed,
+      user,
+    });
+    await this.em.flush();
+
+    if (nf.folderName) {
+      const folder = await this.em.findOne(Folders, {
+        name: nf.folderName,
+        userId,
+      });
+
+      if (folder) {
+        folder.subscriptionsCollection.add(newSub);
+        await this.em.flush();
+      } else {
+        this.em.create(Folders, {
+          name: nf.folderName,
+          userId,
+          subscriptionsCollection: [newSub],
+        });
+        await this.em.flush();
+      }
+    }
+
+    await this.feedQueue.upsertJobScheduler(
+      `periodic:${newFeed.id}`,
+      {
+        pattern: '*/45 * * * *',
+        immediately: true,
+      },
+      {
+        data: {
+          type: 'fetch',
+          feedId: newFeed.id,
+        },
+      },
+    );
+
+    return serializeFeed(newSub);
   }
 
   async deleteSubscription(feedId: string, userId: string) {
@@ -389,11 +388,7 @@ export class FeedsService {
       await this.em.flush();
     }
 
-    return {
-      ...sub.feed,
-      lastChecked: sub.feed.lastChecked.toISOString(),
-      updated: sub.feed.updated?.toISOString(),
-    };
+    return serializeFeed(sub);
   }
 
   async normalizeAndFetchFeed(url: string, signal: AbortSignal) {

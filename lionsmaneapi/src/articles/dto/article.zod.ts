@@ -22,12 +22,12 @@ export const articleSchema = z.object({
   updated: z.iso.datetime().nullish(),
   categories: z.array(z.string()).nullish(),
   authors: z.array(z.string()).nullish(),
-  image: z.url().nullish(),
+  image: z.string().nullish(),
   imageAlt: z.string().nullish(),
   media: z
     .array(
       z.object({
-        url: z.url().nullish(),
+        url: z.string().nullish(),
         fileSize: z.number().nullish(),
         type: z.string().nullish(),
         medium: z.string().nullish(),
@@ -46,7 +46,7 @@ export const articleSchema = z.object({
     .nullish(),
   enclosuresCollection: z.array(
     z.object({
-      url: z.url(),
+      url: z.string(),
       mimeType: z.string().nullish(),
       size: z.int().nullish(),
     }),
