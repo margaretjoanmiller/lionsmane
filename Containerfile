@@ -14,4 +14,4 @@ FROM base AS api
 COPY --from=build /prod/api /prod/api
 WORKDIR /prod/api
 EXPOSE 4000
-CMD [ "node", "/prod/api/dist/index.mjs" ]
+CMD [ "node", "/prod/api/dist/index.js" ]
