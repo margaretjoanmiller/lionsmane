@@ -38,7 +38,7 @@ export class FeedsConsumer extends WorkerHost {
             this.logger.warn(
               `host breaker open — deferring feed ${job.data.feedId}`,
             );
-            throw new UnrecoverableError(`deferred: ${String(error)}`);
+            throw error;
           }
           if (isPermanentFeedError(error) || error instanceof NotFoundError) {
             throw new UnrecoverableError('This feed is broken');
