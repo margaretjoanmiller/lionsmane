@@ -17,5 +17,8 @@
     "parser": {
       "tailwindDirectives": true
     }
+  },
+  "files": {
+    "includes": ["!!**/routeTree.gen.ts"]
   }
 }
