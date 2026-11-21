@@ -9,6 +9,7 @@ import {
   generateOpml,
   JsonFeed,
   Opml,
+  parseFeed,
   parseOpml,
   RdfFeed,
   RssFeed,
@@ -16,6 +17,7 @@ import {
 import { JSDOM } from 'jsdom';
 import { concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
 import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
+import { match, P } from 'ts-pattern';
 import { Merge } from 'type-fest';
 
 import { NewArticle } from '../articles/dto/article.zod.js';
@@ -243,6 +245,31 @@ export function parseArticlesRdf(
       return null;
     })
     .filter(isPresent);
+}
+
+export function parseArticlesFromXml(
+  feedXml: string,
+  lastChecked: Date,
+  feedId: string,
+): Array<ParsedItem> {
+  const parsedFeed = parseFeed(feedXml, {
+    parseDateFn: (raw) => new Date(raw),
+  });
+
+  return match(parsedFeed)
+    .with({ format: 'atom', feed: P.select() }, (f) =>
+      f.entries ? parseArticlesAtom(f.entries, lastChecked, feedId) : [],
+    )
+    .with({ format: 'rss', feed: P.select() }, (f) =>
+      f.items ? parseArticlesRss(f.items, lastChecked, feedId) : [],
+    )
+    .with({ format: 'json', feed: P.select() }, (f) =>
+      f.items ? parseArticlesJson(f.items, lastChecked, feedId) : [],
+    )
+    .with({ format: 'rdf', feed: P.select() }, (f) =>
+      f.items ? parseArticlesRdf(f.items, lastChecked, feedId) : [],
+    )
+    .exhaustive();
 }
 
 export function cleanRaw(newArt: NewArticle) {

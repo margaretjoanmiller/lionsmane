@@ -31,10 +31,7 @@ import {
   createOpml,
   getFeedsFromOpml,
   ParsedItem,
-  parseArticlesAtom,
-  parseArticlesJson,
-  parseArticlesRdf,
-  parseArticlesRss,
+  parseArticlesFromXml,
   serializeFeed,
 } from './feeds.utils.js';
 
@@ -71,40 +68,31 @@ export class FeedsService {
       return [];
     }
 
-    const feedEtag = feedXml.etag;
-    const feedLastModified = feedXml.lastModified;
-
-    if (feedEtag) {
-      feed.etagHeader = feedEtag;
+    if (feedXml.etag) {
+      feed.etagHeader = feedXml.etag;
     }
-    if (feedLastModified) {
-      feed.lastModifiedHeader = feedLastModified;
+    if (feedXml.lastModified) {
+      feed.lastModifiedHeader = feedXml.lastModified;
     }
 
-    const parsedFeed = parseFeed(feedXml.text, {
-      parseDateFn: (raw) => new Date(raw),
-    });
+    const articles = parseArticlesFromXml(
+      feedXml.text,
+      feed.lastChecked,
+      feed.id,
+    );
 
-    const articles = match(parsedFeed)
-      .with({ format: 'atom', feed: P.select() }, (f) =>
-        f.entries
-          ? parseArticlesAtom(f.entries, feed.lastChecked, feed.id)
-          : [],
-      )
-      .with({ format: 'rss', feed: P.select() }, (f) =>
-        f.items ? parseArticlesRss(f.items, feed.lastChecked, feed.id) : [],
-      )
-      .with({ format: 'json', feed: P.select() }, (f) =>
-        f.items ? parseArticlesJson(f.items, feed.lastChecked, feed.id) : [],
-      )
-      .with({ format: 'rdf', feed: P.select() }, (f) =>
-        f.items ? parseArticlesRdf(f.items, feed.lastChecked, feed.id) : [],
-      )
-      .exhaustive();
+    feed.lastChecked = new Date();
+
+    return this.persistArticles(articles, feed.id);
+  }
+
+  private async persistArticles(
+    articles: Array<ParsedItem>,
+    feedId: string,
+  ): Promise<Array<Articles>> {
+    const newArticles = await this.filterExisting(articles, feedId);
 
     const artEntities: Array<Articles> = [];
-
-    const newArticles = await this.filterExisting(articles, feed.id);
 
     for (const art of newArticles) {
       const cleanedArt = cleanRaw(art.article);
@@ -119,8 +107,6 @@ export class FeedsService {
       });
       artEntities.push(a);
     }
-
-    feed.lastChecked = new Date();
 
     try {
       await this.em.flush();
@@ -225,16 +211,33 @@ export class FeedsService {
 
       return serializeFeed(newSub);
     }
-    const parsedFeed = await this.normalizeAndFetchFeed(nf.url, signal);
+    const {
+      feed: parsedFeed,
+      feedXmlText,
+      etag,
+      lastModified,
+    } = await this.normalizeAndFetchFeed(nf.url, signal);
 
     const cats: string[] = parsedFeed.categories ?? [];
 
     const newFeed = this.feedRepo.create({
       ...parsedFeed,
       categories: cats,
-      itunes: null,
-      youtube: null,
+      etagHeader: etag ?? null,
+      lastModifiedHeader: lastModified ?? null,
     });
+
+    await this.em.flush();
+
+    const articles = parseArticlesFromXml(
+      feedXmlText,
+      newFeed.lastChecked,
+      newFeed.id,
+    );
+
+    newFeed.lastChecked = new Date();
+
+    await this.persistArticles(articles, newFeed.id);
 
     const newSub = this.subscriptionRepo.create({
       feed: newFeed,
@@ -265,7 +268,7 @@ export class FeedsService {
       `periodic:${newFeed.id}`,
       {
         pattern: '*/45 * * * *',
-        immediately: true,
+        immediately: false,
       },
       {
         data: {
@@ -400,7 +403,7 @@ export class FeedsService {
       parseDateFn: (raw) => new Date(raw),
     });
 
-    return match(parsedFeed)
+    const feed = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) =>
         parseAtomFeed(f, urlObj),
       )
@@ -410,6 +413,13 @@ export class FeedsService {
       )
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
+
+    return {
+      feed,
+      feedXmlText: resp.text,
+      etag: resp.etag,
+      lastModified: resp.lastModified,
+    };
   }
 
   @CreateRequestContext()
@@ -499,6 +509,7 @@ function parseRssFeed(feed: RssFeed.Feed<Date>, url: URL) {
     lastChecked: subMonths(new Date(), 3),
     categories: feed.categories?.map((c) => c.name).filter(isPresent) || [],
     itunes: feed.itunes,
+    youtube: null,
   };
 }
 function parseJsonFeed(feed: JsonFeed.Feed<Date>, url: URL) {
@@ -509,6 +520,8 @@ function parseJsonFeed(feed: JsonFeed.Feed<Date>, url: URL) {
     lastChecked: subMonths(new Date(), 3),
     categories: [],
     favicon: feed.icon,
+    itunes: null,
+    youtube: null,
   };
 }
 function parseRdfFeed(feed: RdfFeed.Feed<Date>, url: URL) {
@@ -518,5 +531,7 @@ function parseRdfFeed(feed: RdfFeed.Feed<Date>, url: URL) {
     siteUrl: feed.link || url.origin,
     lastChecked: subMonths(new Date(), 3),
     categories: [],
+    itunes: null,
+    youtube: null,
   };
 }
