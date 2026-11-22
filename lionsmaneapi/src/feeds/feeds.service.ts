@@ -31,6 +31,7 @@ import {
   cleanRaw,
   createOpml,
   getFeedsFromOpml,
+  MAX_OPML_FEEDS,
   ParsedItem,
   parseArticlesFromXml,
   serializeFeed,
@@ -486,6 +487,12 @@ export class FeedsService {
 
     if (!isDefined(feeds) || feeds.length === 0) {
       throw new BadRequestException('Opml must contain at least one feed');
+    }
+
+    if (feeds.length > MAX_OPML_FEEDS) {
+      throw new BadRequestException(
+        `Opml cannot contain more than ${MAX_OPML_FEEDS} feeds`,
+      );
     }
 
     await this.feedQueue.addBulk(feeds);

@@ -22,7 +22,7 @@ import {
   FileInterceptor,
   type UploadedMultipartFile,
 } from '@nestjs/platform-fastify/multipart';
-import { Signal, Timeout } from '@nestjs/resilience';
+import { Signal } from '@nestjs/resilience';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
@@ -38,9 +38,9 @@ import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
 import { FeedDiscoverService } from './feed-discover.service.js';
 import { FeedsService } from './feeds.service.js';
+import { MAX_OPML_BYTES } from './feeds.utils.js';
 
 @UseInterceptors(StandardSchemaSerializerInterceptor)
-@Timeout('5s')
 @Controller('feeds')
 export class FeedsController {
   constructor(
@@ -50,12 +50,14 @@ export class FeedsController {
 
   // OPML
   @Post('opml')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: MAX_OPML_BYTES } }),
+  )
   uploadOpml(
     @Session() session: SessionObject,
     @UploadedFile(
       new ParseFilePipe({
-        validators: [new MaxFileSizeValidator({ maxSize: 10000 })],
+        validators: [new MaxFileSizeValidator({ maxSize: MAX_OPML_BYTES })],
       }),
     )
     file: UploadedMultipartFile,

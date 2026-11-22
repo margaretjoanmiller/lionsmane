@@ -341,6 +341,9 @@ export function serializeFeed(sub: Loaded<Subscriptions, 'feed'>): FeedOut {
 type Outline = Opml.Outline<string>;
 const FOLDER_MAX = 100; // folders.name is varchar(100)
 
+export const MAX_OPML_BYTES = 1024 * 1024;
+export const MAX_OPML_FEEDS = 2000;
+
 export interface OpmlFeed {
   url: string;
   folder: string | undefined;
