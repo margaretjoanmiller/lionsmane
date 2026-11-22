@@ -68,6 +68,7 @@ export class FeedsService {
 
     if (feedXml.text === 'Not-Modified') {
       feed.lastChecked = new Date();
+      this.clearFeedErrors(feed);
       await this.em.flush();
       return [];
     }
@@ -83,7 +84,20 @@ export class FeedsService {
 
     feed.lastChecked = new Date();
 
-    return this.persistArticles(articles, feed.id);
+    const created = await this.persistArticles(articles, feed.id);
+
+    // The feed fetched and parsed cleanly, so previous failures are stale.
+    if (feed.parsingErrorMessage !== null || feed.parsingErrorCount !== 0) {
+      this.clearFeedErrors(feed);
+      await this.em.flush();
+    }
+
+    return created;
+  }
+
+  private clearFeedErrors(feed: Feeds): void {
+    feed.parsingErrorMessage = null;
+    feed.parsingErrorCount = 0;
   }
 
   private async persistArticles(
@@ -384,12 +398,14 @@ export class FeedsService {
     return serializeFeed(sub);
   }
 
+  @CreateRequestContext()
   async addFeedError(feedId: string, parsingError: string): Promise<void> {
     const feed = await this.feedRepo.findOneOrFail({
       id: feedId,
     });
 
-    feed.parsingErrorMessage = parsingError;
+    // parsingErrorMessage is varchar(256); error messages can be longer.
+    feed.parsingErrorMessage = parsingError.slice(0, 256);
     feed.parsingErrorCount++;
 
     await this.em.flush();

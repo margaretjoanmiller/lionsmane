@@ -1,4 +1,3 @@
-import { NotFoundError } from '@mikro-orm/core';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { CircuitOpenError } from '@nestjs/resilience';
@@ -10,6 +9,10 @@ import { FeedsService } from './feeds.service.js';
 export type FeedJob =
   | { type: 'fetch'; feedId: string }
   | { type: 'import'; url: string; folderName?: string; userId: string };
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message || error.name : String(error);
+}
 
 @Processor('feeds', {
   concurrency: 5,
@@ -41,12 +44,19 @@ export class FeedsConsumer extends WorkerHost {
             throw error;
           }
 
-          if (error instanceof Error) {
-            await this.feedService.addFeedError(job.data.feedId, error.message);
+          const message = errorText(error);
+
+          try {
+            await this.feedService.addFeedError(job.data.feedId, message);
+          } catch (recordError) {
+            this.logger.error(
+              `Could not record error for feed ${job.data.feedId}`,
+              recordError,
+            );
           }
 
-          if (isPermanentFeedError(error) || error instanceof NotFoundError) {
-            throw new UnrecoverableError('This feed is broken', error);
+          if (isPermanentFeedError(error)) {
+            throw new UnrecoverableError(message);
           }
           throw error;
         }
