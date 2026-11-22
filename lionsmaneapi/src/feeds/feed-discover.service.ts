@@ -42,7 +42,7 @@ export class FeedDiscoverService {
         const $ = cheerio.load(resp.text);
         const $link = $('link');
 
-        $link.each((index, element) => {
+        $link.each((_index, element) => {
           const type = $(element).attr('type');
           if (
             type === 'application/rss+xml' ||

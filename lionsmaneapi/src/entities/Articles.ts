@@ -25,15 +25,20 @@ export const ArticlesSchema = defineEntity({
     updated: p.datetime().nullable(),
     categories: p.text().array().nullable(),
     authors: p.text().array().nullable(),
-    image: p.string().length(512).nullable(),
-    imageAlt: p.string().name('imageAlt').length(512).nullable(),
+    image: p.text().nullable(),
+    imageAlt: p.text().name('imageAlt').nullable(),
     media: p.json<MediaNs.Content[]>().nullable(),
     itunes: p.json<ItunesNs.Item>().nullable(),
     youtube: p.json<YtNs.Item>().nullable(),
     feedId: () => p.manyToOne(Feeds).deleteRule('cascade'),
     enclosuresCollection: () =>
-      p.oneToMany(Enclosures).mappedBy('article').cascade(Cascade.ALL).orphanRemoval(true),
-    articleStates: () => p.oneToMany(UserArticleStates).mappedBy('articleId').cascade(Cascade.ALL),
+      p
+        .oneToMany(Enclosures)
+        .mappedBy('article')
+        .cascade(Cascade.ALL)
+        .orphanRemoval(true),
+    articleStates: () =>
+      p.oneToMany(UserArticleStates).mappedBy('articleId').cascade(Cascade.ALL),
   },
   indexes: [
     {

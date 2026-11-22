@@ -3,17 +3,19 @@ import { createHash } from 'node:crypto';
 import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
 import * as cheerio from 'cheerio';
-import { isAfter, subMonths } from 'date-fns';
+import { isAfter } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
 import {
   AtomFeed,
   generateOpml,
+  ItunesNs,
   JsonFeed,
   Opml,
   parseFeed,
   parseOpml,
   RdfFeed,
   RssFeed,
+  YtNs,
 } from 'feedsmith';
 import { JSDOM } from 'jsdom';
 import { concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
@@ -38,7 +40,10 @@ export interface ParsedEnclosure {
   size: number | undefined;
 }
 export interface ParsedItem {
-  article: Merge<NewArticle, { feedId: string; hash: string }>;
+  article: Merge<NewArticle, { feedId: string; hash: string }> & {
+    itunes?: ItunesNs.Item | null;
+    youtube?: YtNs.Item | null;
+  };
   enclosures: Array<ParsedEnclosure>;
 }
 
@@ -48,6 +53,10 @@ export function isUsableDate(
 ): boolean {
   if (!date || Number.isNaN(date.getTime())) return false;
   return cutoff === null || isAfter(date, cutoff);
+}
+
+export function dateKey(date: Date | null | undefined): string | null {
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
 }
 
 export function parseArticlesAtom(
@@ -64,9 +73,9 @@ export function parseArticlesAtom(
     })
     .map((i) => {
       const hash = resolveHash(
-        joined(i.content?.value, i.links?.at(0)?.href),
-        joined(i.title?.value, i.links?.at(0)?.href),
+        i.id,
         i.links?.at(0)?.href,
+        joined(i.title?.value, dateKey(i.published ?? i.updated)),
       );
 
       if (!hash) return null;
@@ -120,10 +129,9 @@ export function parseArticlesRss(
     .filter((i) => isUsableDate(i.pubDate, cutoff))
     .map((i) => {
       const hash = resolveHash(
-        joined(i.content?.encoded, i.link),
-        joined(i.title, i.link),
+        i.guid?.value,
         i.link,
-        i.enclosures?.at(0)?.url,
+        joined(i.title, dateKey(i.pubDate)),
       );
       if (!hash) return null;
 
@@ -135,6 +143,7 @@ export function parseArticlesRss(
           description: i.description,
           rawContent: i.content?.encoded,
           published: i.pubDate,
+          updated: i.atom?.updated,
           categories: i.categories?.map((c) => c.name).filter(isPresent),
           authors: i.authors
             ?.map((a) => `${a.name} <${a.email}> ${a.link}`)
@@ -172,10 +181,10 @@ export function parseArticlesJson(
     .filter((i) => isUsableDate(i.date_published, cutoff))
     .map((i) => {
       const hash = resolveHash(
-        joined(i.external_url, i.content_text),
-        joined(i.external_url, i.title),
+        i.id,
+        i.url,
         i.external_url,
-        i.content_text,
+        joined(i.title, dateKey(i.date_published)),
       );
       if (!hash) return null;
 
@@ -187,6 +196,7 @@ export function parseArticlesJson(
           description: i.summary,
           rawContent: i.content_text,
           published: i.date_published,
+          updated: i.date_modified,
           authors: i.authors
             ?.map((a) => `${a.name} <${a.url}>`)
             .filter(isDefined),
@@ -221,12 +231,7 @@ export function parseArticlesRdf(
     .filter((i) => i.atom?.published && isUsableDate(i.atom?.published, cutoff))
     .map((i) => {
       if (i.atom?.published) {
-        const hash = resolveHash(
-          joined(i.content?.encoded, i.link),
-          joined(i.title, i.link),
-          i.link,
-          i.content?.encoded,
-        );
+        const hash = resolveHash(i.atom?.id, i.rdf?.about, i.link);
         if (!hash) return null;
 
         return {
@@ -239,6 +244,7 @@ export function parseArticlesRdf(
             description: i.description,
             rawContent: i.content?.encoded,
             published: i.atom?.published,
+            updated: i.atom?.updated,
             authors: i.atom?.authors?.map((a) => a.name).filter(isDefined),
             feedId,
           },
@@ -295,10 +301,6 @@ export function cleanRaw(newArt: NewArticle) {
     htmlContent: readableHtml || null,
     cleanDescription: cheerio.load(cleanDescription).text(),
   };
-}
-
-export function cutoffDate(lastChecked: Date | null): Date {
-  return lastChecked ?? subMonths(new Date(), 3);
 }
 
 export function hashSource(input: string): string {

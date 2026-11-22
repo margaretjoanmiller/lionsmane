@@ -10,11 +10,12 @@ import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectQueue } from '@nestjs/bullmq';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
 import pMap from 'p-map';
+import { pickBy } from 'remeda';
 import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
 import { Articles } from '../entities/Articles.js';
@@ -29,7 +30,6 @@ import { FeedJob } from './feeds.consumer.js';
 import {
   cleanRaw,
   createOpml,
-  cutoffDate,
   getFeedsFromOpml,
   ParsedItem,
   parseArticlesFromXml,
@@ -49,6 +49,8 @@ export class FeedsService {
     @InjectQueue('feeds') private feedQueue: Queue<FeedJob>,
     private readonly fetcher: FetcherService,
   ) {}
+
+  private readonly logger = new Logger(FeedsService.name);
 
   @CreateRequestContext()
   async extractArticlesFromFeed(feedId: string, signal: AbortSignal) {
@@ -76,11 +78,7 @@ export class FeedsService {
       feed.lastModifiedHeader = feedXml.lastModified;
     }
 
-    const articles = parseArticlesFromXml(
-      feedXml.text,
-      feed.lastChecked,
-      feed.id,
-    );
+    const articles = parseArticlesFromXml(feedXml.text, null, feed.id);
 
     feed.lastChecked = new Date();
 
@@ -91,22 +89,80 @@ export class FeedsService {
     articles: Array<ParsedItem>,
     feedId: string,
   ): Promise<Array<Articles>> {
-    const newArticles = await this.filterExisting(articles, feedId);
+    const hashes = articles.map((a) => a.article.hash).filter(isPresent);
+    const urls = articles.map((a) => a.article.url).filter(isPresent);
 
-    const artEntities: Array<Articles> = [];
+    const existing =
+      hashes.length === 0 && urls.length === 0
+        ? []
+        : await this.articleRepo.find({
+            feedId,
+            $or: [
+              ...(hashes.length > 0 ? [{ hash: { $in: hashes } }] : []),
+              ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
+            ],
+          });
 
-    for (const art of newArticles) {
-      const cleanedArt = cleanRaw(art.article);
+    const byHash = new Map(existing.map((a) => [a.hash, a]));
+    const byUrl = new Map(
+      existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]),
+    );
 
-      const a = this.articleRepo.create({
-        ...art.article,
-        rawContent: cleanedArt.rawContent,
-        readableHtml: cleanedArt.htmlContent,
-        readableText: cleanedArt.textContent,
-        description: cleanedArt.cleanDescription,
-        enclosuresCollection: art.enclosures,
-      });
-      artEntities.push(a);
+    const created: Array<Articles> = [];
+
+    for (const item of articles) {
+      const incoming = item.article;
+      const existingArticle =
+        byHash.get(incoming.hash) ??
+        (incoming.url ? byUrl.get(incoming.url) : undefined);
+
+      if (!existingArticle) {
+        const cleaned = cleanRaw(incoming);
+        const entity = this.articleRepo.create({
+          ...incoming,
+          rawContent: cleaned.rawContent,
+          readableHtml: cleaned.htmlContent,
+          readableText: cleaned.textContent,
+          description: cleaned.cleanDescription,
+          enclosuresCollection: item.enclosures,
+        });
+        created.push(entity);
+        byHash.set(entity.hash, entity);
+        if (entity.url) byUrl.set(entity.url, entity);
+        continue;
+      }
+
+      if (articleChanged(existingArticle, incoming)) {
+        const cleaned = cleanRaw(incoming);
+        this.articleRepo.assign(
+          existingArticle,
+          pickBy(
+            {
+              title: incoming.title,
+              url: incoming.url,
+              rawContent: cleaned.rawContent,
+              readableHtml: cleaned.htmlContent,
+              readableText: cleaned.textContent,
+              description: cleaned.cleanDescription,
+              published: incoming.published,
+              updated: incoming.updated,
+              categories: incoming.categories ?? null,
+              authors: incoming.authors ?? null,
+              image: incoming.image,
+              imageAlt: incoming.imageAlt,
+              media: incoming.media ?? null,
+              itunes: incoming.itunes ?? null,
+              youtube: incoming.youtube ?? null,
+            },
+            (value) => value !== undefined,
+          ),
+        );
+      }
+
+      if (existingArticle.hash !== incoming.hash) {
+        existingArticle.hash = incoming.hash;
+        byHash.set(incoming.hash, existingArticle);
+      }
     }
 
     try {
@@ -115,13 +171,13 @@ export class FeedsService {
       if (err instanceof UniqueConstraintViolationException) {
         // A concurrent job for the same feed won the race on one hash.
         // Fall back to per-article inserts so the rest of the batch survives.
-        await this.persistIndividually(artEntities);
+        await this.persistIndividually(created);
       } else {
         throw err;
       }
     }
 
-    return artEntities;
+    return created;
   }
 
   private async persistIndividually(entities: Array<Articles>) {
@@ -137,24 +193,6 @@ export class FeedsService {
         }
       }
     }
-  }
-
-  private async filterExisting(
-    articles: Array<ParsedItem>,
-    feedId: string,
-  ): Promise<Array<ParsedItem>> {
-    const hashes = articles.map((a) => a.article.hash).filter(isPresent);
-    if (hashes.length === 0) return [];
-
-    const existing = await this.articleRepo.find({
-      feedId,
-      hash: { $in: hashes },
-    });
-    const existingHashes = new Set(existing.map((a) => a.hash));
-
-    return articles.filter(
-      (a) => a.article.hash && !existingHashes.has(a.article.hash),
-    );
   }
 
   @CreateRequestContext()
@@ -182,36 +220,17 @@ export class FeedsService {
           'You are already subscribed to that feed',
         );
       }
-    }
 
-    if (existing) {
       const newSub = this.subscriptionRepo.create({
         feed: existing,
         user,
       });
+      await this.attachToFolder(newSub, nf.folderName, userId);
       await this.em.flush();
-
-      if (nf.folderName) {
-        const folder = await this.em.findOne(Folders, {
-          name: nf.folderName,
-          userId,
-        });
-
-        if (folder) {
-          folder.subscriptionsCollection.add(newSub);
-          await this.em.flush();
-        } else {
-          this.em.create(Folders, {
-            name: nf.folderName,
-            userId,
-            subscriptionsCollection: [newSub],
-          });
-          await this.em.flush();
-        }
-      }
 
       return serializeFeed(newSub);
     }
+
     const {
       feed: parsedFeed,
       feedXmlText,
@@ -228,42 +247,13 @@ export class FeedsService {
       lastModifiedHeader: lastModified ?? null,
     });
 
-    await this.em.flush();
-
-    const articles = parseArticlesFromXml(
-      feedXmlText,
-      newFeed.lastChecked,
-      newFeed.id,
-    );
-
-    newFeed.lastChecked = new Date();
-
-    await this.persistArticles(articles, newFeed.id);
-
     const newSub = this.subscriptionRepo.create({
       feed: newFeed,
       user,
     });
+    await this.attachToFolder(newSub, nf.folderName, userId);
+
     await this.em.flush();
-
-    if (nf.folderName) {
-      const folder = await this.em.findOne(Folders, {
-        name: nf.folderName,
-        userId,
-      });
-
-      if (folder) {
-        folder.subscriptionsCollection.add(newSub);
-        await this.em.flush();
-      } else {
-        this.em.create(Folders, {
-          name: nf.folderName,
-          userId,
-          subscriptionsCollection: [newSub],
-        });
-        await this.em.flush();
-      }
-    }
 
     await this.feedQueue.upsertJobScheduler(
       `periodic:${newFeed.id}`,
@@ -279,7 +269,46 @@ export class FeedsService {
       },
     );
 
+    try {
+      const articles = parseArticlesFromXml(
+        feedXmlText,
+        newFeed.lastChecked,
+        newFeed.id,
+      );
+
+      newFeed.lastChecked = new Date();
+
+      await this.persistArticles(articles, newFeed.id);
+    } catch (error) {
+      this.logger.error(
+        `Failed to import articles for feed ${newFeed.id}`,
+        error,
+      );
+    }
+
     return serializeFeed(newSub);
+  }
+
+  private async attachToFolder(
+    sub: Subscriptions,
+    folderName: string | null | undefined,
+    userId: string,
+  ) {
+    if (!folderName) return;
+
+    let folder = await this.em.findOne(Folders, {
+      name: folderName,
+      userId,
+    });
+
+    if (!folder) {
+      folder = this.em.create(Folders, {
+        name: folderName,
+        userId,
+      });
+    }
+
+    sub.folderId = folder;
   }
 
   async deleteSubscription(feedId: string, userId: string) {
@@ -486,6 +515,25 @@ export class FeedsService {
     });
     return s;
   }
+}
+
+function sameDate(
+  a: Date | null | undefined,
+  b: Date | null | undefined,
+): boolean {
+  return (a?.getTime() ?? null) === (b?.getTime() ?? null);
+}
+
+function articleChanged(
+  existing: Articles,
+  incoming: ParsedItem['article'],
+): boolean {
+  return (
+    existing.title !== (incoming.title ?? null) ||
+    existing.url !== (incoming.url ?? null) ||
+    !sameDate(existing.published, incoming.published) ||
+    !sameDate(existing.updated, incoming.updated)
+  );
 }
 
 function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL) {
