@@ -40,16 +40,25 @@ export interface ParsedItem {
   article: Merge<NewArticle, { feedId: string; hash: string }>;
   enclosures: Array<ParsedEnclosure>;
 }
+
+export function isUsableDate(
+  date: Date | null | undefined,
+  cutoff: Date | null,
+): boolean {
+  if (!date || Number.isNaN(date.getTime())) return false;
+  return cutoff === null || isAfter(date, cutoff);
+}
+
 export function parseArticlesAtom(
   items: Array<AtomFeed.Entry<Date>>,
-  lastChecked: Date,
+  cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
   return items
     .filter((i) => i.published || i.updated)
     .filter((i) => {
-      if (i.updated) return isAfter(i.updated, cutoffDate(lastChecked));
-      if (i.published) return isAfter(i.published, cutoffDate(lastChecked));
+      if (i.updated) return isUsableDate(i.updated, cutoff);
+      if (i.published) return isUsableDate(i.published, cutoff);
       return false;
     })
     .map((i) => {
@@ -102,12 +111,12 @@ export function parseArticlesAtom(
 
 export function parseArticlesRss(
   items: Array<RssFeed.Item<Date>>,
-  lastChecked: Date,
+  cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
   return items
     .filter(isPropertyDefined('pubDate'))
-    .filter((i) => i.pubDate && isAfter(i.pubDate, cutoffDate(lastChecked)))
+    .filter((i) => isUsableDate(i.pubDate, cutoff))
     .map((i) => {
       const hash = resolveHash(
         joined(i.content?.encoded, i.link),
@@ -154,15 +163,12 @@ export function parseArticlesRss(
 
 export function parseArticlesJson(
   items: Array<JsonFeed.Item<Date>>,
-  lastChecked: Date,
+  cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
   return items
     .filter(isPropertyDefined('date_published'))
-    .filter(
-      (i) =>
-        i.date_published && isAfter(i.date_published, cutoffDate(lastChecked)),
-    )
+    .filter((i) => isUsableDate(i.date_published, cutoff))
     .map((i) => {
       const hash = resolveHash(
         joined(i.external_url, i.content_text),
@@ -206,16 +212,12 @@ export function parseArticlesJson(
 
 export function parseArticlesRdf(
   items: Array<RdfFeed.Item<Date>>,
-  lastChecked: Date,
+  cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
   return items
     .filter(isPropertyDefined('atom'))
-    .filter(
-      (i) =>
-        i.atom?.published &&
-        isAfter(i.atom?.published, cutoffDate(lastChecked)),
-    )
+    .filter((i) => i.atom?.published && isUsableDate(i.atom?.published, cutoff))
     .map((i) => {
       if (i.atom?.published) {
         const hash = resolveHash(
@@ -249,7 +251,7 @@ export function parseArticlesRdf(
 
 export function parseArticlesFromXml(
   feedXml: string,
-  lastChecked: Date,
+  cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
   const parsedFeed = parseFeed(feedXml, {
@@ -258,16 +260,16 @@ export function parseArticlesFromXml(
 
   return match(parsedFeed)
     .with({ format: 'atom', feed: P.select() }, (f) =>
-      f.entries ? parseArticlesAtom(f.entries, lastChecked, feedId) : [],
+      f.entries ? parseArticlesAtom(f.entries, cutoff, feedId) : [],
     )
     .with({ format: 'rss', feed: P.select() }, (f) =>
-      f.items ? parseArticlesRss(f.items, lastChecked, feedId) : [],
+      f.items ? parseArticlesRss(f.items, cutoff, feedId) : [],
     )
     .with({ format: 'json', feed: P.select() }, (f) =>
-      f.items ? parseArticlesJson(f.items, lastChecked, feedId) : [],
+      f.items ? parseArticlesJson(f.items, cutoff, feedId) : [],
     )
     .with({ format: 'rdf', feed: P.select() }, (f) =>
-      f.items ? parseArticlesRdf(f.items, lastChecked, feedId) : [],
+      f.items ? parseArticlesRdf(f.items, cutoff, feedId) : [],
     )
     .exhaustive();
 }
