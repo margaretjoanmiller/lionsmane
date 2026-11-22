@@ -384,6 +384,17 @@ export class FeedsService {
     return serializeFeed(sub);
   }
 
+  async addFeedError(feedId: string, parsingError: string): Promise<void> {
+    const feed = await this.feedRepo.findOneOrFail({
+      id: feedId,
+    });
+
+    feed.parsingErrorMessage = parsingError;
+    feed.parsingErrorCount++;
+
+    await this.em.flush();
+  }
+
   async updateFeed(
     feedId: string,
     userId: string,

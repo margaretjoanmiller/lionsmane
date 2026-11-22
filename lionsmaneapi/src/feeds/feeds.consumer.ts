@@ -40,8 +40,13 @@ export class FeedsConsumer extends WorkerHost {
             );
             throw error;
           }
+
+          if (error instanceof Error) {
+            await this.feedService.addFeedError(job.data.feedId, error.message);
+          }
+
           if (isPermanentFeedError(error) || error instanceof NotFoundError) {
-            throw new UnrecoverableError('This feed is broken');
+            throw new UnrecoverableError('This feed is broken', error);
           }
           throw error;
         }
