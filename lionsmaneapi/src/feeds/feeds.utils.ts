@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
+import * as cheerio from 'cheerio';
 import { isAfter, subMonths } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
 import {
@@ -275,23 +276,24 @@ export function parseArticlesFromXml(
 }
 
 export function cleanRaw(newArt: NewArticle) {
-  const window = new JSDOM('').window as unknown;
-  const purify = createDomPurify(window as WindowLike);
+  const dom = new JSDOM('');
+  const purify = createDomPurify(dom.window as unknown as WindowLike);
   const cleanContent = purify.sanitize(newArt.rawContent || '');
   const cleanDescription = purify.sanitize(newArt.description || '');
-  const cleanDoc = new JSDOM(cleanContent);
-  const readableRaw = new Readability(cleanDoc.window.document).parse();
+  const doc = dom.window.document;
+  doc.open();
+  doc.write(cleanContent);
+  doc.close();
+
+  const readableRaw = new Readability(doc).parse();
   const readableText = readableRaw?.textContent;
   const readableHtml = readableRaw?.content;
 
-  const descText = new Readability(
-    new JSDOM(cleanDescription).window.document,
-  ).parse();
   return {
     rawContent: cleanContent,
     textContent: readableText || null,
     htmlContent: readableHtml || null,
-    cleanDescription: descText?.textContent,
+    cleanDescription: cheerio.load(cleanDescription).text(),
   };
 }
 
