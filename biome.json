@@ -19,7 +19,6 @@
       "style": {
         "noCommonJs": "on",
         "noExportedImports": "on",
-        "noMagicNumbers": "on",
         "noNegationElse": "on",
         "noNestedTernary": "on",
         "noProcessEnv": "on",
@@ -27,7 +26,6 @@
         "noYodaExpression": "on",
         "useCollapsedElseIf": "on",
         "useCollapsedIf": "on",
-        "useConsistentArrayType": "on",
         "useConsistentArrowReturn": "on",
         "useConsistentMethodSignatures": "on",
         "useConsistentTestIt": "on",

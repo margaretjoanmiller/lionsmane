@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
-import { isAfter, subWeeks } from 'date-fns';
+import { isAfter, subMonths } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
 import {
   AtomFeed,
@@ -294,7 +294,7 @@ export function cleanRaw(newArt: NewArticle) {
 }
 
 export function cutoffDate(lastChecked: Date | null): Date {
-  return lastChecked ?? subWeeks(new Date(), 6);
+  return lastChecked ?? subMonths(new Date(), 3);
 }
 
 export function hashSource(input: string): string {
