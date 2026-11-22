@@ -95,7 +95,7 @@ export function parseArticlesAtom(
           updated: i.updated,
           categories: i.categories?.map((c) => c.label).filter(isPresent),
           authors: i.authors
-            ?.map((a) => `${a.name} <${a.email}>`)
+            ?.map((a) => (a.email ? `${a.name} <${a.email}>` : a.name))
             .filter(isDefined),
           image: extractAtomImage(i),
           feedId,
@@ -146,7 +146,11 @@ export function parseArticlesRss(
           updated: i.atom?.updated,
           categories: i.categories?.map((c) => c.name).filter(isPresent),
           authors: i.authors
-            ?.map((a) => `${a.name} <${a.email}> ${a.link}`)
+            ?.map((a) =>
+              a.email
+                ? `${a.name} <${a.email}> ${a.link}`
+                : `${a.name} ${a.link}`.trimEnd(),
+            )
             .filter(isDefined),
           image: extractRssImage(i),
           media: i.media?.contents,
@@ -198,7 +202,7 @@ export function parseArticlesJson(
           published: i.date_published,
           updated: i.date_modified,
           authors: i.authors
-            ?.map((a) => `${a.name} <${a.url}>`)
+            ?.map((a) => (a.url ? `${a.name} <${a.url}>` : a.name))
             .filter(isDefined),
           image: extractJsonImage(i),
           feedId,
