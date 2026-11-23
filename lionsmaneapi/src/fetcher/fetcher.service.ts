@@ -35,7 +35,7 @@ export class FetcherService implements OnApplicationShutdown {
       policy = this.resilience.create(
         {
           retry: { attempts: 2, retryIf: isTransientFeedError },
-          timeout: '5s',
+          timeout: '20s',
           circuitBreaker: {
             failureRateThreshold: 50,
             minimumCalls: 10,

@@ -8,6 +8,30 @@ import { HTTPError, NetworkError, ResponseSizeError } from 'ky';
 
 import { BlockedAddressError, FeedUrlError } from './fetcher.errors.js';
 
+const DNS_NAME_NOT_FOUND_CODES = new Set([
+  'ENOTFOUND',
+  'EAI_NONAME',
+  'EAI_NODATA',
+]);
+
+function findErrnoCode(error: unknown, depth = 0): string | undefined {
+  if (depth > 4 || !(error instanceof Error)) return undefined;
+  const code = (error as NodeJS.ErrnoException).code;
+  if (typeof code === 'string') return code;
+  if (error instanceof AggregateError) {
+    for (const inner of error.errors) {
+      const innerCode = findErrnoCode(inner, depth + 1);
+      if (typeof innerCode === 'string') return innerCode;
+    }
+  }
+  return findErrnoCode((error as { cause?: unknown }).cause, depth + 1);
+}
+
+function isDnsNameNotFound(error: unknown): boolean {
+  const code = findErrnoCode(error);
+  return code !== undefined && DNS_NAME_NOT_FOUND_CODES.has(code);
+}
+
 type LookupCb = (
   err: NodeJS.ErrnoException | null,
   addressOrAddresses: string | LookupAddress[],
@@ -83,12 +107,9 @@ export const isPermanentFeedError = (err: unknown): boolean => {
     err instanceof MalformedError
   )
     return true;
-  if (
-    err instanceof BlockedAddressError ||
-    err instanceof FeedUrlError ||
-    err instanceof NetworkError
-  )
+  if (err instanceof BlockedAddressError || err instanceof FeedUrlError)
     return true;
+  if (err instanceof NetworkError) return isDnsNameNotFound(err.cause);
   if (err instanceof ResponseSizeError) return true;
   if (err instanceof HTTPError) {
     const s = err.response.status;
