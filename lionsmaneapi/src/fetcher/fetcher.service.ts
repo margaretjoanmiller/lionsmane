@@ -11,8 +11,7 @@ import {
   safeLookup,
 } from './fetcher.utils.js';
 
-const USER_AGENT =
-  'Mozilla/5.0 (compatible; LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane)';
+const USER_AGENT = 'LionsMane/0.1; +https://codeberg.org/mjoanmiller/lionsmane';
 
 declare module 'ky' {
   interface Options {
@@ -86,7 +85,11 @@ export class FetcherService implements OnApplicationShutdown {
     etag?: string | null;
     lastModified?: string | null;
   }> {
-    const target = assertFetchableUrl(normalizeUrl(url));
+    const target = assertFetchableUrl(
+      normalizeUrl(url, {
+        sortQueryParameters: false,
+      }),
+    );
     return this.policyFor(target).execute(
       async ({ signal: attemptSignal }) => {
         try {
