@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import {
   EntityRepository,
   LockMode,
+  type RequiredEntityData,
   raw,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
@@ -20,11 +21,12 @@ import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
 import pMap from 'p-map';
-import { pickBy } from 'remeda';
+import { chunk, pickBy } from 'remeda';
 import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
 import { Articles } from '../entities/Articles.js';
 import { User } from '../entities/auth/user.js';
+import { Enclosures } from '../entities/Enclosures.js';
 import { Feeds } from '../entities/Feeds.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
@@ -42,6 +44,7 @@ import {
   createOpml,
   getFeedsFromOpml,
   MAX_OPML_FEEDS,
+  ParsedEnclosure,
   ParsedItem,
   parseArticlesFromXml,
   serializeFeed,
@@ -49,6 +52,7 @@ import {
 
 const DISPATCH_BATCH_SIZE = 100;
 const FEED_CLAIM_LEASE_MS = 15 * 60_000;
+const ARTICLE_INSERT_BATCH_SIZE = 500;
 
 @Injectable()
 export class FeedsService implements OnModuleInit {
@@ -168,7 +172,7 @@ export class FeedsService implements OnModuleInit {
         checkedAt,
       );
       await this.em.flush();
-      return [];
+      return;
     }
 
     if (feedXml.etag) {
@@ -182,8 +186,7 @@ export class FeedsService implements OnModuleInit {
 
     feed.lastChecked = new Date();
 
-    const created = await this.persistArticles(articles, feed.id);
-
+    await this.persistArticles(articles, feed.id);
     // The feed fetched and parsed cleanly, so previous failures are stale.
     this.clearFeedErrors(feed);
     feed.nextFetchAt = calculateNextFetchAt(
@@ -192,8 +195,6 @@ export class FeedsService implements OnModuleInit {
       feed.lastChecked,
     );
     await this.em.flush();
-
-    return created;
   }
 
   private clearFeedErrors(feed: Feeds): void {
@@ -204,7 +205,7 @@ export class FeedsService implements OnModuleInit {
   private async persistArticles(
     articles: Array<ParsedItem>,
     feedId: string,
-  ): Promise<Array<Articles>> {
+  ): Promise<void> {
     const hashes = articles.map((a) => a.article.hash).filter(isPresent);
     const urls = articles.map((a) => a.article.url).filter(isPresent);
 
@@ -224,7 +225,12 @@ export class FeedsService implements OnModuleInit {
       existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]),
     );
 
-    const created: Array<Articles> = [];
+    // Articles that are not in the database yet. They are inserted natively
+    // below, so the database arbitrates identity: a concurrent fetch of the
+    // same feed turns into `on conflict do nothing` instead of an error.
+    const pending: Array<PendingArticle> = [];
+    const pendingByHash = new Map<string, PendingArticle>();
+    const pendingByUrl = new Map<string, PendingArticle>();
 
     for (const item of articles) {
       const incoming = item.article;
@@ -232,82 +238,114 @@ export class FeedsService implements OnModuleInit {
         byHash.get(incoming.hash) ??
         (incoming.url ? byUrl.get(incoming.url) : undefined);
 
-      if (!existingArticle) {
-        const cleaned = cleanRaw(incoming);
-        const entity = this.articleRepo.create({
-          ...incoming,
-          rawContent: cleaned.rawContent,
-          readableHtml: cleaned.htmlContent,
-          readableText: cleaned.textContent,
-          description: cleaned.cleanDescription,
-          enclosuresCollection: item.enclosures,
-        });
-        created.push(entity);
-        byHash.set(entity.hash, entity);
-        if (entity.url) byUrl.set(entity.url, entity);
+      if (existingArticle) {
+        if (articleChanged(existingArticle, incoming)) {
+          this.articleRepo.assign(existingArticle, articleChanges(incoming));
+        }
+
+        if (existingArticle.hash !== incoming.hash) {
+          existingArticle.hash = incoming.hash;
+          byHash.set(incoming.hash, existingArticle);
+        }
         continue;
       }
 
-      if (articleChanged(existingArticle, incoming)) {
-        const cleaned = cleanRaw(incoming);
-        this.articleRepo.assign(
-          existingArticle,
-          pickBy(
-            {
-              title: incoming.title,
-              url: incoming.url,
-              rawContent: cleaned.rawContent,
-              readableHtml: cleaned.htmlContent,
-              readableText: cleaned.textContent,
-              description: cleaned.cleanDescription,
-              published: incoming.published,
-              updated: incoming.updated,
-              categories: incoming.categories ?? null,
-              authors: incoming.authors ?? null,
-              image: incoming.image,
-              imageAlt: incoming.imageAlt,
-              media: incoming.media ?? null,
-              itunes: incoming.itunes ?? null,
-              youtube: incoming.youtube ?? null,
-            },
-            (value) => value !== undefined,
-          ),
-        );
+      const pendingArticle =
+        pendingByHash.get(incoming.hash) ??
+        (incoming.url ? pendingByUrl.get(incoming.url) : undefined);
+
+      if (pendingArticle) {
+        if (pendingArticleChanged(pendingArticle.row, incoming)) {
+          Object.assign(pendingArticle.row, articleChanges(incoming));
+        }
+
+        if (pendingArticle.row.hash !== incoming.hash) {
+          pendingArticle.row.hash = incoming.hash;
+          pendingByHash.set(incoming.hash, pendingArticle);
+        }
+        continue;
       }
 
-      if (existingArticle.hash !== incoming.hash) {
-        existingArticle.hash = incoming.hash;
-        byHash.set(incoming.hash, existingArticle);
-      }
+      const cleaned = cleanRaw(incoming);
+      const row: RequiredEntityData<Articles> = {
+        feedId,
+        hash: incoming.hash,
+        title: incoming.title ?? null,
+        url: incoming.url ?? null,
+        description: cleaned.cleanDescription,
+        rawContent: cleaned.rawContent,
+        readableHtml: cleaned.htmlContent,
+        readableText: cleaned.textContent,
+        fullArticleHtml: incoming.fullArticleHtml ?? null,
+        fullArticleText: incoming.fullArticleText ?? null,
+        published: incoming.published ?? null,
+        updated: incoming.updated ?? null,
+        categories: incoming.categories ?? null,
+        authors: incoming.authors ?? null,
+        image: incoming.image ?? null,
+        imageAlt: incoming.imageAlt ?? null,
+        media: incoming.media ?? null,
+        itunes: incoming.itunes ?? null,
+        youtube: incoming.youtube ?? null,
+      };
+
+      const entry: PendingArticle = { row, enclosures: item.enclosures };
+      pending.push(entry);
+      pendingByHash.set(incoming.hash, entry);
+      if (incoming.url) pendingByUrl.set(incoming.url, entry);
     }
 
-    try {
-      await this.em.flush();
-    } catch (err) {
-      if (err instanceof UniqueConstraintViolationException) {
-        // A concurrent job for the same feed won the race on one hash.
-        // Fall back to per-article inserts so the rest of the batch survives.
-        await this.persistIndividually(created);
-      } else {
-        throw err;
-      }
+    for (const batch of chunk(pending, ARTICLE_INSERT_BATCH_SIZE)) {
+      await this.insertNewArticles(batch);
     }
 
-    return created;
+    await this.em.flush();
   }
 
-  private async persistIndividually(entities: Array<Articles>) {
-    for (const entity of entities) {
-      try {
-        this.em.persist(entity);
-        await this.em.flush();
-      } catch (err) {
-        if (err instanceof UniqueConstraintViolationException) {
-          this.em.remove(entity);
-        } else {
-          throw err;
-        }
-      }
+  private async insertNewArticles(
+    articles: Array<PendingArticle>,
+  ): Promise<void> {
+    if (articles.some((a) => a.enclosures.length > 0)) {
+      await this.em.transactional((em) => this.insertArticles(em, articles));
+      return;
+    }
+
+    await this.insertArticles(this.em, articles);
+  }
+
+  private async insertArticles(
+    em: EntityManager,
+    articles: Array<PendingArticle>,
+  ): Promise<void> {
+    const inserted = await em
+      .createQueryBuilder(Articles)
+      .insert(articles.map((a) => a.row))
+      .onConflict(['hash', 'feedId'])
+      .ignore()
+      .returning(['id', 'hash'])
+      .execute('run');
+
+    const idByHash = new Map<string, string>();
+    for (const row of inserted.rows ?? []) {
+      idByHash.set(row.hash as string, row.id as string);
+    }
+
+    const enclosures: Array<RequiredEntityData<Enclosures>> = articles.flatMap(
+      ({ row, enclosures: items }) => {
+        const articleId = idByHash.get(row.hash as string);
+        if (!articleId) return [];
+
+        return items.map((enclosure) => ({
+          article: articleId,
+          url: enclosure.url,
+          size: enclosure.size ?? null,
+          mimeType: enclosure.mimeType ?? null,
+        }));
+      },
+    );
+
+    if (enclosures.length > 0) {
+      await em.insertMany(Enclosures, enclosures);
     }
   }
 
@@ -316,35 +354,24 @@ export class FeedsService implements OnModuleInit {
     nf: NewFeed,
     userId: string,
     signal: AbortSignal,
+    options: { allowExistingSubscription?: boolean } = {},
   ): Promise<FeedOut> {
     const user = await this.em.findOneOrFail(User, {
       id: userId,
     });
 
+    const normalizedUrl = new URL(nf.url).toString();
     const existing = await this.feedRepo.findOne({
-      url: new URL(nf.url).toString(),
+      url: normalizedUrl,
     });
 
     if (existing) {
-      const existingSub = await this.subscriptionRepo.findOne({
+      return await this.subscribeUserToFeed(
+        existing,
         user,
-        feed: existing,
-      });
-
-      if (existingSub) {
-        throw new BadRequestException(
-          'You are already subscribed to that feed',
-        );
-      }
-
-      const newSub = this.subscriptionRepo.create({
-        feed: existing,
-        user,
-      });
-      await this.attachToFolder(newSub, nf.folderName, userId);
-      await this.em.flush();
-
-      return serializeFeed(newSub);
+        nf.folderName,
+        options,
+      );
     }
 
     const {
@@ -368,13 +395,31 @@ export class FeedsService implements OnModuleInit {
       ),
     });
 
-    const newSub = this.subscriptionRepo.create({
-      feed: newFeed,
-      user,
-    });
-    await this.attachToFolder(newSub, nf.folderName, userId);
+    try {
+      await this.em.flush();
+    } catch (error) {
+      if (!(error instanceof UniqueConstraintViolationException)) {
+        throw error;
+      }
 
-    await this.em.flush();
+      this.em.remove(newFeed);
+      const concurrentFeed = await this.feedRepo.findOneOrFail({
+        url: parsedFeed.url,
+      });
+      return await this.subscribeUserToFeed(
+        concurrentFeed,
+        user,
+        nf.folderName,
+        options,
+      );
+    }
+
+    const newSub = await this.subscribeUserToFeed(
+      newFeed,
+      user,
+      nf.folderName,
+      options,
+    );
 
     try {
       const articles = parseArticlesFromXml(
@@ -393,6 +438,58 @@ export class FeedsService implements OnModuleInit {
       );
     }
 
+    return newSub;
+  }
+
+  private async subscribeUserToFeed(
+    feed: Feeds,
+    user: User,
+    folderName: string | null | undefined,
+    options: { allowExistingSubscription?: boolean } = {},
+  ): Promise<FeedOut> {
+    const existingSub = await this.subscriptionRepo.findOne(
+      {
+        user,
+        feed,
+      },
+      { populate: ['feed'] },
+    );
+
+    if (existingSub) {
+      if (options.allowExistingSubscription) {
+        if (folderName && !existingSub.folderId) {
+          await this.attachToFolder(existingSub, folderName, user.id);
+          await this.em.flush();
+        }
+        return serializeFeed(existingSub);
+      }
+
+      throw new BadRequestException('You are already subscribed to that feed');
+    }
+
+    const newSub = this.subscriptionRepo.create({
+      feed,
+      user,
+    });
+    await this.attachToFolder(newSub, folderName, user.id);
+
+    try {
+      await this.em.flush();
+    } catch (error) {
+      if (
+        options.allowExistingSubscription &&
+        error instanceof UniqueConstraintViolationException
+      ) {
+        this.em.remove(newSub);
+        const concurrentSub = await this.subscriptionRepo.findOneOrFail(
+          { user, feed },
+          { populate: ['feed'] },
+        );
+        return serializeFeed(concurrentSub);
+      }
+      throw error;
+    }
+
     return serializeFeed(newSub);
   }
 
@@ -403,17 +500,17 @@ export class FeedsService implements OnModuleInit {
   ) {
     if (!folderName) return;
 
-    let folder = await this.em.findOne(Folders, {
-      name: folderName,
-      userId,
-    });
-
-    if (!folder) {
-      folder = this.em.create(Folders, {
+    const folder = await this.em.upsert(
+      Folders,
+      {
         name: folderName,
         userId,
-      });
-    }
+      },
+      {
+        onConflictFields: ['name', 'userId'],
+        onConflictAction: 'ignore',
+      },
+    );
 
     sub.folderId = folder;
   }
@@ -534,29 +631,12 @@ export class FeedsService implements OnModuleInit {
     );
 
     if (folderName) {
-      const folder = await this.em.findOne(Folders, {
-        name: folderName,
-        userId,
-      });
-
-      if (folder) {
-        sub.folderId = folder;
-
-        await this.em.flush();
-      } else {
-        const newFolder = this.em.create(Folders, {
-          name: folderName,
-          userId,
-          subscriptionsCollection: [sub],
-        });
-
-        sub.folderId = newFolder;
-        await this.em.flush();
-      }
+      await this.attachToFolder(sub, folderName, userId);
     } else {
       sub.folderId = null;
-      await this.em.flush();
     }
+
+    await this.em.flush();
 
     return serializeFeed(sub);
   }
@@ -659,6 +739,48 @@ function sameDate(
   b: Date | null | undefined,
 ): boolean {
   return (a?.getTime() ?? null) === (b?.getTime() ?? null);
+}
+
+interface PendingArticle {
+  row: RequiredEntityData<Articles>;
+  enclosures: Array<ParsedEnclosure>;
+}
+
+function articleChanges(incoming: ParsedItem['article']) {
+  const cleaned = cleanRaw(incoming);
+
+  return pickBy(
+    {
+      title: incoming.title,
+      url: incoming.url,
+      rawContent: cleaned.rawContent,
+      readableHtml: cleaned.htmlContent,
+      readableText: cleaned.textContent,
+      description: cleaned.cleanDescription,
+      published: incoming.published,
+      updated: incoming.updated,
+      categories: incoming.categories ?? null,
+      authors: incoming.authors ?? null,
+      image: incoming.image,
+      imageAlt: incoming.imageAlt,
+      media: incoming.media ?? null,
+      itunes: incoming.itunes ?? null,
+      youtube: incoming.youtube ?? null,
+    },
+    (value) => value !== undefined,
+  );
+}
+
+function pendingArticleChanged(
+  row: RequiredEntityData<Articles>,
+  incoming: ParsedItem['article'],
+): boolean {
+  return (
+    row.title !== (incoming.title ?? null) ||
+    row.url !== (incoming.url ?? null) ||
+    !sameDate(row.published as Date | null | undefined, incoming.published) ||
+    !sameDate(row.updated as Date | null | undefined, incoming.updated)
+  );
 }
 
 function articleChanged(

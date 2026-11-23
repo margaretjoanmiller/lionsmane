@@ -72,15 +72,23 @@ export class FeedsConsumer extends WorkerHost {
         }
       }
       case 'import': {
-        const controller = new AbortController();
-        return await this.feedService.newFeed(
-          {
-            url: job.data.url,
-            folderName: job.data.folderName,
-          },
-          job.data.userId,
-          controller.signal,
-        );
+        try {
+          const controller = new AbortController();
+          return await this.feedService.newFeed(
+            {
+              url: job.data.url,
+              folderName: job.data.folderName,
+            },
+            job.data.userId,
+            controller.signal,
+            { allowExistingSubscription: true },
+          );
+        } catch (error: unknown) {
+          if (isPermanentFeedError(error)) {
+            throw new UnrecoverableError(errorText(error));
+          }
+          throw error;
+        }
       }
       default: {
         break;
