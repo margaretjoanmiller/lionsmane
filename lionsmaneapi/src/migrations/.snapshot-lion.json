@@ -1528,6 +1528,23 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "fetch_interval_minutes": {
+          "name": "fetch_interval_minutes",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "45",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
         "icon": {
           "name": "icon",
           "type": "varchar(255)",
@@ -1612,6 +1629,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "next_fetch_at": {
+          "name": "next_fetch_at",
+          "type": "timestamp(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         },
         "parsing_error_count": {
           "name": "parsing_error_count",
@@ -1773,6 +1807,14 @@
           "composite": false,
           "constraint": false,
           "keyName": "feeds_last_checked_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["next_fetch_at"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "feeds_next_fetch_at_index",
           "primary": false,
           "unique": false
         },

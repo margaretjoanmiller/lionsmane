@@ -1,6 +1,7 @@
 import { Cascade, defineEntity, type InferEntity, p } from '@mikro-orm/core';
 import type { ItunesNs, YtNs } from 'feedsmith';
 
+import { DEFAULT_FETCH_INTERVAL_MINUTES } from '../feeds/feed-cadence.js';
 import { Articles } from './Articles.js';
 import { Base } from './Base.js';
 import { Subscriptions } from './Subscriptions.js';
@@ -25,6 +26,8 @@ export const FeedsSchema = defineEntity({
     userAgent: p.string().name('userAgent').length(256).nullable(),
     crawler: p.boolean().default(false),
     lastChecked: p.datetime().name('lastChecked').columnType('timestamp(6)'),
+    fetchIntervalMinutes: p.integer().default(DEFAULT_FETCH_INTERVAL_MINUTES),
+    nextFetchAt: p.datetime().defaultRaw('now()').columnType('timestamp(6)'),
     updated: p.datetime().nullable(),
     categories: p.text().array().columnType('varchar[]'),
     itunes: p.json<ItunesNs.Feed>().nullable(),
@@ -40,7 +43,11 @@ export const FeedsSchema = defineEntity({
     subscriptions: () =>
       p.oneToMany(Subscriptions).mappedBy('feed').cascade(Cascade.ALL),
   },
-  indexes: [{ properties: ['url'] }, { properties: ['lastChecked'] }],
+  indexes: [
+    { properties: ['url'] },
+    { properties: ['lastChecked'] },
+    { properties: ['nextFetchAt'] },
+  ],
 });
 
 export class Feeds extends FeedsSchema.class {}

@@ -7,8 +7,11 @@ import { isPermanentFeedError } from '../fetcher/fetcher.utils.js';
 import { FeedsService } from './feeds.service.js';
 
 export type FeedJob =
+  | { type: 'dispatch' }
   | { type: 'fetch'; feedId: string }
   | { type: 'import'; url: string; folderName?: string; userId: string };
+
+const CIRCUIT_BREAKER_RETRY_MS = 60_000;
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message || error.name : String(error);
@@ -28,6 +31,9 @@ export class FeedsConsumer extends WorkerHost {
 
   async process(job: Job<FeedJob>) {
     switch (job.data.type) {
+      case 'dispatch': {
+        return await this.feedService.dispatchDueFeeds();
+      }
       case 'fetch': {
         try {
           const controller = new AbortController();
@@ -37,17 +43,21 @@ export class FeedsConsumer extends WorkerHost {
           );
           break;
         } catch (error: unknown) {
-          if (error instanceof CircuitOpenError) {
+          const circuitOpen = error instanceof CircuitOpenError;
+          const permanent = isPermanentFeedError(error);
+          const message = errorText(error);
+
+          if (circuitOpen) {
             this.logger.warn(
               `host breaker open — deferring feed ${job.data.feedId}`,
             );
-            throw error;
           }
 
-          const message = errorText(error);
-
           try {
-            await this.feedService.addFeedError(job.data.feedId, message);
+            await this.feedService.addFeedError(job.data.feedId, message, {
+              permanent,
+              retryAfterMs: circuitOpen ? CIRCUIT_BREAKER_RETRY_MS : undefined,
+            });
           } catch (recordError) {
             this.logger.error(
               `Could not record error for feed ${job.data.feedId}`,
@@ -55,7 +65,7 @@ export class FeedsConsumer extends WorkerHost {
             );
           }
 
-          if (isPermanentFeedError(error)) {
+          if (permanent) {
             throw new UnrecoverableError(message);
           }
           throw error;
@@ -90,7 +100,7 @@ export class FeedsConsumer extends WorkerHost {
     if (job.data.type === 'fetch') {
       if (state === 'failed') {
         this.logger.error(
-          `feed ${job.data.feedId} failed permanently: ${err.message}`,
+          `feed ${job.data.feedId} failed; next fetch uses backoff: ${err.message}`,
         );
       } else {
         this.logger.debug(

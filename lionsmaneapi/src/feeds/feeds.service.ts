@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 
 import {
   EntityRepository,
-  Loaded,
+  LockMode,
   raw,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
@@ -10,7 +10,12 @@ import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectQueue } from '@nestjs/bullmq';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { subMonths } from 'date-fns';
 import { AtomFeed, JsonFeed, parseFeed, RdfFeed, RssFeed } from 'feedsmith';
@@ -26,6 +31,11 @@ import { Subscriptions } from '../entities/Subscriptions.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { FeedOut } from './dto/feedOut.zod.js';
 import { type NewFeed } from './dto/newFeed.zod.js';
+import {
+  calculateNextFetchAt,
+  DEFAULT_FETCH_INTERVAL_MINUTES,
+  permanentFailureFetchAt,
+} from './feed-cadence.js';
 import { FeedJob } from './feeds.consumer.js';
 import {
   cleanRaw,
@@ -37,8 +47,11 @@ import {
   serializeFeed,
 } from './feeds.utils.js';
 
+const DISPATCH_BATCH_SIZE = 100;
+const FEED_CLAIM_LEASE_MS = 15 * 60_000;
+
 @Injectable()
-export class FeedsService {
+export class FeedsService implements OnModuleInit {
   constructor(
     @InjectRepository(Feeds)
     private readonly feedRepo: EntityRepository<Feeds>,
@@ -52,6 +65,85 @@ export class FeedsService {
   ) {}
 
   private readonly logger = new Logger(FeedsService.name);
+
+  async onModuleInit() {
+    await this.feedQueue.upsertJobScheduler(
+      'dispatch',
+      { pattern: '* * * * *', immediately: false },
+      { name: 'dispatch', data: { type: 'dispatch' } },
+    );
+
+    const schedulers = await this.feedQueue.getJobSchedulers(0, -1);
+    const legacyIds = schedulers.flatMap(({ id }) =>
+      id?.startsWith('periodic:') ? [id] : [],
+    );
+    await pMap(legacyIds, (id) => this.feedQueue.removeJobScheduler(id), {
+      concurrency: 5,
+    });
+  }
+
+  @CreateRequestContext()
+  async dispatchDueFeeds(now = new Date()): Promise<number> {
+    const claimUntil = new Date(now.getTime() + FEED_CLAIM_LEASE_MS);
+    const claimed = await this.em.transactional(async (em) => {
+      const dueFeeds = await em.find(
+        Feeds,
+        {
+          nextFetchAt: { $lte: now },
+          subscriptions: { $some: {} },
+        },
+        {
+          fields: ['id', 'nextFetchAt'],
+          orderBy: { nextFetchAt: 'asc', id: 'asc' },
+          limit: DISPATCH_BATCH_SIZE,
+          lockMode: LockMode.PESSIMISTIC_PARTIAL_WRITE,
+        },
+      );
+
+      const scheduledFeeds = dueFeeds.map(({ id, nextFetchAt }) => ({
+        id,
+        scheduled_for: String(nextFetchAt.getTime()),
+      }));
+
+      if (dueFeeds.length > 0) {
+        await em.nativeUpdate(
+          Feeds,
+          { id: { $in: dueFeeds.map(({ id }) => id) } },
+          { nextFetchAt: claimUntil },
+        );
+      }
+
+      return scheduledFeeds;
+    });
+
+    if (claimed.length === 0) return 0;
+
+    try {
+      await this.feedQueue.addBulk(
+        claimed.map(({ id, scheduled_for }) => ({
+          name: 'fetch',
+          data: { type: 'fetch', feedId: id },
+          opts: {
+            jobId: `fetch:${id}:${scheduled_for}`,
+            attempts: 1,
+          },
+        })),
+      );
+      return claimed.length;
+    } catch (error) {
+      await Promise.all(
+        claimed.map(({ id, scheduled_for }) =>
+          this.feedRepo.nativeUpdate(
+            { id, nextFetchAt: claimUntil },
+            { nextFetchAt: new Date(Number(scheduled_for)) },
+          ),
+        ),
+      ).catch((releaseError) => {
+        this.logger.error('Could not release claimed feeds', releaseError);
+      });
+      throw error;
+    }
+  }
 
   @CreateRequestContext()
   async extractArticlesFromFeed(feedId: string, signal: AbortSignal) {
@@ -67,8 +159,14 @@ export class FeedsService {
     );
 
     if (feedXml.text === 'Not-Modified') {
-      feed.lastChecked = new Date();
+      const checkedAt = new Date();
+      feed.lastChecked = checkedAt;
       this.clearFeedErrors(feed);
+      feed.nextFetchAt = calculateNextFetchAt(
+        feed.fetchIntervalMinutes,
+        0,
+        checkedAt,
+      );
       await this.em.flush();
       return [];
     }
@@ -87,10 +185,13 @@ export class FeedsService {
     const created = await this.persistArticles(articles, feed.id);
 
     // The feed fetched and parsed cleanly, so previous failures are stale.
-    if (feed.parsingErrorMessage !== null || feed.parsingErrorCount !== 0) {
-      this.clearFeedErrors(feed);
-      await this.em.flush();
-    }
+    this.clearFeedErrors(feed);
+    feed.nextFetchAt = calculateNextFetchAt(
+      feed.fetchIntervalMinutes,
+      0,
+      feed.lastChecked,
+    );
+    await this.em.flush();
 
     return created;
   }
@@ -260,6 +361,11 @@ export class FeedsService {
       categories: cats,
       etagHeader: etag ?? null,
       lastModifiedHeader: lastModified ?? null,
+      nextFetchAt: calculateNextFetchAt(
+        DEFAULT_FETCH_INTERVAL_MINUTES,
+        0,
+        new Date(),
+      ),
     });
 
     const newSub = this.subscriptionRepo.create({
@@ -269,20 +375,6 @@ export class FeedsService {
     await this.attachToFolder(newSub, nf.folderName, userId);
 
     await this.em.flush();
-
-    await this.feedQueue.upsertJobScheduler(
-      `periodic:${newFeed.id}`,
-      {
-        pattern: '*/45 * * * *',
-        immediately: false,
-      },
-      {
-        data: {
-          type: 'fetch',
-          feedId: newFeed.id,
-        },
-      },
-    );
 
     try {
       const articles = parseArticlesFromXml(
@@ -399,7 +491,11 @@ export class FeedsService {
   }
 
   @CreateRequestContext()
-  async addFeedError(feedId: string, parsingError: string): Promise<void> {
+  async addFeedError(
+    feedId: string,
+    parsingError: string,
+    options: { permanent?: boolean; retryAfterMs?: number } = {},
+  ): Promise<void> {
     const feed = await this.feedRepo.findOneOrFail({
       id: feedId,
     });
@@ -407,6 +503,19 @@ export class FeedsService {
     // parsingErrorMessage is varchar(256); error messages can be longer.
     feed.parsingErrorMessage = parsingError.slice(0, 256);
     feed.parsingErrorCount++;
+
+    const now = new Date();
+    if (options.retryAfterMs !== undefined) {
+      feed.nextFetchAt = new Date(now.getTime() + options.retryAfterMs);
+    } else if (options.permanent) {
+      feed.nextFetchAt = permanentFailureFetchAt(now);
+    } else {
+      feed.nextFetchAt = calculateNextFetchAt(
+        feed.fetchIntervalMinutes,
+        feed.parsingErrorCount,
+        now,
+      );
+    }
 
     await this.em.flush();
   }
@@ -491,13 +600,7 @@ export class FeedsService {
       },
     );
 
-    const mapper = async (f: Loaded<Feeds, never, 'id', never>) => {
-      await this.feedQueue.removeJobScheduler(`periodic:${f.id}`);
-      this.em.remove(f);
-    };
-    await pMap(orphanFeeds, mapper, {
-      concurrency: 5,
-    });
+    this.em.remove(orphanFeeds);
     await this.em.flush();
   }
 

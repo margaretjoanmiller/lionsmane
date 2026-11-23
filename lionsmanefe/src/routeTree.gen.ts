@@ -8,89 +8,89 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root';
-import { Route as DashArticleIdRouteImport } from './routes/dash/$articleId';
-import { Route as DashFeedIdRouteImport } from './routes/dash/feed/$id';
-import { Route as DashFolderIdRouteImport } from './routes/dash/folder/$id';
-import { Route as DashIndexRouteImport } from './routes/dash/index';
-import { Route as DashRouteRouteImport } from './routes/dash/route';
-import { Route as IndexRouteImport } from './routes/index';
-import { Route as LoginRouteImport } from './routes/login';
-import { Route as SignupRouteImport } from './routes/signup';
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashRouteRouteImport } from './routes/dash/route'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as DashIndexRouteImport } from './routes/dash/index'
+import { Route as DashArticleIdRouteImport } from './routes/dash/$articleId'
+import { Route as DashFeedIdRouteImport } from './routes/dash/feed/$id'
+import { Route as DashFolderIdRouteImport } from './routes/dash/folder/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const DashRouteRoute = DashRouteRouteImport.update({
   id: '/dash',
   path: '/dash',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const DashIndexRoute = DashIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashRouteRoute,
-} as any);
+} as any)
 const DashArticleIdRoute = DashArticleIdRouteImport.update({
   id: '/$articleId',
   path: '/$articleId',
   getParentRoute: () => DashRouteRoute,
-} as any);
+} as any)
 const DashFeedIdRoute = DashFeedIdRouteImport.update({
   id: '/feed/$id',
   path: '/feed/$id',
   getParentRoute: () => DashRouteRoute,
-} as any);
+} as any)
 const DashFolderIdRoute = DashFolderIdRouteImport.update({
   id: '/folder/$id',
   path: '/folder/$id',
   getParentRoute: () => DashRouteRoute,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute;
-  '/dash': typeof DashRouteRouteWithChildren;
-  '/login': typeof LoginRoute;
-  '/signup': typeof SignupRoute;
-  '/dash/$articleId': typeof DashArticleIdRoute;
-  '/dash/': typeof DashIndexRoute;
-  '/dash/feed/$id': typeof DashFeedIdRoute;
-  '/dash/folder/$id': typeof DashFolderIdRoute;
+  '/': typeof IndexRoute
+  '/dash': typeof DashRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/dash/$articleId': typeof DashArticleIdRoute
+  '/dash/': typeof DashIndexRoute
+  '/dash/feed/$id': typeof DashFeedIdRoute
+  '/dash/folder/$id': typeof DashFolderIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute;
-  '/login': typeof LoginRoute;
-  '/signup': typeof SignupRoute;
-  '/dash/$articleId': typeof DashArticleIdRoute;
-  '/dash': typeof DashIndexRoute;
-  '/dash/feed/$id': typeof DashFeedIdRoute;
-  '/dash/folder/$id': typeof DashFolderIdRoute;
+  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/dash/$articleId': typeof DashArticleIdRoute
+  '/dash': typeof DashIndexRoute
+  '/dash/feed/$id': typeof DashFeedIdRoute
+  '/dash/folder/$id': typeof DashFolderIdRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  '/': typeof IndexRoute;
-  '/dash': typeof DashRouteRouteWithChildren;
-  '/login': typeof LoginRoute;
-  '/signup': typeof SignupRoute;
-  '/dash/$articleId': typeof DashArticleIdRoute;
-  '/dash/': typeof DashIndexRoute;
-  '/dash/feed/$id': typeof DashFeedIdRoute;
-  '/dash/folder/$id': typeof DashFolderIdRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/dash': typeof DashRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/dash/$articleId': typeof DashArticleIdRoute
+  '/dash/': typeof DashIndexRoute
+  '/dash/feed/$id': typeof DashFeedIdRoute
+  '/dash/folder/$id': typeof DashFolderIdRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dash'
@@ -99,8 +99,8 @@ export interface FileRouteTypes {
     | '/dash/$articleId'
     | '/dash/'
     | '/dash/feed/$id'
-    | '/dash/folder/$id';
-  fileRoutesByTo: FileRoutesByTo;
+    | '/dash/folder/$id'
+  fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
@@ -108,7 +108,7 @@ export interface FileRouteTypes {
     | '/dash/$articleId'
     | '/dash'
     | '/dash/feed/$id'
-    | '/dash/folder/$id';
+    | '/dash/folder/$id'
   id:
     | '__root__'
     | '/'
@@ -118,82 +118,82 @@ export interface FileRouteTypes {
     | '/dash/$articleId'
     | '/dash/'
     | '/dash/feed/$id'
-    | '/dash/folder/$id';
-  fileRoutesById: FileRoutesById;
+    | '/dash/folder/$id'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  DashRouteRoute: typeof DashRouteRouteWithChildren;
-  LoginRoute: typeof LoginRoute;
-  SignupRoute: typeof SignupRoute;
+  IndexRoute: typeof IndexRoute
+  DashRouteRoute: typeof DashRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
     '/': {
-      id: '/';
-      path: '/';
-      fullPath: '/';
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dash': {
-      id: '/dash';
-      path: '/dash';
-      fullPath: '/dash';
-      preLoaderRoute: typeof DashRouteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/dash'
+      path: '/dash'
+      fullPath: '/dash'
+      preLoaderRoute: typeof DashRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
-      id: '/login';
-      path: '/login';
-      fullPath: '/login';
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
-      id: '/signup';
-      path: '/signup';
-      fullPath: '/signup';
-      preLoaderRoute: typeof SignupRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dash/': {
-      id: '/dash/';
-      path: '/';
-      fullPath: '/dash/';
-      preLoaderRoute: typeof DashIndexRouteImport;
-      parentRoute: typeof DashRouteRoute;
-    };
+      id: '/dash/'
+      path: '/'
+      fullPath: '/dash/'
+      preLoaderRoute: typeof DashIndexRouteImport
+      parentRoute: typeof DashRouteRoute
+    }
     '/dash/$articleId': {
-      id: '/dash/$articleId';
-      path: '/$articleId';
-      fullPath: '/dash/$articleId';
-      preLoaderRoute: typeof DashArticleIdRouteImport;
-      parentRoute: typeof DashRouteRoute;
-    };
+      id: '/dash/$articleId'
+      path: '/$articleId'
+      fullPath: '/dash/$articleId'
+      preLoaderRoute: typeof DashArticleIdRouteImport
+      parentRoute: typeof DashRouteRoute
+    }
     '/dash/feed/$id': {
-      id: '/dash/feed/$id';
-      path: '/feed/$id';
-      fullPath: '/dash/feed/$id';
-      preLoaderRoute: typeof DashFeedIdRouteImport;
-      parentRoute: typeof DashRouteRoute;
-    };
+      id: '/dash/feed/$id'
+      path: '/feed/$id'
+      fullPath: '/dash/feed/$id'
+      preLoaderRoute: typeof DashFeedIdRouteImport
+      parentRoute: typeof DashRouteRoute
+    }
     '/dash/folder/$id': {
-      id: '/dash/folder/$id';
-      path: '/folder/$id';
-      fullPath: '/dash/folder/$id';
-      preLoaderRoute: typeof DashFolderIdRouteImport;
-      parentRoute: typeof DashRouteRoute;
-    };
+      id: '/dash/folder/$id'
+      path: '/folder/$id'
+      fullPath: '/dash/folder/$id'
+      preLoaderRoute: typeof DashFolderIdRouteImport
+      parentRoute: typeof DashRouteRoute
+    }
   }
 }
 
 interface DashRouteRouteChildren {
-  DashArticleIdRoute: typeof DashArticleIdRoute;
-  DashIndexRoute: typeof DashIndexRoute;
-  DashFeedIdRoute: typeof DashFeedIdRoute;
-  DashFolderIdRoute: typeof DashFolderIdRoute;
+  DashArticleIdRoute: typeof DashArticleIdRoute
+  DashIndexRoute: typeof DashIndexRoute
+  DashFeedIdRoute: typeof DashFeedIdRoute
+  DashFolderIdRoute: typeof DashFolderIdRoute
 }
 
 const DashRouteRouteChildren: DashRouteRouteChildren = {
@@ -201,18 +201,18 @@ const DashRouteRouteChildren: DashRouteRouteChildren = {
   DashIndexRoute: DashIndexRoute,
   DashFeedIdRoute: DashFeedIdRoute,
   DashFolderIdRoute: DashFolderIdRoute,
-};
+}
 
 const DashRouteRouteWithChildren = DashRouteRoute._addFileChildren(
   DashRouteRouteChildren,
-);
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashRouteRoute: DashRouteRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
