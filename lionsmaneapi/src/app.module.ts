@@ -1,51 +1,21 @@
 import { MikroORM, RequestContext } from '@mikro-orm/core';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { ResilienceModule } from '@nestjs/resilience';
-import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
-import { createPostgresBackend } from 'bullmq';
-import { LoggerModule } from 'nestjs-pino';
-import { z } from 'zod';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ArticlesModule } from './articles/articles.module.js';
-import { CronModule } from './cron/cron.module.js';
 import { FeedsModule } from './feeds/feeds.module.js';
 import { FetcherModule } from './fetcher/fetcher.module.js';
 import { FoldersModule } from './folders/folders.module.js';
+import { InfraModule } from './infra/infra.module.js';
 import { createAuth } from './lib/auth.js';
-import config from './mikro-orm.config.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      validationSchema: z.object({
-        NODE_ENV: z
-          .enum(['development', 'production', 'test', 'provision'])
-          .default('development'),
-        PORT: z.coerce.number().default(4000),
-        POSTGRES_HOST: z.string(),
-        POSTGRES_USER: z.string(),
-        POSTGRES_PASSWORD: z.string(),
-        POSTGRES_PORT: z.coerce.number(),
-        POSTGRES_DB_MAIN: z.string(),
-        POSTGRES_DB_QUEUE: z.string(),
-        BETTER_AUTH_SECRET: z.string(),
-      }),
-    }),
-    LoggerModule.forRoot(),
-    ResilienceModule.forRoot({
-      defaults: {
-        timeout: '5s',
-      },
-    }),
-    MikroOrmModule.forRoot(config),
-    ScheduleModule.forRoot(),
+    InfraModule,
     AuthModule.forRootAsync({
       imports: [MikroOrmModule],
       inject: [MikroORM],
@@ -69,30 +39,11 @@ import config from './mikro-orm.config.js';
         },
       ],
     }),
-    BullModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        backendFactory: createPostgresBackend,
-        connection: {
-          host: configService.get('POSTGRES_HOST'),
-          port: configService.get('POSTGRES_PORT'),
-          user: configService.get('POSTGRES_USER'),
-          password: configService.get('POSTGRES_PASSWORD'),
-          database: configService.get('POSTGRES_DB_QUEUE'),
-          migrate: true,
-        },
-        defaultJobOptions: {
-          removeOnComplete: true,
-          removeOnFail: true,
-        },
-      }),
-      inject: [ConfigService],
-    }),
     FeedsModule,
     FetcherModule,
     ArticlesModule,
     FoldersModule,
-    CronModule,
+    InfraModule,
   ],
   controllers: [AppController],
   providers: [

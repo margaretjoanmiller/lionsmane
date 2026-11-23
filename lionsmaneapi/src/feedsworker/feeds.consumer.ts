@@ -2,9 +2,8 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { CircuitOpenError } from '@nestjs/resilience';
 import { Job, UnrecoverableError } from 'bullmq';
-
+import { FeedsService } from '../feeds/feeds.service.js';
 import { isPermanentFeedError } from '../fetcher/fetcher.utils.js';
-import { FeedsService } from './feeds.service.js';
 
 export type FeedJob =
   | { type: 'dispatch' }

@@ -1,0 +1,56 @@
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { BullModule } from '@nestjs/bullmq';
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ResilienceModule } from '@nestjs/resilience';
+import { createPostgresBackend } from 'bullmq';
+import { LoggerModule } from 'nestjs-pino';
+import { z } from 'zod';
+import config from '../mikro-orm.config.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      validationSchema: z.object({
+        NODE_ENV: z
+          .enum(['development', 'production', 'test', 'provision'])
+          .default('development'),
+        PORT: z.coerce.number().default(4000),
+        POSTGRES_HOST: z.string(),
+        POSTGRES_USER: z.string(),
+        POSTGRES_PASSWORD: z.string(),
+        POSTGRES_PORT: z.coerce.number(),
+        POSTGRES_DB_MAIN: z.string(),
+        POSTGRES_DB_QUEUE: z.string(),
+        BETTER_AUTH_SECRET: z.string(),
+      }),
+    }),
+    LoggerModule.forRoot(),
+    ResilienceModule.forRoot({
+      defaults: {
+        timeout: '5s',
+      },
+    }),
+    MikroOrmModule.forRoot(config),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        backendFactory: createPostgresBackend,
+        connection: {
+          host: configService.get('POSTGRES_HOST'),
+          port: configService.get('POSTGRES_PORT'),
+          user: configService.get('POSTGRES_USER'),
+          password: configService.get('POSTGRES_PASSWORD'),
+          database: configService.get('POSTGRES_DB_QUEUE'),
+          migrate: true,
+        },
+        defaultJobOptions: {
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+})
+export class InfraModule {}

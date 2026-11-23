@@ -30,6 +30,7 @@ import { Enclosures } from '../entities/Enclosures.js';
 import { Feeds } from '../entities/Feeds.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
+import { FeedJob } from '../feedsworker/feeds.consumer.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { FeedOut } from './dto/feedOut.zod.js';
 import { type NewFeed } from './dto/newFeed.zod.js';
@@ -38,7 +39,6 @@ import {
   DEFAULT_FETCH_INTERVAL_MINUTES,
   permanentFailureFetchAt,
 } from './feed-cadence.js';
-import { FeedJob } from './feeds.consumer.js';
 import {
   cleanRaw,
   createOpml,

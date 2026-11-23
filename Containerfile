@@ -1,7 +1,8 @@
-FROM node:24-slim AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
-RUN corepack enable
+COPY --from=ghcr.io/pnpm/pnpm:12-alpine /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 FROM base AS build
 COPY . /usr/src/app
@@ -14,4 +15,4 @@ FROM base AS api
 COPY --from=build /prod/api /prod/api
 WORKDIR /prod/api
 EXPOSE 4000
-CMD [ "node", "/prod/api/dist/index.js" ]
+CMD [ "node", "/prod/api/dist/main.js" ]
