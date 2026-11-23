@@ -12,6 +12,7 @@ export type FeedJob =
   | { type: 'import'; url: string; folderName?: string; userId: string };
 
 const CIRCUIT_BREAKER_RETRY_MS = 60_000;
+const SHUTDOWN_ABORT = new Error('Feed worker is shutting down');
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message || error.name : String(error);
@@ -23,11 +24,37 @@ function errorText(error: unknown): string {
   removeOnFail: { age: 7 * 24 * 3600, count: 5000 },
 })
 export class FeedsConsumer extends WorkerHost {
+  private readonly inflight = new Set<AbortController>();
+  private shuttingDown = false;
+
   constructor(private readonly feedService: FeedsService) {
     super();
   }
 
   private readonly logger = new Logger(FeedsConsumer.name);
+
+  @OnWorkerEvent('closing')
+  onClosing() {
+    this.shuttingDown = true;
+    for (const controller of this.inflight) {
+      controller.abort(SHUTDOWN_ABORT);
+    }
+  }
+
+  private async withAbort<T>(
+    run: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    const controller = new AbortController();
+    // `process` can start after `closing` fired; fail it immediately.
+    if (this.shuttingDown) controller.abort(SHUTDOWN_ABORT);
+
+    this.inflight.add(controller);
+    try {
+      return await run(controller.signal);
+    } finally {
+      this.inflight.delete(controller);
+    }
+  }
 
   async process(job: Job<FeedJob>) {
     switch (job.data.type) {
@@ -35,63 +62,65 @@ export class FeedsConsumer extends WorkerHost {
         return await this.feedService.dispatchDueFeeds();
       }
       case 'fetch': {
-        try {
-          const controller = new AbortController();
-          await this.feedService.extractArticlesFromFeed(
-            job.data.feedId,
-            controller.signal,
-          );
-          break;
-        } catch (error: unknown) {
-          const circuitOpen = error instanceof CircuitOpenError;
-          const permanent = isPermanentFeedError(error);
-          const message = errorText(error);
+        const { feedId } = job.data;
 
-          if (circuitOpen) {
-            this.logger.warn(
-              `host breaker open — deferring feed ${job.data.feedId}`,
-            );
-          }
-
+        return await this.withAbort(async (signal) => {
           try {
-            await this.feedService.addFeedError(job.data.feedId, message, {
-              permanent,
-              retryAfterMs: circuitOpen ? CIRCUIT_BREAKER_RETRY_MS : undefined,
-            });
-          } catch (recordError) {
-            this.logger.error(
-              `Could not record error for feed ${job.data.feedId}`,
-              recordError,
-            );
-          }
+            await this.feedService.extractArticlesFromFeed(feedId, signal);
+          } catch (error: unknown) {
+            if (signal.aborted) throw error;
 
-          if (permanent) {
-            throw new UnrecoverableError(message);
+            const circuitOpen = error instanceof CircuitOpenError;
+            const permanent = isPermanentFeedError(error);
+            const message = errorText(error);
+
+            if (circuitOpen) {
+              this.logger.warn(`host breaker open — deferring feed ${feedId}`);
+            }
+
+            try {
+              await this.feedService.addFeedError(feedId, message, {
+                permanent,
+                retryAfterMs: circuitOpen
+                  ? CIRCUIT_BREAKER_RETRY_MS
+                  : undefined,
+              });
+            } catch (recordError) {
+              this.logger.error(
+                `Could not record error for feed ${feedId}`,
+                recordError,
+              );
+            }
+
+            if (permanent) {
+              throw new UnrecoverableError(message);
+            }
+            throw error;
           }
-          throw error;
-        }
+        });
       }
       case 'import': {
-        try {
-          const controller = new AbortController();
-          return await this.feedService.newFeed(
-            {
-              url: job.data.url,
-              folderName: job.data.folderName,
-            },
-            job.data.userId,
-            controller.signal,
-            { allowExistingSubscription: true },
-          );
-        } catch (error: unknown) {
-          if (isPermanentFeedError(error)) {
-            throw new UnrecoverableError(errorText(error));
+        const { url, folderName, userId } = job.data;
+
+        return await this.withAbort(async (signal) => {
+          try {
+            return await this.feedService.newFeed(
+              { url, folderName },
+              userId,
+              signal,
+              { allowExistingSubscription: true },
+            );
+          } catch (error: unknown) {
+            if (signal.aborted) throw error;
+            if (isPermanentFeedError(error)) {
+              throw new UnrecoverableError(errorText(error));
+            }
+            throw error;
           }
-          throw error;
-        }
+        });
       }
       default: {
-        break;
+        return undefined;
       }
     }
   }

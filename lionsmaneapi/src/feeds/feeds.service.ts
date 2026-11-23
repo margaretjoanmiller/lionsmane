@@ -51,6 +51,8 @@ import {
 } from './feeds.utils.js';
 
 const DISPATCH_BATCH_SIZE = 100;
+const DISPATCH_MAX_BATCHES = 5;
+const DISPATCH_BACKLOG_LIMIT = 1_000;
 const FEED_CLAIM_LEASE_MS = 15 * 60_000;
 const ARTICLE_INSERT_BATCH_SIZE = 500;
 
@@ -89,7 +91,48 @@ export class FeedsService implements OnModuleInit {
   @CreateRequestContext()
   async dispatchDueFeeds(now = new Date()): Promise<number> {
     const claimUntil = new Date(now.getTime() + FEED_CLAIM_LEASE_MS);
-    const claimed = await this.em.transactional(async (em) => {
+    let dispatched = 0;
+
+    for (let batch = 0; batch < DISPATCH_MAX_BATCHES; batch += 1) {
+      // Jobs that wait longer than the claim lease would let a later tick
+      // claim the same feeds again, so stop once the queue is backed up.
+      if (batch > 0 && (await this.queueBacklog()) >= DISPATCH_BACKLOG_LIMIT) {
+        break;
+      }
+
+      const claimed = await this.claimDueFeeds(now, claimUntil);
+      if (claimed.length === 0) break;
+
+      try {
+        await this.feedQueue.addBulk(
+          claimed.map(({ id, scheduledFor }) => ({
+            name: 'fetch',
+            data: { type: 'fetch', feedId: id },
+            opts: {
+              jobId: `fetch-${id}-${scheduledFor}`,
+              attempts: 1,
+            },
+          })),
+        );
+      } catch (error) {
+        await this.releaseClaims(claimUntil, claimed).catch((releaseError) => {
+          this.logger.error('Could not release claimed feeds', releaseError);
+        });
+        throw error;
+      }
+
+      dispatched += claimed.length;
+      if (claimed.length < DISPATCH_BATCH_SIZE) break;
+    }
+
+    return dispatched;
+  }
+
+  private async claimDueFeeds(
+    now: Date,
+    claimUntil: Date,
+  ): Promise<Array<ClaimedFeed>> {
+    return await this.em.transactional(async (em) => {
       const dueFeeds = await em.find(
         Feeds,
         {
@@ -104,49 +147,50 @@ export class FeedsService implements OnModuleInit {
         },
       );
 
-      const scheduledFeeds = dueFeeds.map(({ id, nextFetchAt }) => ({
-        id,
-        scheduled_for: String(nextFetchAt.getTime()),
-      }));
+      if (dueFeeds.length === 0) return [];
 
-      if (dueFeeds.length > 0) {
-        await em.nativeUpdate(
-          Feeds,
-          { id: { $in: dueFeeds.map(({ id }) => id) } },
-          { nextFetchAt: claimUntil },
-        );
-      }
-
-      return scheduledFeeds;
-    });
-
-    if (claimed.length === 0) return 0;
-
-    try {
-      await this.feedQueue.addBulk(
-        claimed.map(({ id, scheduled_for }) => ({
-          name: 'fetch',
-          data: { type: 'fetch', feedId: id },
-          opts: {
-            jobId: `fetch:${id}:${scheduled_for}`,
-            attempts: 1,
-          },
-        })),
+      await em.nativeUpdate(
+        Feeds,
+        { id: { $in: dueFeeds.map(({ id }) => id) } },
+        { nextFetchAt: claimUntil },
       );
-      return claimed.length;
-    } catch (error) {
-      await Promise.all(
-        claimed.map(({ id, scheduled_for }) =>
-          this.feedRepo.nativeUpdate(
-            { id, nextFetchAt: claimUntil },
-            { nextFetchAt: new Date(Number(scheduled_for)) },
-          ),
-        ),
-      ).catch((releaseError) => {
-        this.logger.error('Could not release claimed feeds', releaseError);
-      });
-      throw error;
-    }
+
+      return dueFeeds.map(({ id, nextFetchAt }) => ({
+        id,
+        scheduledFor: nextFetchAt.getTime(),
+      }));
+    });
+  }
+
+  private async releaseClaims(
+    claimUntil: Date,
+    claims: Array<ClaimedFeed>,
+  ): Promise<void> {
+    if (claims.length === 0) return;
+
+    const values = claims.map(() => '(?::uuid, ?::timestamp)').join(', ');
+    const params = claims.flatMap(({ id, scheduledFor }) => [
+      id,
+      new Date(scheduledFor),
+    ]);
+
+    await this.em.getConnection().execute(
+      `update "feeds" as f
+          set "next_fetch_at" = v."next_fetch_at"
+         from (values ${values}) as v("id", "next_fetch_at")
+        where f."id" = v."id"
+          and f."next_fetch_at" = ?::timestamp`,
+      [...params, claimUntil],
+    );
+  }
+
+  private async queueBacklog(): Promise<number> {
+    const counts = await this.feedQueue.getJobCounts(
+      'waiting',
+      'active',
+      'delayed',
+    );
+    return Object.values(counts).reduce((sum, count) => sum + (count ?? 0), 0);
   }
 
   @CreateRequestContext()
@@ -225,9 +269,6 @@ export class FeedsService implements OnModuleInit {
       existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]),
     );
 
-    // Articles that are not in the database yet. They are inserted natively
-    // below, so the database arbitrates identity: a concurrent fetch of the
-    // same feed turns into `on conflict do nothing` instead of an error.
     const pending: Array<PendingArticle> = [];
     const pendingByHash = new Map<string, PendingArticle>();
     const pendingByUrl = new Map<string, PendingArticle>();
@@ -744,6 +785,12 @@ function sameDate(
 interface PendingArticle {
   row: RequiredEntityData<Articles>;
   enclosures: Array<ParsedEnclosure>;
+}
+
+interface ClaimedFeed {
+  id: string;
+  /** The pre-claim nextFetchAt: restores exactly, and keys the job id. */
+  scheduledFor: number;
 }
 
 function articleChanges(incoming: ParsedItem['article']) {
