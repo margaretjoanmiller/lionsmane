@@ -97,8 +97,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
                   },
                 },
                 body: {
-                  isStarred: article.isStarred || false,
-                  isRead: true,
+                  isRead: true
                 },
               })
             }

@@ -4,1211 +4,1195 @@
  */
 
 export interface paths {
-  '/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppController_getHello"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['AppController_getHello'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/feeds': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/feeds/opml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeedsController_downloadOpml"];
+        put?: never;
+        post: operations["FeedsController_uploadOpml"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['FeedsController_getFeeds'];
-    put?: never;
-    post: operations['FeedsController_newFeed'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/feeds/discover': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/feeds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeedsController_getFeeds"];
+        put?: never;
+        post: operations["FeedsController_newFeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post: operations['FeedsController_discoverFeed'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/feeds/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/feeds/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FeedsController_discoverFeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['FeedsController_getFeed'];
-    put?: never;
-    post?: never;
-    delete: operations['FeedsController_deleteFeed'];
-    options?: never;
-    head?: never;
-    patch: operations['FeedsController_updateFeed'];
-    trace?: never;
-  };
-  '/feeds/opml': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/feeds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeedsController_getFeed"];
+        put?: never;
+        post?: never;
+        delete: operations["FeedsController_deleteFeed"];
+        options?: never;
+        head?: never;
+        patch: operations["FeedsController_updateFeed"];
+        trace?: never;
     };
-    get: operations['FeedsController_downloadOpml'];
-    put?: never;
-    post: operations['FeedsController_uploadOpml'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/articles': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ArticlesController_getArticles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['ArticlesController_getArticles'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/articles/search': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/articles/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ArticlesController_searchArticles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['ArticlesController_searchArticles'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/articles/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/articles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ArticlesController_getArticle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ArticlesController_updateArticle"];
+        trace?: never;
     };
-    get: operations['ArticlesController_getArticle'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch: operations['ArticlesController_updateArticle'];
-    trace?: never;
-  };
-  '/folders': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FoldersController_getFolders"];
+        put?: never;
+        post: operations["FoldersController_newFolder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['FoldersController_getFolders'];
-    put?: never;
-    post: operations['FoldersController_newFolder'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/folders/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/folders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FoldersController_getFolder"];
+        put?: never;
+        post?: never;
+        delete: operations["FoldersController_deleteFolder"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get: operations['FoldersController_getFolder'];
-    put?: never;
-    post?: never;
-    delete: operations['FoldersController_deleteFolder'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: never;
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    schemas: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  AppController_getHello: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    AppController_getHello: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
+    FeedsController_downloadOpml: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  FeedsController_getFeeds: {
-    parameters: {
-      query?: {
-        /** @description Display orphaned feeds or feeds in folders */
-        foldered?: boolean;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    FeedsController_uploadOpml: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Feeds */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    FeedsController_getFeeds: {
+        parameters: {
+            query?: {
+                /** @description Display orphaned feeds or feeds in folders */
+                foldered?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title?: string | null;
-            subtitle?: string | null;
-            /** Format: uri */
-            url: string;
-            siteUrl?: string | null;
-            etagHeader?: string | null;
-            lastModifiedHeader?: string | null;
-            parsingErrorMessage?: string | null;
-            parsingErrorCount?: number | null;
-            userAgent?: string | null;
-            /** @default false */
-            crawler: boolean | null;
-            /** Format: date-time */
-            lastChecked?: string | null;
-            /** Format: date-time */
-            updated?: string | null;
-            categories?: string[] | null;
-            itunes?: {
-              duration?: number;
-              image?: string;
-              explicit?: boolean;
-              title?: string;
-              episode?: number;
-              season?: number;
-              episodeType?: string;
-              block?: boolean;
-            } | null;
-            youtube?: {
-              channelId?: string;
-              videoId?: string;
-            } | null;
-            icon?: string | null;
-            unreadCount?: number;
-          }[];
+        requestBody?: never;
+        responses: {
+            /** @description Feeds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title?: string | null;
+                        subtitle?: string | null;
+                        /** Format: uri */
+                        url: string;
+                        siteUrl?: string | null;
+                        etagHeader?: string | null;
+                        lastModifiedHeader?: string | null;
+                        parsingErrorMessage?: string | null;
+                        parsingErrorCount?: number | null;
+                        userAgent?: string | null;
+                        /** @default false */
+                        crawler: boolean | null;
+                        /** Format: date-time */
+                        lastChecked?: string | null;
+                        /** Format: date-time */
+                        updated?: string | null;
+                        categories?: string[] | null;
+                        itunes?: {
+                            duration?: number;
+                            image?: string;
+                            explicit?: boolean;
+                            title?: string;
+                            episode?: number;
+                            season?: number;
+                            episodeType?: string;
+                            block?: boolean;
+                        } | null;
+                        youtube?: {
+                            channelId?: string;
+                            videoId?: string;
+                        } | null;
+                        icon?: string | null;
+                        unreadCount?: number;
+                    }[];
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  FeedsController_newFeed: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uri */
-          url: string;
-          folderName?: string | null;
+    FeedsController_newFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-    };
-    responses: {
-      /** @description New feed */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title?: string | null;
-            subtitle?: string | null;
-            /** Format: uri */
-            url: string;
-            siteUrl?: string | null;
-            etagHeader?: string | null;
-            lastModifiedHeader?: string | null;
-            parsingErrorMessage?: string | null;
-            parsingErrorCount?: number | null;
-            userAgent?: string | null;
-            /** @default false */
-            crawler: boolean | null;
-            /** Format: date-time */
-            lastChecked?: string | null;
-            /** Format: date-time */
-            updated?: string | null;
-            categories?: string[] | null;
-            itunes?: {
-              duration?: number;
-              image?: string;
-              explicit?: boolean;
-              title?: string;
-              episode?: number;
-              season?: number;
-              episodeType?: string;
-              block?: boolean;
-            } | null;
-            youtube?: {
-              channelId?: string;
-              videoId?: string;
-            } | null;
-            icon?: string | null;
-            unreadCount?: number;
-          };
-        };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FeedsController_discoverFeed: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uri */
-          url: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Discover feeds from url */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            format: string;
-            title: string | null;
-            /** Format: uri */
-            url: string;
-          }[];
-        };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FeedsController_getFeed: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Get feed */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title?: string | null;
-            subtitle?: string | null;
-            /** Format: uri */
-            url: string;
-            siteUrl?: string | null;
-            etagHeader?: string | null;
-            lastModifiedHeader?: string | null;
-            parsingErrorMessage?: string | null;
-            parsingErrorCount?: number | null;
-            userAgent?: string | null;
-            /** @default false */
-            crawler: boolean | null;
-            /** Format: date-time */
-            lastChecked?: string | null;
-            /** Format: date-time */
-            updated?: string | null;
-            categories?: string[] | null;
-            itunes?: {
-              duration?: number;
-              image?: string;
-              explicit?: boolean;
-              title?: string;
-              episode?: number;
-              season?: number;
-              episodeType?: string;
-              block?: boolean;
-            } | null;
-            youtube?: {
-              channelId?: string;
-              videoId?: string;
-            } | null;
-            icon?: string | null;
-            unreadCount?: number;
-          };
-        };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FeedsController_deleteFeed: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FeedsController_updateFeed: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          folderName: string | null;
-        };
-      };
-    };
-    responses: {
-      /** @description Update feed */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FeedsController_downloadOpml: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FeedsController_uploadOpml: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ArticlesController_getArticles: {
-    parameters: {
-      query?: {
-        cursor?: string;
-        feedId?: string;
-        folderId?: string;
-        status?: 'read' | 'unread' | 'starred';
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Articles */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            articles: {
-              /** Format: uuid */
-              id: string;
-              title?: string | null;
-              /** Format: uri */
-              url?: string | null;
-              feedTitle: string;
-              isRead?: boolean | null;
-              isStarred?: boolean | null;
-              isHidden?: boolean | null;
-              isBlurred?: boolean | null;
-              contentWarning?: string[] | null;
-              hash?: string | null;
-              description?: string | null;
-              rawContent?: string | null;
-              readableHtml?: string | null;
-              readableText?: string | null;
-              fullArticleHtml?: string | null;
-              fullArticleText?: string | null;
-              keywords?: string[] | null;
-              /** Format: date-time */
-              published?: string | null;
-              /** Format: date-time */
-              updated?: string | null;
-              categories?: string[] | null;
-              authors?: string[] | null;
-              /** Format: uri */
-              image?: string | null;
-              imageAlt?: string | null;
-              media?:
-                | {
+        requestBody: {
+            content: {
+                "application/json": {
                     /** Format: uri */
-                    url?: string | null;
-                    fileSize?: number | null;
-                    type?: string | null;
-                    medium?: string | null;
-                    isDefault?: boolean | null;
-                    expression?: string | null;
-                    bitrate?: number | null;
-                    framerate?: number | null;
-                    samplingrate?: number | null;
-                    channels?: number | null;
-                    duration?: number | null;
-                    height?: number | null;
-                    width?: number | null;
-                    lang?: string | null;
-                  }[]
-                | null;
-              enclosuresCollection: {
-                /** Format: uri */
-                url: string;
-                mimeType?: string | null;
-                size?: number | null;
-              }[];
-              itunes?: {
-                duration?: number | null;
-                /** Format: uri */
-                image?: string | null;
-                explicit?: boolean | null;
-                author?: string | null;
-                title?: string | null;
-                episode?: number | null;
-                season?: number | null;
-                episodeType?: string | null;
-                block?: boolean | null;
-                summary?: string | null;
-                subtitle?: string | null;
-                keywords?: string[] | null;
-              } | null;
-              youtube?: {
-                videoId?: string | null;
-                channelId?: string | null;
-              } | null;
-            }[];
-            cursor: string | null;
-          };
+                    url: string;
+                    folderName?: string | null;
+                };
+            };
         };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description New feed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title?: string | null;
+                        subtitle?: string | null;
+                        /** Format: uri */
+                        url: string;
+                        siteUrl?: string | null;
+                        etagHeader?: string | null;
+                        lastModifiedHeader?: string | null;
+                        parsingErrorMessage?: string | null;
+                        parsingErrorCount?: number | null;
+                        userAgent?: string | null;
+                        /** @default false */
+                        crawler: boolean | null;
+                        /** Format: date-time */
+                        lastChecked?: string | null;
+                        /** Format: date-time */
+                        updated?: string | null;
+                        categories?: string[] | null;
+                        itunes?: {
+                            duration?: number;
+                            image?: string;
+                            explicit?: boolean;
+                            title?: string;
+                            episode?: number;
+                            season?: number;
+                            episodeType?: string;
+                            block?: boolean;
+                        } | null;
+                        youtube?: {
+                            channelId?: string;
+                            videoId?: string;
+                        } | null;
+                        icon?: string | null;
+                        unreadCount?: number;
+                    };
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  ArticlesController_searchArticles: {
-    parameters: {
-      query: {
-        q: string;
-        cursor?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Articles search */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    FeedsController_discoverFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          'application/json': {
-            articles: {
-              /** Format: uuid */
-              id: string;
-              title?: string | null;
-              /** Format: uri */
-              url?: string | null;
-              feedTitle: string;
-              isRead?: boolean | null;
-              isStarred?: boolean | null;
-              isHidden?: boolean | null;
-              isBlurred?: boolean | null;
-              contentWarning?: string[] | null;
-              hash?: string | null;
-              description?: string | null;
-              rawContent?: string | null;
-              readableHtml?: string | null;
-              readableText?: string | null;
-              fullArticleHtml?: string | null;
-              fullArticleText?: string | null;
-              keywords?: string[] | null;
-              /** Format: date-time */
-              published?: string | null;
-              /** Format: date-time */
-              updated?: string | null;
-              categories?: string[] | null;
-              authors?: string[] | null;
-              /** Format: uri */
-              image?: string | null;
-              imageAlt?: string | null;
-              media?:
-                | {
+        requestBody: {
+            content: {
+                "application/json": {
                     /** Format: uri */
-                    url?: string | null;
-                    fileSize?: number | null;
-                    type?: string | null;
-                    medium?: string | null;
-                    isDefault?: boolean | null;
-                    expression?: string | null;
-                    bitrate?: number | null;
-                    framerate?: number | null;
-                    samplingrate?: number | null;
-                    channels?: number | null;
-                    duration?: number | null;
-                    height?: number | null;
-                    width?: number | null;
-                    lang?: string | null;
-                  }[]
-                | null;
-              enclosuresCollection: {
-                /** Format: uri */
-                url: string;
-                mimeType?: string | null;
-                size?: number | null;
-              }[];
-              itunes?: {
-                duration?: number | null;
-                /** Format: uri */
-                image?: string | null;
-                explicit?: boolean | null;
-                author?: string | null;
-                title?: string | null;
-                episode?: number | null;
-                season?: number | null;
-                episodeType?: string | null;
-                block?: boolean | null;
-                summary?: string | null;
-                subtitle?: string | null;
-                keywords?: string[] | null;
-              } | null;
-              youtube?: {
-                videoId?: string | null;
-                channelId?: string | null;
-              } | null;
-            }[];
-            cursor: string | null;
-          };
+                    url: string;
+                };
+            };
         };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Discover feeds from url */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        format: string;
+                        title: string | null;
+                        url: string;
+                    }[];
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  ArticlesController_getArticle: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
+    FeedsController_getFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Get feed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title?: string | null;
+                        subtitle?: string | null;
+                        /** Format: uri */
+                        url: string;
+                        siteUrl?: string | null;
+                        etagHeader?: string | null;
+                        lastModifiedHeader?: string | null;
+                        parsingErrorMessage?: string | null;
+                        parsingErrorCount?: number | null;
+                        userAgent?: string | null;
+                        /** @default false */
+                        crawler: boolean | null;
+                        /** Format: date-time */
+                        lastChecked?: string | null;
+                        /** Format: date-time */
+                        updated?: string | null;
+                        categories?: string[] | null;
+                        itunes?: {
+                            duration?: number;
+                            image?: string;
+                            explicit?: boolean;
+                            title?: string;
+                            episode?: number;
+                            season?: number;
+                            episodeType?: string;
+                            block?: boolean;
+                        } | null;
+                        youtube?: {
+                            channelId?: string;
+                            videoId?: string;
+                        } | null;
+                        icon?: string | null;
+                        unreadCount?: number;
+                    };
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Article */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    FeedsController_deleteFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            title?: string | null;
-            /** Format: uri */
-            url?: string | null;
-            feedTitle: string;
-            isRead?: boolean | null;
-            isStarred?: boolean | null;
-            isHidden?: boolean | null;
-            isBlurred?: boolean | null;
-            contentWarning?: string[] | null;
-            hash?: string | null;
-            description?: string | null;
-            rawContent?: string | null;
-            readableHtml?: string | null;
-            readableText?: string | null;
-            fullArticleHtml?: string | null;
-            fullArticleText?: string | null;
-            keywords?: string[] | null;
-            /** Format: date-time */
-            published?: string | null;
-            /** Format: date-time */
-            updated?: string | null;
-            categories?: string[] | null;
-            authors?: string[] | null;
-            /** Format: uri */
-            image?: string | null;
-            imageAlt?: string | null;
-            media?:
-              | {
-                  /** Format: uri */
-                  url?: string | null;
-                  fileSize?: number | null;
-                  type?: string | null;
-                  medium?: string | null;
-                  isDefault?: boolean | null;
-                  expression?: string | null;
-                  bitrate?: number | null;
-                  framerate?: number | null;
-                  samplingrate?: number | null;
-                  channels?: number | null;
-                  duration?: number | null;
-                  height?: number | null;
-                  width?: number | null;
-                  lang?: string | null;
-                }[]
-              | null;
-            enclosuresCollection: {
-              /** Format: uri */
-              url: string;
-              mimeType?: string | null;
-              size?: number | null;
-            }[];
-            itunes?: {
-              duration?: number | null;
-              /** Format: uri */
-              image?: string | null;
-              explicit?: boolean | null;
-              author?: string | null;
-              title?: string | null;
-              episode?: number | null;
-              season?: number | null;
-              episodeType?: string | null;
-              block?: boolean | null;
-              summary?: string | null;
-              subtitle?: string | null;
-              keywords?: string[] | null;
-            } | null;
-            youtube?: {
-              videoId?: string | null;
-              channelId?: string | null;
-            } | null;
-          };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  ArticlesController_updateArticle: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
+    FeedsController_updateFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    folderName: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Update feed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody: {
-      content: {
-        'application/json': {
-          isStarred?: boolean;
-          isRead?: boolean;
+    ArticlesController_getArticles: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                feedId?: string;
+                folderId?: string;
+                status?: "read" | "unread" | "starred";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
+        requestBody?: never;
+        responses: {
+            /** @description Articles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        articles: {
+                            /** Format: uuid */
+                            id: string;
+                            title?: string | null;
+                            /** Format: uri */
+                            url?: string | null;
+                            feedTitle: string;
+                            isRead?: boolean | null;
+                            isStarred?: boolean | null;
+                            isHidden?: boolean | null;
+                            isBlurred?: boolean | null;
+                            contentWarning?: string[] | null;
+                            hash?: string | null;
+                            description?: string | null;
+                            rawContent?: string | null;
+                            readableHtml?: string | null;
+                            readableText?: string | null;
+                            fullArticleHtml?: string | null;
+                            fullArticleText?: string | null;
+                            keywords?: string[] | null;
+                            /** Format: date-time */
+                            published?: string | null;
+                            /** Format: date-time */
+                            updated?: string | null;
+                            categories?: string[] | null;
+                            authors?: string[] | null;
+                            image?: string | null;
+                            imageAlt?: string | null;
+                            media?: {
+                                url?: string | null;
+                                fileSize?: number | null;
+                                type?: string | null;
+                                medium?: string | null;
+                                isDefault?: boolean | null;
+                                expression?: string | null;
+                                bitrate?: number | null;
+                                framerate?: number | null;
+                                samplingrate?: number | null;
+                                channels?: number | null;
+                                duration?: number | null;
+                                height?: number | null;
+                                width?: number | null;
+                                lang?: string | null;
+                            }[] | null;
+                            enclosuresCollection: {
+                                url: string;
+                                mimeType?: string | null;
+                                size?: number | null;
+                            }[];
+                            itunes?: {
+                                duration?: number | null;
+                                /** Format: uri */
+                                image?: string | null;
+                                explicit?: boolean | null;
+                                author?: string | null;
+                                title?: string | null;
+                                episode?: number | null;
+                                season?: number | null;
+                                episodeType?: string | null;
+                                block?: boolean | null;
+                                summary?: string | null;
+                                subtitle?: string | null;
+                                keywords?: string[] | null;
+                            } | null;
+                            youtube?: {
+                                videoId?: string | null;
+                                channelId?: string | null;
+                            } | null;
+                        }[];
+                        cursor: string | null;
+                    };
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
+    ArticlesController_searchArticles: {
+        parameters: {
+            query: {
+                q: string;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Articles search */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        articles: {
+                            /** Format: uuid */
+                            id: string;
+                            title?: string | null;
+                            /** Format: uri */
+                            url?: string | null;
+                            feedTitle: string;
+                            isRead?: boolean | null;
+                            isStarred?: boolean | null;
+                            isHidden?: boolean | null;
+                            isBlurred?: boolean | null;
+                            contentWarning?: string[] | null;
+                            hash?: string | null;
+                            description?: string | null;
+                            rawContent?: string | null;
+                            readableHtml?: string | null;
+                            readableText?: string | null;
+                            fullArticleHtml?: string | null;
+                            fullArticleText?: string | null;
+                            keywords?: string[] | null;
+                            /** Format: date-time */
+                            published?: string | null;
+                            /** Format: date-time */
+                            updated?: string | null;
+                            categories?: string[] | null;
+                            authors?: string[] | null;
+                            image?: string | null;
+                            imageAlt?: string | null;
+                            media?: {
+                                url?: string | null;
+                                fileSize?: number | null;
+                                type?: string | null;
+                                medium?: string | null;
+                                isDefault?: boolean | null;
+                                expression?: string | null;
+                                bitrate?: number | null;
+                                framerate?: number | null;
+                                samplingrate?: number | null;
+                                channels?: number | null;
+                                duration?: number | null;
+                                height?: number | null;
+                                width?: number | null;
+                                lang?: string | null;
+                            }[] | null;
+                            enclosuresCollection: {
+                                url: string;
+                                mimeType?: string | null;
+                                size?: number | null;
+                            }[];
+                            itunes?: {
+                                duration?: number | null;
+                                /** Format: uri */
+                                image?: string | null;
+                                explicit?: boolean | null;
+                                author?: string | null;
+                                title?: string | null;
+                                episode?: number | null;
+                                season?: number | null;
+                                episodeType?: string | null;
+                                block?: boolean | null;
+                                summary?: string | null;
+                                subtitle?: string | null;
+                                keywords?: string[] | null;
+                            } | null;
+                            youtube?: {
+                                videoId?: string | null;
+                                channelId?: string | null;
+                            } | null;
+                        }[];
+                        cursor: string | null;
+                    };
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  FoldersController_getFolders: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    ArticlesController_getArticle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Article */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title?: string | null;
+                        /** Format: uri */
+                        url?: string | null;
+                        feedTitle: string;
+                        isRead?: boolean | null;
+                        isStarred?: boolean | null;
+                        isHidden?: boolean | null;
+                        isBlurred?: boolean | null;
+                        contentWarning?: string[] | null;
+                        hash?: string | null;
+                        description?: string | null;
+                        rawContent?: string | null;
+                        readableHtml?: string | null;
+                        readableText?: string | null;
+                        fullArticleHtml?: string | null;
+                        fullArticleText?: string | null;
+                        keywords?: string[] | null;
+                        /** Format: date-time */
+                        published?: string | null;
+                        /** Format: date-time */
+                        updated?: string | null;
+                        categories?: string[] | null;
+                        authors?: string[] | null;
+                        image?: string | null;
+                        imageAlt?: string | null;
+                        media?: {
+                            url?: string | null;
+                            fileSize?: number | null;
+                            type?: string | null;
+                            medium?: string | null;
+                            isDefault?: boolean | null;
+                            expression?: string | null;
+                            bitrate?: number | null;
+                            framerate?: number | null;
+                            samplingrate?: number | null;
+                            channels?: number | null;
+                            duration?: number | null;
+                            height?: number | null;
+                            width?: number | null;
+                            lang?: string | null;
+                        }[] | null;
+                        enclosuresCollection: {
+                            url: string;
+                            mimeType?: string | null;
+                            size?: number | null;
+                        }[];
+                        itunes?: {
+                            duration?: number | null;
+                            /** Format: uri */
+                            image?: string | null;
+                            explicit?: boolean | null;
+                            author?: string | null;
+                            title?: string | null;
+                            episode?: number | null;
+                            season?: number | null;
+                            episodeType?: string | null;
+                            block?: boolean | null;
+                            summary?: string | null;
+                            subtitle?: string | null;
+                            keywords?: string[] | null;
+                        } | null;
+                        youtube?: {
+                            videoId?: string | null;
+                            channelId?: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Folder list */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    ArticlesController_updateArticle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            feeds: {
-              /** Format: uuid */
-              id: string;
-              title?: string | null;
-              subtitle?: string | null;
-              /** Format: uri */
-              url: string;
-              siteUrl?: string | null;
-              etagHeader?: string | null;
-              lastModifiedHeader?: string | null;
-              parsingErrorMessage?: string | null;
-              parsingErrorCount?: number | null;
-              userAgent?: string | null;
-              /** @default false */
-              crawler: boolean | null;
-              /** Format: date-time */
-              lastChecked?: string | null;
-              /** Format: date-time */
-              updated?: string | null;
-              categories?: string[] | null;
-              itunes?: {
-                duration?: number;
-                image?: string;
-                explicit?: boolean;
-                title?: string;
-                episode?: number;
-                season?: number;
-                episodeType?: string;
-                block?: boolean;
-              } | null;
-              youtube?: {
-                channelId?: string;
-                videoId?: string;
-              } | null;
-              icon?: string | null;
-              unreadCount?: number;
-            }[];
-          }[];
+        requestBody: {
+            content: {
+                "application/json": {
+                    isStarred?: boolean;
+                    isRead?: boolean;
+                };
+            };
         };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  FoldersController_newFolder: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    FoldersController_getFolders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Folder list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        feeds: {
+                            /** Format: uuid */
+                            id: string;
+                            title?: string | null;
+                            subtitle?: string | null;
+                            /** Format: uri */
+                            url: string;
+                            siteUrl?: string | null;
+                            etagHeader?: string | null;
+                            lastModifiedHeader?: string | null;
+                            parsingErrorMessage?: string | null;
+                            parsingErrorCount?: number | null;
+                            userAgent?: string | null;
+                            /** @default false */
+                            crawler: boolean | null;
+                            /** Format: date-time */
+                            lastChecked?: string | null;
+                            /** Format: date-time */
+                            updated?: string | null;
+                            categories?: string[] | null;
+                            itunes?: {
+                                duration?: number;
+                                image?: string;
+                                explicit?: boolean;
+                                title?: string;
+                                episode?: number;
+                                season?: number;
+                                episodeType?: string;
+                                block?: boolean;
+                            } | null;
+                            youtube?: {
+                                channelId?: string;
+                                videoId?: string;
+                            } | null;
+                            icon?: string | null;
+                            unreadCount?: number;
+                        }[];
+                    }[];
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody: {
-      content: {
-        'application/json': {
-          name: string;
-          feedIds: string[];
+    FoldersController_newFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    feedIds: string[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
+    FoldersController_getFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
         };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Folder */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        feeds: {
+                            /** Format: uuid */
+                            id: string;
+                            title?: string | null;
+                            subtitle?: string | null;
+                            /** Format: uri */
+                            url: string;
+                            siteUrl?: string | null;
+                            etagHeader?: string | null;
+                            lastModifiedHeader?: string | null;
+                            parsingErrorMessage?: string | null;
+                            parsingErrorCount?: number | null;
+                            userAgent?: string | null;
+                            /** @default false */
+                            crawler: boolean | null;
+                            /** Format: date-time */
+                            lastChecked?: string | null;
+                            /** Format: date-time */
+                            updated?: string | null;
+                            categories?: string[] | null;
+                            itunes?: {
+                                duration?: number;
+                                image?: string;
+                                explicit?: boolean;
+                                title?: string;
+                                episode?: number;
+                                season?: number;
+                                episodeType?: string;
+                                block?: boolean;
+                            } | null;
+                            youtube?: {
+                                channelId?: string;
+                                videoId?: string;
+                            } | null;
+                            icon?: string | null;
+                            unreadCount?: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
     };
-  };
-  FoldersController_getFolder: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
+    FoldersController_deleteFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Folder */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            feeds: {
-              /** Format: uuid */
-              id: string;
-              title?: string | null;
-              subtitle?: string | null;
-              /** Format: uri */
-              url: string;
-              siteUrl?: string | null;
-              etagHeader?: string | null;
-              lastModifiedHeader?: string | null;
-              parsingErrorMessage?: string | null;
-              parsingErrorCount?: number | null;
-              userAgent?: string | null;
-              /** @default false */
-              crawler: boolean | null;
-              /** Format: date-time */
-              lastChecked?: string | null;
-              /** Format: date-time */
-              updated?: string | null;
-              categories?: string[] | null;
-              itunes?: {
-                duration?: number;
-                image?: string;
-                explicit?: boolean;
-                title?: string;
-                episode?: number;
-                season?: number;
-                episodeType?: string;
-                block?: boolean;
-              } | null;
-              youtube?: {
-                channelId?: string;
-                videoId?: string;
-              } | null;
-              icon?: string | null;
-              unreadCount?: number;
-            }[];
-          };
-        };
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FoldersController_deleteFolder: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized error */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Internal server error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
 }

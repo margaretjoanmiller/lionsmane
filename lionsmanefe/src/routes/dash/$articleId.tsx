@@ -37,8 +37,7 @@ function ArticlePage() {
         path: { id: data.id },
       },
       body: {
-        isRead: false,
-        isStarred: data.isStarred || false,
+        isRead: false
       },
     });
   }
@@ -50,7 +49,6 @@ function ArticlePage() {
       },
       body: {
         isRead: true,
-        isStarred: data.isStarred || false,
       },
     });
   }
