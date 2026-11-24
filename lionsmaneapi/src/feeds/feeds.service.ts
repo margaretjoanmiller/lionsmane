@@ -785,7 +785,6 @@ interface PendingArticle {
 
 interface ClaimedFeed {
   id: string;
-  /** The pre-claim nextFetchAt: restores exactly, and keys the job id. */
   scheduledFor: number;
 }
 
