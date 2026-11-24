@@ -433,7 +433,7 @@ export class FeedsService implements OnModuleInit {
       nextFetchAt: calculateNextFetchAt(
         DEFAULT_FETCH_INTERVAL_MINUTES,
         0,
-        new Date(),
+        checkedAt,
       ),
     });
 
