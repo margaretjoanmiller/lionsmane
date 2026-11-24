@@ -5,7 +5,6 @@ import { Module } from '@nestjs/common';
 import { Articles } from '../entities/Articles.js';
 import { Feeds } from '../entities/Feeds.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
-import { FeedsConsumer } from '../feedsworker/feeds.consumer.js';
 import { FetcherModule } from '../fetcher/fetcher.module.js';
 import { FeedDiscoverService } from './feed-discover.service.js';
 import { FeedsController } from './feeds.controller.js';

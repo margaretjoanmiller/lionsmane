@@ -18,7 +18,7 @@ import {
   YtNs,
 } from 'feedsmith';
 import { JSDOM } from 'jsdom';
-import { clamp, concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
+import { concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
 import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
 import { match, P } from 'ts-pattern';
 import { Merge } from 'type-fest';

@@ -55,6 +55,7 @@ const DISPATCH_MAX_BATCHES = 5;
 const DISPATCH_BACKLOG_LIMIT = 1_000;
 const FEED_CLAIM_LEASE_MS = 15 * 60_000;
 const ARTICLE_INSERT_BATCH_SIZE = 500;
+const IMPORT_CUTOFF_MONTHS = 3;
 
 @Injectable()
 export class FeedsService implements OnModuleInit {
@@ -420,8 +421,12 @@ export class FeedsService implements OnModuleInit {
 
     const cats: string[] = parsedFeed.categories ?? [];
 
+    const checkedAt = new Date();
+    const cutoff = subMonths(checkedAt, IMPORT_CUTOFF_MONTHS);
+
     const newFeed = this.feedRepo.create({
       ...parsedFeed,
+      lastChecked: checkedAt,
       categories: cats,
       etagHeader: etag ?? null,
       lastModifiedHeader: lastModified ?? null,
@@ -459,13 +464,7 @@ export class FeedsService implements OnModuleInit {
     );
 
     try {
-      const articles = parseArticlesFromXml(
-        feedXmlText,
-        newFeed.lastChecked,
-        newFeed.id,
-      );
-
-      newFeed.lastChecked = new Date();
+      const articles = parseArticlesFromXml(feedXmlText, cutoff, newFeed.id);
 
       await this.persistArticles(articles, newFeed.id);
     } catch (error) {
@@ -843,7 +842,6 @@ function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL) {
     subtitle: feed.subtitle?.value,
     url: url.toString(),
     siteUrl: feed.links?.at(0)?.href || url.origin,
-    lastChecked: subMonths(new Date(), 3),
     updated: feed.updated,
     categories: feed.categories?.map((c) => c.label).filter(isDefined) || [],
     itunes: feed.itunes,
@@ -856,7 +854,6 @@ function parseRssFeed(feed: RssFeed.Feed<Date>, url: URL) {
     title: feed.title || url.toString(),
     url: url.toString(),
     siteUrl: feed.link || url.origin,
-    lastChecked: subMonths(new Date(), 3),
     categories: feed.categories?.map((c) => c.name).filter(isPresent) || [],
     itunes: feed.itunes,
     youtube: null,
@@ -867,7 +864,6 @@ function parseJsonFeed(feed: JsonFeed.Feed<Date>, url: URL) {
     title: feed.title || url.toString(),
     url: url.toString(),
     siteUrl: feed.home_page_url || url.origin,
-    lastChecked: subMonths(new Date(), 3),
     categories: [],
     favicon: feed.icon,
     itunes: null,
@@ -879,7 +875,6 @@ function parseRdfFeed(feed: RdfFeed.Feed<Date>, url: URL) {
     title: feed.title || url.toString(),
     url: url.toString(),
     siteUrl: feed.link || url.origin,
-    lastChecked: subMonths(new Date(), 3),
     categories: [],
     itunes: null,
     youtube: null,
