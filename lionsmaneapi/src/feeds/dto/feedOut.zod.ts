@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+export const initialImportStatusSchema = z.enum([
+  'completed',
+  'failed',
+  'skipped',
+]);
+
+export type InitialImportStatus = z.infer<typeof initialImportStatusSchema>;
+
 export const feedSchema = z.object({
   id: z.uuidv7(),
   title: z.string().nullish(),
@@ -35,6 +43,7 @@ export const feedSchema = z.object({
     .nullish(),
   icon: z.string().nullish(),
   unreadCount: z.int().nonnegative().optional(),
+  initialImportStatus: initialImportStatusSchema.optional(),
 });
 
 export type FeedOut = z.infer<typeof feedSchema>;

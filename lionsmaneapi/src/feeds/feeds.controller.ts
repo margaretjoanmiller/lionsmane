@@ -37,14 +37,14 @@ import { FeedOut, feedSchema } from './dto/feedOut.zod.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
 import { FeedDiscoverService } from './feed-discover.service.js';
-import { FeedsService } from './feeds.service.js';
+import { FeedSubscriptionService } from './feed-subscription.service.js';
 import { MAX_OPML_BYTES } from './feeds.utils.js';
 
 @UseInterceptors(StandardSchemaSerializerInterceptor)
 @Controller('feeds')
 export class FeedsController {
   constructor(
-    private readonly feedService: FeedsService,
+    private readonly subscriptionService: FeedSubscriptionService,
     private readonly discoverService: FeedDiscoverService,
   ) {}
 
@@ -62,7 +62,7 @@ export class FeedsController {
     )
     file: UploadedMultipartFile,
   ) {
-    return this.feedService.importOpml(
+    return this.subscriptionService.importOpml(
       session.user.id,
       file.buffer!.toString()!,
     );
@@ -70,7 +70,7 @@ export class FeedsController {
 
   @Get('opml')
   async downloadOpml(@Session() session: SessionObject) {
-    const buffer = await this.feedService.buildOpml(session.user.id);
+    const buffer = await this.subscriptionService.buildOpml(session.user.id);
     return new StreamableFile(buffer, {
       type: 'text/x-opml',
       disposition: 'attachment; filename="export.opml"',
@@ -96,7 +96,9 @@ export class FeedsController {
       | boolean
       | undefined,
   ): Promise<Array<FeedOut>> {
-    return this.feedService.getSubscriptions(session.user.id, { foldered });
+    return this.subscriptionService.getSubscriptions(session.user.id, {
+      foldered,
+    });
   }
 
   @Post('discover')
@@ -124,7 +126,11 @@ export class FeedsController {
     @Session() session: SessionObject,
     @Signal() signal: AbortSignal,
   ): Promise<FeedOut> {
-    return await this.feedService.newFeed(body, session.user.id, signal);
+    return await this.subscriptionService.subscribe(
+      body,
+      session.user.id,
+      signal,
+    );
   }
 
   @Get(':id')
@@ -138,7 +144,7 @@ export class FeedsController {
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
   ) {
-    return this.feedService.getSubscription(id, session.user.id);
+    return this.subscriptionService.getSubscription(id, session.user.id);
   }
 
   @Patch(':id')
@@ -152,7 +158,11 @@ export class FeedsController {
     @Param('id', { schema: z.uuidv7() }) id: string,
     @Body({ schema: updateFeedSchema }) body: UpdateFeed,
   ) {
-    return this.feedService.updateFeed(id, session.user.id, body.folderName);
+    return this.subscriptionService.updateFeed(
+      id,
+      session.user.id,
+      body.folderName,
+    );
   }
 
   @Delete(':id')
@@ -160,6 +170,6 @@ export class FeedsController {
     @Session() session: SessionObject,
     @Param('id', { schema: z.uuidv7() }) id: string,
   ) {
-    return this.feedService.deleteSubscription(id, session.user.id);
+    return this.subscriptionService.deleteSubscription(id, session.user.id);
   }
 }

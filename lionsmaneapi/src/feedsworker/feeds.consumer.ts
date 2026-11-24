@@ -2,7 +2,9 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { CircuitOpenError } from '@nestjs/resilience';
 import { Job, UnrecoverableError } from 'bullmq';
-import { FeedsService } from '../feeds/feeds.service.js';
+import { FeedDispatchService } from '../feeds/feed-dispatch.service.js';
+import { FeedIngestionService } from '../feeds/feed-ingest.service.js';
+import { FeedSubscriptionService } from '../feeds/feed-subscription.service.js';
 import { isPermanentFeedError } from '../fetcher/fetcher.utils.js';
 
 export type FeedJob =
@@ -26,7 +28,11 @@ export class FeedsConsumer extends WorkerHost {
   private readonly inflight = new Set<AbortController>();
   private shuttingDown = false;
 
-  constructor(private readonly feedService: FeedsService) {
+  constructor(
+    private readonly subscriptionService: FeedSubscriptionService,
+    private readonly ingestionService: FeedIngestionService,
+    private readonly dispatchService: FeedDispatchService,
+  ) {
     super();
   }
 
@@ -58,14 +64,14 @@ export class FeedsConsumer extends WorkerHost {
   async process(job: Job<FeedJob>) {
     switch (job.data.type) {
       case 'dispatch': {
-        return await this.feedService.dispatchDueFeeds();
+        return await this.dispatchService.dispatchDueFeeds();
       }
       case 'fetch': {
         const { feedId } = job.data;
 
         return await this.withAbort(async (signal) => {
           try {
-            await this.feedService.extractArticlesFromFeed(feedId, signal);
+            await this.ingestionService.refreshFeed(feedId, signal);
           } catch (error: unknown) {
             if (signal.aborted) throw error;
 
@@ -78,7 +84,7 @@ export class FeedsConsumer extends WorkerHost {
             }
 
             try {
-              await this.feedService.addFeedError(feedId, message, {
+              await this.ingestionService.addFeedError(feedId, message, {
                 permanent,
                 retryAfterMs: circuitOpen
                   ? CIRCUIT_BREAKER_RETRY_MS
@@ -103,7 +109,7 @@ export class FeedsConsumer extends WorkerHost {
 
         return await this.withAbort(async (signal) => {
           try {
-            return await this.feedService.newFeed(
+            return await this.subscriptionService.subscribe(
               { url, folderName },
               userId,
               signal,

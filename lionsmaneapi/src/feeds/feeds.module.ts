@@ -6,9 +6,12 @@ import { Articles } from '../entities/Articles.js';
 import { Feeds } from '../entities/Feeds.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import { FetcherModule } from '../fetcher/fetcher.module.js';
+import { ArticleReconciliationService } from './article-reconciliation.service.js';
 import { FeedDiscoverService } from './feed-discover.service.js';
+import { FeedDispatchService } from './feed-dispatch.service.js';
+import { FeedIngestionService } from './feed-ingest.service.js';
+import { FeedSubscriptionService } from './feed-subscription.service.js';
 import { FeedsController } from './feeds.controller.js';
-import { FeedsService } from './feeds.service.js';
 
 @Module({
   imports: [
@@ -25,8 +28,14 @@ import { FeedsService } from './feeds.service.js';
       },
     }),
   ],
-  providers: [FeedsService, FeedDiscoverService],
+  providers: [
+    ArticleReconciliationService,
+    FeedIngestionService,
+    FeedDispatchService,
+    FeedSubscriptionService,
+    FeedDiscoverService,
+  ],
   controllers: [FeedsController],
-  exports: [FeedsService],
+  exports: [FeedIngestionService, FeedDispatchService, FeedSubscriptionService],
 })
 export class FeedsModule {}
