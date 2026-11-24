@@ -1,4 +1,4 @@
-import { LockMode } from '@mikro-orm/core';
+import { LockMode, MikroORM } from '@mikro-orm/core';
 import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -8,6 +8,7 @@ import pMap from 'p-map';
 
 import { Feeds } from '../entities/Feeds.js';
 import type { FeedJob } from '../feedsworker/feeds.consumer.js';
+import { KyDatabase, kyselyPluginOptions } from '../mikro-orm.config.js';
 
 const DISPATCH_BATCH_SIZE = 100;
 const DISPATCH_MAX_BATCHES = 5;
@@ -124,20 +125,34 @@ export class FeedDispatchService implements OnModuleInit {
   ): Promise<void> {
     if (claims.length === 0) return;
 
-    const values = claims.map(() => '(?::uuid, ?::timestamp)').join(', ');
-    const params = claims.flatMap(({ id, scheduledFor }) => [
-      id,
-      new Date(scheduledFor),
-    ]);
+    const kysely = this.em.getKysely<KyDatabase>(kyselyPluginOptions);
 
-    await this.em.getConnection().execute(
-      `update "feeds" as f
-          set "next_fetch_at" = v."next_fetch_at"
-         from (values ${values}) as v("id", "next_fetch_at")
-        where f."id" = v."id"
-          and f."next_fetch_at" = ?::timestamp`,
-      [...params, claimUntil],
-    );
+    const [firstClaim, ...restClaims] = claims;
+    if (!firstClaim) return;
+
+    await kysely
+      .updateTable('Feeds')
+      .set((eb) => {
+        let caseBuilder = eb
+          .case('id')
+          .when(firstClaim.id)
+          .then(new Date(firstClaim.scheduledFor));
+
+        for (const { id, scheduledFor } of restClaims) {
+          caseBuilder = caseBuilder.when(id).then(new Date(scheduledFor));
+        }
+
+        return {
+          nextFetchAt: caseBuilder.else(eb.ref('nextFetchAt')).end(),
+        };
+      })
+      .where(
+        'id',
+        'in',
+        claims.map(({ id }) => id),
+      )
+      .where('nextFetchAt', '=', claimUntil)
+      .execute();
   }
 
   private async queueBacklog(): Promise<number> {

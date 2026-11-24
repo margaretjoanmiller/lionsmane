@@ -1,14 +1,12 @@
 import { Cascade, defineEntity, type InferEntity, p } from '@mikro-orm/core';
 import type { ItunesNs, MediaNs, YtNs } from 'feedsmith';
 
-import { Base } from './Base.js';
 import { Enclosures } from './Enclosures.js';
 import { Feeds } from './Feeds.js';
 import { UserArticleStates } from './UserArticleStates.js';
 
 export const ArticlesSchema = defineEntity({
   name: 'Articles',
-  extends: Base,
   properties: {
     id: p.uuid().defaultRaw(`uuidv7()`).primary(),
     title: p.text().nullable(),

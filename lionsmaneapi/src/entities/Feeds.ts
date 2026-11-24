@@ -3,12 +3,10 @@ import type { ItunesNs, YtNs } from 'feedsmith';
 
 import { DEFAULT_FETCH_INTERVAL_MINUTES } from '../feeds/feed-cadence.js';
 import { Articles } from './Articles.js';
-import { Base } from './Base.js';
 import { Subscriptions } from './Subscriptions.js';
 
 export const FeedsSchema = defineEntity({
   name: 'Feeds',
-  extends: Base,
   properties: {
     id: p.uuid().defaultRaw(`uuidv7()`).primary(),
     title: p.text(),

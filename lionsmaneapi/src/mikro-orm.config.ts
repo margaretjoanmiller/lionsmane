@@ -1,9 +1,13 @@
 import 'dotenv/config';
 import { Migrator } from '@mikro-orm/migrations';
-import { defineConfig } from '@mikro-orm/postgresql';
+import {
+  defineConfig,
+  InferKyselyDB,
+  InferKyselyTable,
+} from '@mikro-orm/postgresql';
 
-import { AppliedRules } from './entities/AppliedRules.js';
-import { Articles } from './entities/Articles.js';
+import { AppliedRules, AppliedRulesSchema } from './entities/AppliedRules.js';
+import { Articles, ArticlesSchema } from './entities/Articles.js';
 import { Account } from './entities/auth/account.js';
 import { Apikey } from './entities/auth/apikey.js';
 import { Jwks } from './entities/auth/jwks.js';
@@ -19,12 +23,18 @@ import { Session } from './entities/auth/session.js';
 import { TwoFactor } from './entities/auth/two-factor.js';
 import { User } from './entities/auth/user.js';
 import { Verification } from './entities/auth/verification.js';
-import { Enclosures } from './entities/Enclosures.js';
-import { Feeds } from './entities/Feeds.js';
-import { Folders } from './entities/Folders.js';
-import { Subscriptions } from './entities/Subscriptions.js';
-import { UserArticleStates } from './entities/UserArticleStates.js';
-import { UserFilters } from './entities/UserFilters.js';
+import { Enclosures, EnclosuresSchema } from './entities/Enclosures.js';
+import { Feeds, FeedsSchema } from './entities/Feeds.js';
+import { Folders, FoldersSchema } from './entities/Folders.js';
+import {
+  Subscriptions,
+  SubscriptionsSchema,
+} from './entities/Subscriptions.js';
+import {
+  UserArticleStates,
+  UserArticleStatesSchema,
+} from './entities/UserArticleStates.js';
+import { UserFilters, UserFiltersSchema } from './entities/UserFilters.js';
 
 export default defineConfig({
   multipleStatements: true,
@@ -54,14 +64,47 @@ export default defineConfig({
     UserArticleStates,
     UserFilters,
   ],
-  host: process.env.POSTGRES_HOST || 'localhost',
-  user: process.env.POSTGRES_USER || 'lion',
-  password: process.env.POSTGRES_PASSWORD || 'pipgandalf',
+  host: process.env.POSTGRES_HOST,
+  user: process.env.POSTGRES_USER,
+  password: process.env.POSTGRES_PASSWORD,
   port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
-  dbName: process.env.POSTGRES_DB_MAIN || 'lion',
+  dbName: process.env.POSTGRES_DB_MAIN,
   debug: process.env.NODE_ENV !== 'production',
   migrations: {
     path: 'dist/migrations',
     pathTs: 'src/migrations',
   },
 });
+
+export const kyselyPluginOptions = {
+  tableNamingStrategy: 'entity',
+  columnNamingStrategy: 'property', // <-- see #2 below!
+  convertValues: true,
+} as const;
+
+export type KyDatabase = InferKyselyDB<
+  | typeof User
+  | typeof Session
+  | typeof Account
+  | typeof Verification
+  | typeof Apikey
+  | typeof Jwks
+  | typeof OauthClient
+  | typeof OauthClientAssertion
+  | typeof OauthConsent
+  | typeof OauthRefreshToken
+  | typeof OauthAccessToken
+  | typeof OauthResource
+  | typeof OauthClientResource
+  | typeof Passkey
+  | typeof TwoFactor
+  | typeof FeedsSchema
+  | typeof ArticlesSchema
+  | typeof AppliedRulesSchema
+  | typeof EnclosuresSchema
+  | typeof FoldersSchema
+  | typeof SubscriptionsSchema
+  | typeof UserArticleStatesSchema
+  | typeof UserFiltersSchema,
+  typeof kyselyPluginOptions
+>;
