@@ -2,105 +2,80 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import { parseFeed } from 'feedsmith';
 import pMap from 'p-map';
+import { unique } from 'remeda';
 import { isPresent } from 'ts-extras';
 
 import { FetcherService } from '../fetcher/fetcher.service.js';
+import type { DiscoverOut } from './dto/discover.zod.js';
+
+const ALTERNATE_FEED_MIME_TYPES = new Set([
+  'application/rss+xml',
+  'application/atom+xml',
+  'application/feed+json',
+  'application/rdf+xml',
+]);
+
+function extractDiscoveredFeed(raw: string, url: string): DiscoverOut | null {
+  try {
+    const { format, feed } = parseFeed(raw, {
+      parseDateFn: () => new Date(),
+    });
+    const title =
+      feed.title instanceof Object
+        ? feed.title.value || null
+        : feed.title || null;
+
+    return {
+      format,
+      url,
+      title,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function extractAlternateFeedUrls(html: string, baseUrl: URL): string[] {
+  const $ = cheerio.load(html);
+  const discovered: string[] = [];
+
+  $('link').each((_index, element) => {
+    const rel = $(element)
+      .attr('rel')
+      ?.toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!rel?.includes('alternate')) {
+      return;
+    }
+
+    const type = $(element).attr('type')?.split(';')[0]?.trim().toLowerCase();
+    if (!type || !ALTERNATE_FEED_MIME_TYPES.has(type)) {
+      return;
+    }
+
+    const href = $(element).attr('href')?.trim();
+    if (!href) {
+      return;
+    }
+
+    try {
+      discovered.push(new URL(href, baseUrl).toString());
+    } catch {
+      return;
+    }
+  });
+
+  return unique(discovered);
+}
 
 @Injectable()
 export class FeedDiscoverService {
-  constructor(private fetcher: FetcherService) {}
+  constructor(private readonly fetcher: FetcherService) {}
 
   private readonly logger = new Logger(FeedDiscoverService.name);
 
-  private async findFeed(url: URL, signal: AbortSignal): Promise<URL[]> {
-    if (url.pathname === '/feed' || url.pathname.endsWith('.xml')) {
-      const urlString = url.toString();
-      const cleanUrl = urlString.endsWith('/')
-        ? urlString.slice(0, -1)
-        : urlString;
-      return [new URL(cleanUrl)];
-    }
-    // get html body
-    const resp = await this.fetcher.safeFetch(url.toString(), signal);
-
-    if (!resp) {
-      throw new BadRequestException('Failed to fetch the URL');
-    }
-
-    // test base
-    let allFeeds: URL[] = [];
-
-    try {
-      const { feed } = parseFeed(resp.text, {
-        parseDateFn: () => new Date(),
-      });
-      this.logger.debug('Found feed', feed.title);
-      allFeeds.push(url);
-    } catch {
-      if (resp.text !== null) {
-        // get from meta tag
-        const $ = cheerio.load(resp.text);
-        const $link = $('link');
-
-        $link.each((_index, element) => {
-          const type = $(element).attr('type');
-          if (
-            type === 'application/rss+xml' ||
-            type === 'application/atom+xml'
-          ) {
-            const href = $(element).attr('href');
-            if (!href) {
-              return;
-            }
-            try {
-              const feedUrl = new URL(href);
-              allFeeds.push(feedUrl);
-            } catch {
-              try {
-                const mergeUrl = new URL(`https://${url.hostname}${href}`);
-                allFeeds.push(mergeUrl);
-              } catch (error) {
-                this.logger.error('Error in finding url', error);
-                return;
-              }
-            }
-          }
-        });
-      }
-    }
-    if (allFeeds.length > 0) return allFeeds;
-
-    // test common feed endpoints
-
-    const commonEndpoints = [
-      `https://${url.host}/feed`,
-      `https://${url.host}/feed.xml`,
-      `https://${url.host}/feed.atom`,
-      `https://${url.host}/index.rss`,
-      `https://${url.host}/index.xml`,
-      `https://${url.host}/rss`,
-      `https://${url.host}/rss/feed.xml`,
-      `https://${url.host}/atom.xml`,
-    ];
-
-    allFeeds = [];
-    for (const endpoint of commonEndpoints) {
-      try {
-        const resp = await this.fetcher.safeFetch(endpoint, signal);
-        if (resp) {
-          allFeeds.push(new URL(endpoint));
-        }
-      } catch (error) {
-        this.logger.debug(`Error fetching: ${endpoint}`, error);
-      }
-    }
-    if (allFeeds.length > 0) {
-      return allFeeds;
-    }
-    throw new BadRequestException('This url does not contain any feeds');
-  }
-
-  async discover(url: string, signal: AbortSignal) {
+  async discover(url: string, signal: AbortSignal): Promise<DiscoverOut[]> {
     try {
       let urlToSearch: URL;
       if (URL.canParse(url)) {
@@ -110,37 +85,43 @@ export class FeedDiscoverService {
       } else {
         throw new BadRequestException('Invalid URL');
       }
-      const feedsRaw = (await this.findFeed(urlToSearch, signal)).map((f) =>
-        f.toString(),
+
+      const targetUrl = urlToSearch.toString();
+      const resp = await this.fetcher.safeFetch(targetUrl, signal);
+
+      const directFeed = extractDiscoveredFeed(resp.text, targetUrl);
+      if (directFeed) {
+        return [directFeed];
+      }
+
+      const alternateUrls = extractAlternateFeedUrls(resp.text, urlToSearch);
+      if (alternateUrls.length === 0) {
+        throw new BadRequestException('This url does not contain any feeds');
+      }
+
+      const feeds = await pMap(
+        alternateUrls,
+        async (feedUrl) => {
+          try {
+            const data = await this.fetcher.safeFetch(feedUrl, signal);
+            return extractDiscoveredFeed(data.text, feedUrl);
+          } catch (error) {
+            this.logger.debug(
+              `Error fetching alternate feed: ${feedUrl}`,
+              error,
+            );
+            return null;
+          }
+        },
+        { concurrency: 2 },
       );
 
-      const mapper = async (f: string) => {
-        const data = await this.fetcher.safeFetch(f, signal);
-        try {
-          const { format, feed } = parseFeed(data.text);
+      const validFeeds = feeds.filter(isPresent);
+      if (validFeeds.length === 0) {
+        throw new BadRequestException('This url does not contain any feeds');
+      }
 
-          if (feed.title instanceof Object) {
-            return {
-              format,
-              url: f,
-              title: feed.title.value || null,
-            };
-          }
-          return {
-            format,
-            url: f,
-            title: feed.title || null,
-          };
-        } catch {
-          return null;
-        }
-      };
-
-      const feeds = await pMap(feedsRaw, mapper, {
-        concurrency: 2,
-      });
-
-      return feeds.filter(isPresent);
+      return validFeeds;
     } catch (error) {
       this.logger.error('Invalid URL or URL contains no feeds', error);
       throw new BadRequestException('Invalid URL or URL contains no feeds', {

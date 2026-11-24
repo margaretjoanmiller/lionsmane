@@ -219,12 +219,8 @@ export class FeedsService implements OnModuleInit {
       return;
     }
 
-    if (feedXml.etag) {
-      feed.etagHeader = feedXml.etag;
-    }
-    if (feedXml.lastModified) {
-      feed.lastModifiedHeader = feedXml.lastModified;
-    }
+    feed.etagHeader = feedXml.etag ?? null;
+    feed.lastModifiedHeader = feedXml.lastModified ?? null;
 
     const articles = parseArticlesFromXml(feedXml.text, null, feed.id);
 
