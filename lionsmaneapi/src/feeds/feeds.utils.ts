@@ -391,25 +391,3 @@ export function createOpml(feeds: { title: string; url: string }[]) {
   });
   return xml.toString();
 }
-
-interface Bounds {
-  baseMs: number;
-  minMs: number;
-  maxMs: number;
-}
-
-export function nextIntervalMs(
-  { baseMs, minMs, maxMs }: Bounds,
-  consecutiveFailures: number,
-  hintMs: number | null,
-  random: () => number = Math.random,
-): number {
-  const preferred = hintMs ?? baseMs;
-  const backedOff =
-    consecutiveFailures === 0
-      ? preferred
-      : preferred * 2 ** consecutiveFailures;
-  const bounded = clamp(backedOff, { min: minMs, max: maxMs });
-  const jitter = 0.9 + random() * 0.2; // ±10%, spreads retries out
-  return Math.round(bounded * jitter);
-}
