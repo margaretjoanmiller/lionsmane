@@ -34,6 +34,17 @@ export interface GetArticlesOptions {
   cursor: string | undefined;
 }
 
+const ARTICLE_LIST_FIELDS = {
+  populate: ['enclosuresCollection', 'articleStates', 'feedId'],
+  exclude: [
+    'fullArticleHtml',
+    'fullArticleText',
+    'readableHtml',
+    'readableText',
+    'rawContent',
+  ],
+} as const;
+
 @Injectable()
 export class ArticlesService {
   constructor(
@@ -128,21 +139,11 @@ export class ArticlesService {
           },
         },
       },
-      populate: [
-        'feedId.subscriptions',
-        'enclosuresCollection',
-        'articleStates',
-      ],
       first: 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
-      exclude: [
-        'fullArticleHtml',
-        'fullArticleText',
-        'readableHtml',
-        'readableText',
-        'rawContent',
-      ],
+      populate: ARTICLE_LIST_FIELDS.populate,
+      exclude: ARTICLE_LIST_FIELDS.exclude,
     });
     return {
       articles: search.items.map((a) => this.toArticleOut(a, userId)),
@@ -160,14 +161,8 @@ export class ArticlesService {
       first: 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
-      populate: ['enclosuresCollection', 'articleStates', 'feedId'],
-      exclude: [
-        'fullArticleHtml',
-        'fullArticleText',
-        'readableHtml',
-        'readableText',
-        'rawContent',
-      ],
+      populate: ARTICLE_LIST_FIELDS.populate,
+      exclude: ARTICLE_LIST_FIELDS.exclude,
     });
 
     return {
