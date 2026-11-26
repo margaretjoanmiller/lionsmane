@@ -254,7 +254,7 @@ export class FeedSubscriptionService {
       .leftJoin('a.articleStates', 'uas', { 'uas.userId': userId })
       .where({
         'a.feedId': { $in: feedIds },
-        $or: [{ 'uas.isRead': { $ne: true } }, { 'uas.articleId': null }],
+        $or: [{ 'uas.isRead': false }, { 'uas.isRead': null }],
       })
       .groupBy('a.feedId')
       .execute<Array<{ feedId: string; unread: number }>>('all');
