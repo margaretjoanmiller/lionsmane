@@ -179,16 +179,26 @@ export class ArticlesService {
 
     let feedFilter: FilterQuery<Articles>;
     if (feedId) {
-      const feedIds = await this.getFeedsForUser(userId);
-      if (!feedIds.includes(feedId)) {
+      const subscriptionCount = await this.subscriptionRepo.count({
+        user: userId,
+        feed: feedId,
+      });
+
+      if (subscriptionCount === 0) {
         throw new NotFoundException('Feed not found or subscribed to');
       }
+
       feedFilter = { feedId };
     } else if (folderId) {
-      const folderIds = await this.getFoldersForUser(userId);
-      if (!folderIds.includes(folderId)) {
+      const folderCount = await this.em.count(Folders, {
+        id: folderId,
+        userId,
+      });
+
+      if (folderCount === 0) {
         throw new NotFoundException('Folder not found');
       }
+
       feedFilter = { feedId: { subscriptions: { user: userId, folderId } } };
     } else {
       feedFilter = { feedId: { subscriptions: { user: userId } } };
@@ -233,7 +243,7 @@ export class ArticlesService {
     userId: string,
     updateBody: UpdateArticle,
   ) {
-    const article = await this.articleRepo.findOneOrFail({
+    const articleCount = await this.articleRepo.count({
       id: articleId,
       feedId: {
         subscriptions: {
@@ -242,12 +252,16 @@ export class ArticlesService {
       },
     });
 
+    if (articleCount === 0) {
+      throw new NotFoundException('Article not found');
+    }
+
     const changes = pickBy(updateBody, isDefined);
 
     await this.em.upsert(
       UserArticleStates,
       {
-        articleId: article,
+        articleId: articleId,
         userId,
         ...changes,
       },
