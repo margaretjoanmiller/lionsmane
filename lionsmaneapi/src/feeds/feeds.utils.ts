@@ -334,7 +334,7 @@ export function resolveHash(
 export function serializeFeed(sub: Loaded<Subscriptions, 'feed'>): FeedOut {
   return {
     ...wrap(sub.feed).toObject(['subscriptions']),
-    lastChecked: sub.feed.lastChecked.toISOString(),
+    lastChecked: sub.feed.lastChecked?.toISOString(),
     updated: sub.feed.updated?.toISOString(),
   };
 }

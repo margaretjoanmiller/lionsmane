@@ -28,14 +28,10 @@ export class FoldersService {
       populate: ['subscriptionsCollection.feed'],
     });
 
-    return folders.map((f) => {
-      const { subscriptionsCollection, ...folder } = f;
-
-      return {
-        ...wrap(folder).toObject(),
-        feeds: subscriptionsCollection.map((s) => serializeFeed(s)),
-      };
-    });
+    return folders.map((f) => ({
+      ...wrap(f).toObject(),
+      feeds: f.subscriptionsCollection.map((s) => serializeFeed(s)),
+    }));
   }
 
   async getFolder(id: string, userId: string): Promise<FolderOut> {

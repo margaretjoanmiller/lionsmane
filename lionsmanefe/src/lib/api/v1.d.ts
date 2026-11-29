@@ -323,6 +323,8 @@ export interface operations {
                         } | null;
                         icon?: string | null;
                         unreadCount?: number;
+                        /** @enum {string} */
+                        initialImportStatus?: "completed" | "failed" | "skipped";
                     }[];
                 };
             };
@@ -401,6 +403,8 @@ export interface operations {
                         } | null;
                         icon?: string | null;
                         unreadCount?: number;
+                        /** @enum {string} */
+                        initialImportStatus?: "completed" | "failed" | "skipped";
                     };
                 };
             };
@@ -518,6 +522,8 @@ export interface operations {
                         } | null;
                         icon?: string | null;
                         unreadCount?: number;
+                        /** @enum {string} */
+                        initialImportStatus?: "completed" | "failed" | "skipped";
                     };
                 };
             };
@@ -1027,6 +1033,8 @@ export interface operations {
                             } | null;
                             icon?: string | null;
                             unreadCount?: number;
+                            /** @enum {string} */
+                            initialImportStatus?: "completed" | "failed" | "skipped";
                         }[];
                     }[];
                 };
@@ -1142,6 +1150,8 @@ export interface operations {
                             } | null;
                             icon?: string | null;
                             unreadCount?: number;
+                            /** @enum {string} */
+                            initialImportStatus?: "completed" | "failed" | "skipped";
                         }[];
                     };
                 };

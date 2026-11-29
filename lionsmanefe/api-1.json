@@ -202,6 +202,14 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 9007199254740991
+                      },
+                      "initialImportStatus": {
+                        "type": "string",
+                        "enum": [
+                          "completed",
+                          "failed",
+                          "skipped"
+                        ]
                       }
                     },
                     "required": [
@@ -379,6 +387,14 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "initialImportStatus": {
+                      "type": "string",
+                      "enum": [
+                        "completed",
+                        "failed",
+                        "skipped"
+                      ]
                     }
                   },
                   "required": [
@@ -611,6 +627,14 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "initialImportStatus": {
+                      "type": "string",
+                      "enum": [
+                        "completed",
+                        "failed",
+                        "skipped"
+                      ]
                     }
                   },
                   "required": [
@@ -1944,6 +1968,14 @@
                               "type": "integer",
                               "minimum": 0,
                               "maximum": 9007199254740991
+                            },
+                            "initialImportStatus": {
+                              "type": "string",
+                              "enum": [
+                                "completed",
+                                "failed",
+                                "skipped"
+                              ]
                             }
                           },
                           "required": [
@@ -2179,6 +2211,14 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "initialImportStatus": {
+                            "type": "string",
+                            "enum": [
+                              "completed",
+                              "failed",
+                              "skipped"
+                            ]
                           }
                         },
                         "required": [
