@@ -27,7 +27,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
-    "@a77ay/better-auth-mikro-orm": "^0.1.1",
+    "@a77ay/better-auth-mikro-orm": "^0.2.0",
     "@better-auth/api-key": "^1.7.26",
     "@better-auth/core": "^1.7.26",
     "@better-auth/oauth-provider": "^1.7.26",
@@ -35,7 +35,7 @@
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
     "@fastify/multipart": "^10.1.9",
-    "@fastify/static": "^10.1.12",
+    "@fastify/static": "^11.0.0",
     "@mikro-orm/core": "^7.2.10",
     "@mikro-orm/decorators": "^7.2.10",
     "@mikro-orm/migrations": "^7.2.10",
@@ -82,8 +82,8 @@
     "zod-openapi": "^6.0.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@fast-check/vitest": "^0.5.0",
+    "@biomejs/biome": "2.6.9",
+    "@fast-check/vitest": "^0.6.0",
     "@mikro-orm/cli": "^7.2.10",
     "@nestjs/cli": "^12.0.13",
     "@nestjs/mau": "^0.2.9",
