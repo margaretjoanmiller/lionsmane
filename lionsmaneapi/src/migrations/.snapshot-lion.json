@@ -5477,7 +5477,18 @@
       "comment": null
     }
   ],
-  "views": [],
+  "views": [
+    {
+      "name": "feed_unread_counts",
+      "schema": "public",
+      "definition": "select\n  s.\"user_id\" as \"user_id\",\n  a.\"feed_id\" as \"feed_id\",\n  count(*)::int as \"unread_count\"\nfrom \"subscriptions\" s\njoin \"articles\" a on a.\"feed_id\" = s.\"feed_id\"\nleft join \"user_article_states\" uas on uas.\"articleId\" = a.\"id\" and uas.\"userId\" = s.\"user_id\" and uas.\"is_read\" = true\nwhere uas.\"articleId\" is null\ngroup by s.\"user_id\", a.\"feed_id\""
+    },
+    {
+      "name": "user_articles",
+      "schema": "public",
+      "definition": "select\n  a.\"id\" as \"id\",\n  a.\"title\" as \"title\",\n  a.\"url\" as \"url\",\n  a.\"hash\" as \"hash\",\n  a.\"description\" as \"description\",\n  a.\"raw_content\" as \"raw_content\",\n  a.\"readable_html\" as \"readable_html\",\n  a.\"readable_text\" as \"readable_text\",\n  a.\"full_article_html\" as \"full_article_html\",\n  a.\"full_article_text\" as \"full_article_text\",\n  a.\"keywords\" as \"keywords\",\n  a.\"published\" as \"published\",\n  a.\"updated\" as \"updated\",\n  a.\"categories\" as \"categories\",\n  a.\"authors\" as \"authors\",\n  a.\"image\" as \"image\",\n  a.\"image_alt\" as \"image_alt\",\n  a.\"media\" as \"media\",\n  a.\"itunes\" as \"itunes\",\n  a.\"youtube\" as \"youtube\",\n  a.\"feed_id\" as \"feed_id\",\n  f.\"title\" as \"feed_title\",\n  s.\"user_id\" as \"user_id\",\n  s.\"folder_id\" as \"folder_id\",\n  coalesce(uas.\"is_read\", false) as \"is_read\",\n  coalesce(uas.\"is_starred\", false) as \"is_starred\",\n  coalesce(uas.\"is_hidden\", false) as \"is_hidden\",\n  coalesce(uas.\"is_blurred\", false) as \"is_blurred\",\n  uas.\"content_warning\" as \"content_warning\",\n  coalesce((select jsonb_agg(jsonb_build_object('url', e.\"url\", 'mimeType', e.\"mime_type\", 'size', e.\"size\") order by e.\"id\") from \"enclosures\" e where e.\"article_id\" = a.\"id\"), '[]'::jsonb) as \"enclosures\"\nfrom \"articles\" a\njoin \"subscriptions\" s on s.\"feed_id\" = a.\"feed_id\"\njoin \"feeds\" f on f.\"id\" = a.\"feed_id\"\nleft join \"user_article_states\" uas on uas.\"articleId\" = a.\"id\" and uas.\"userId\" = s.\"user_id\""
+    }
+  ],
   "nativeEnums": {
     "filterAction": {
       "name": "filterAction",

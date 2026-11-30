@@ -36,7 +36,7 @@ export class ArticleReconciliationService {
       hashes.length === 0 && urls.length === 0
         ? []
         : await this.articleRepo.find({
-            feedId,
+            feed: feedId,
             $or: [
               ...(hashes.length > 0 ? [{ hash: { $in: hashes } }] : []),
               ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
@@ -88,7 +88,7 @@ export class ArticleReconciliationService {
 
       const cleaned = cleanRaw(incoming);
       const row: RequiredEntityData<Articles> = {
-        feedId,
+        feed: feedId,
         hash: incoming.hash,
         title: incoming.title ?? null,
         url: incoming.url ?? null,
@@ -140,7 +140,7 @@ export class ArticleReconciliationService {
     const inserted = await em
       .createQueryBuilder(Articles)
       .insert(articles.map((a) => a.row))
-      .onConflict(['hash', 'feedId'])
+      .onConflict(['hash', 'feed'])
       .ignore()
       .returning(['id', 'hash'])
       .execute('run');

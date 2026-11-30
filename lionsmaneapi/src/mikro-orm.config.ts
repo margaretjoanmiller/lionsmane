@@ -1,10 +1,6 @@
 import 'dotenv/config';
 import { Migrator } from '@mikro-orm/migrations';
-import {
-  defineConfig,
-  InferKyselyDB,
-  InferKyselyTable,
-} from '@mikro-orm/postgresql';
+import { defineConfig, InferKyselyDB } from '@mikro-orm/postgresql';
 
 import { AppliedRules, AppliedRulesSchema } from './entities/AppliedRules.js';
 import { Articles, ArticlesSchema } from './entities/Articles.js';
@@ -25,6 +21,7 @@ import { User } from './entities/auth/user.js';
 import { Verification } from './entities/auth/verification.js';
 import { Enclosures, EnclosuresSchema } from './entities/Enclosures.js';
 import { Feeds, FeedsSchema } from './entities/Feeds.js';
+import { FeedUnreadCounts } from './entities/FeedUnreadCounts.js';
 import { Folders, FoldersSchema } from './entities/Folders.js';
 import {
   Subscriptions,
@@ -34,6 +31,7 @@ import {
   UserArticleStates,
   UserArticleStatesSchema,
 } from './entities/UserArticleStates.js';
+import { UserArticles } from './entities/UserArticles.js';
 import { UserFilters, UserFiltersSchema } from './entities/UserFilters.js';
 
 export default defineConfig({
@@ -63,6 +61,8 @@ export default defineConfig({
     Subscriptions,
     UserArticleStates,
     UserFilters,
+    FeedUnreadCounts,
+    UserArticles,
   ],
   host: process.env.POSTGRES_HOST,
   user: process.env.POSTGRES_USER,
@@ -78,7 +78,7 @@ export default defineConfig({
 
 export const kyselyPluginOptions = {
   tableNamingStrategy: 'entity',
-  columnNamingStrategy: 'property', // <-- see #2 below!
+  columnNamingStrategy: 'property',
   convertValues: true,
 } as const;
 

@@ -11,8 +11,6 @@ import { NewFolder } from './dto/newFolder.zod.js';
 @Injectable()
 export class FoldersService {
   constructor(
-    // // @InjectRepository(Feeds)
-    // // private readonly feedRepo: EntityRepository<Feeds>,
     @InjectRepository(Subscriptions)
     private readonly subscriptionRepo: EntityRepository<Subscriptions>,
     @InjectRepository(Folders)
@@ -23,7 +21,7 @@ export class FoldersService {
   async getFolders(userId: string): Promise<Array<FolderOut>> {
     const folders = await this.folderRepo.findAll({
       where: {
-        userId,
+        user: userId,
       },
       populate: ['subscriptionsCollection.feed'],
     });
@@ -39,7 +37,7 @@ export class FoldersService {
       await this.folderRepo.findOneOrFail(
         {
           id,
-          userId,
+          user: userId,
         },
         {
           populate: ['subscriptionsCollection.feed'],
@@ -66,7 +64,7 @@ export class FoldersService {
     );
     const newFolder = this.folderRepo.create({
       name: body.name,
-      userId,
+      user: userId,
       subscriptionsCollection: subs,
     });
 
@@ -81,7 +79,7 @@ export class FoldersService {
   async deleteFolder(id: string, userId: string) {
     const folder = await this.folderRepo.findOneOrFail({
       id,
-      userId,
+      user: userId,
     });
 
     folder.subscriptionsCollection.removeAll();
@@ -89,7 +87,7 @@ export class FoldersService {
 
     await this.folderRepo.nativeDelete({
       id,
-      userId,
+      user: userId,
     });
   }
 }

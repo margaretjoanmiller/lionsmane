@@ -3,7 +3,6 @@ import { Readable } from 'node:stream';
 import {
   EntityRepository,
   type FilterQuery,
-  raw,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
 import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
@@ -13,10 +12,9 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { isDefined } from 'ts-extras';
-
-import { Articles } from '../entities/Articles.js';
 import { User } from '../entities/auth/user.js';
 import { Feeds } from '../entities/Feeds.js';
+import { FeedUnreadCounts } from '../entities/FeedUnreadCounts.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import type { FeedJob } from '../feedsworker/feeds.consumer.js';
@@ -144,7 +142,7 @@ export class FeedSubscriptionService {
 
     if (existingSub) {
       if (options.allowExistingSubscription) {
-        if (folderName && !existingSub.folderId) {
+        if (folderName && !existingSub.folder) {
           await this.attachToFolder(existingSub, folderName, user.id);
           await this.em.flush();
         }
@@ -191,15 +189,15 @@ export class FeedSubscriptionService {
       Folders,
       {
         name: folderName,
-        userId,
+        user: userId,
       },
       {
-        onConflictFields: ['name', 'userId'],
+        onConflictFields: ['name', 'user'],
         onConflictAction: 'ignore',
       },
     );
 
-    sub.folderId = folder;
+    sub.folder = folder;
   }
 
   async deleteSubscription(feedId: string, userId: string) {
@@ -215,9 +213,9 @@ export class FeedSubscriptionService {
   ): Promise<Array<FeedOut>> {
     let folderFilter: FilterQuery<Subscriptions> = {};
     if (options?.foldered === false) {
-      folderFilter = { folderId: null };
+      folderFilter = { folder: null };
     } else if (options?.foldered === true) {
-      folderFilter = { folderId: { $ne: null } };
+      folderFilter = { folder: { $ne: null } };
     }
 
     const subs = await this.subscriptionRepo.find(
@@ -247,19 +245,12 @@ export class FeedSubscriptionService {
     feedIds: Array<string>,
     userId: string,
   ): Promise<Map<string, number>> {
-    const rows = await this.em
-      .createQueryBuilder(Articles, 'a')
-      .select(['a.feedId as feedId'])
-      .addSelect(raw('count(*)::int as unread'))
-      .leftJoin('a.articleStates', 'uas', { 'uas.userId': userId })
-      .where({
-        'a.feedId': { $in: feedIds },
-        $or: [{ 'uas.isRead': { $ne: true } }, { 'uas.articleId': null }],
-      })
-      .groupBy('a.feedId')
-      .execute<Array<{ feedId: string; unread: number }>>('all');
+    const rows = await this.em.find(FeedUnreadCounts, {
+      user: userId,
+      feed: { $in: feedIds },
+    });
 
-    return new Map(rows.map((r) => [r.feedId, r.unread]));
+    return new Map(rows.map((r) => [r.feed, r.unreadCount]));
   }
 
   async getSubscription(feedId: string, userId: string): Promise<FeedOut> {
@@ -290,7 +281,7 @@ export class FeedSubscriptionService {
     if (folderName) {
       await this.attachToFolder(sub, folderName, userId);
     } else {
-      sub.folderId = null;
+      sub.folder = null;
     }
 
     await this.em.flush();
