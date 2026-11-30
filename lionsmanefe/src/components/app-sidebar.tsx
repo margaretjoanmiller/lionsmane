@@ -7,13 +7,12 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
 import { $api } from '@/lib/api';
-import RssIcon from '~icons/meteor-icons/rss';
-import FolderBoldIcon from '~icons/solar/folder-bold';
 import { AddFeed } from './add-feed';
 import { SidebarIcon } from './sidebar-icon';
 
@@ -36,11 +35,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: f.title || f.url,
       url: `/dash/feed/${f.id}`,
       isActive: false,
-      icon: f.icon ? (
-        <img src={f.icon} alt={`${f.title ?? 'Feed'} icon`} />
-      ) : (
-        <RssIcon />
-      ),
+      icon: f.icon ?? undefined,
     }));
 
     const folders = (folderQuery.data ?? []).map((f) => ({
@@ -50,18 +45,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: f.name,
       url: `/dash/folder/${f.id}`,
       isActive: false,
-      icon: <FolderBoldIcon />,
       items: f.feeds.map((feed) => ({
         id: `feed:${feed.id}`,
         feedId: feed.id,
         type: 'feed' as const,
         title: feed.title || feed.url,
         url: `/dash/feed/${feed.id}`,
-        icon: feed.icon ? (
-          <img src={feed.icon} alt={`${feed.title ?? 'Feed'} icon`} />
-        ) : (
-          <RssIcon />
-        ),
+        icon: feed.icon ?? undefined,
       })),
     }));
 
@@ -87,9 +77,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarIcon />
         <SidebarContent>
           <NavMain items={ffData} />
-          <SidebarMenuItem>
-            <AddFeed />
-          </SidebarMenuItem>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <AddFeed />
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
           <NavUser user={user} />

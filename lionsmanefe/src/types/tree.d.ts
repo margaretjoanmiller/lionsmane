@@ -4,7 +4,7 @@ export interface Feed {
   type: 'feed';
   title: string;
   url: string;
-  icon?: React.JSX.Element;
+  icon?: string;
   isActive?: boolean;
 }
 
@@ -14,7 +14,7 @@ export interface Folder {
   type: 'folder';
   title: string;
   url: string;
-  icon?: React.JSX.Element;
+  icon?: string;
   isActive?: boolean;
   items: Array<Feed> | undefined;
 }

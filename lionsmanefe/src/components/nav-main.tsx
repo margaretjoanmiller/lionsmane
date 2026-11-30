@@ -1,74 +1,120 @@
 'use client';
 
-import { Link } from '@tanstack/react-router';
-import { Collection, TreeItem, TreeItemContent } from 'react-aria-components';
-import type { TreeFeedFolder } from '#/types/tree.js';
+import { useRouterState } from '@tanstack/react-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-} from '@/components/ui/sidebar';
-import ChevronDownIcon from '~icons/lucide/chevron-down';
+  Collection,
+  type Key,
+  Link,
+  NavigationTreeItemContent,
+} from 'react-aria-components';
+import type { TreeFeedFolder } from '#/types/tree.js';
+import { SidebarGroup, SidebarGroupLabel } from '@/components/ui/sidebar';
 import RssIcon from '~icons/lucide/rss';
-import { Button } from './ui/button';
-import { Tree } from './ui/tree';
+import { NavTree, NavTreeChevron, NavTreeItem } from './ui/nav-tree';
+
+function RowLeading({
+  item,
+  isExpanded,
+  hasChildItems,
+}: {
+  item: TreeFeedFolder;
+  isExpanded: boolean;
+  hasChildItems: boolean;
+}) {
+  if (item.type === 'folder') {
+    return hasChildItems ? (
+      <NavTreeChevron
+        isExpanded={isExpanded}
+        label={`${isExpanded ? 'Collapse' : 'Expand'} ${item.title}`}
+      />
+    ) : (
+      <span aria-hidden className="size-5 shrink-0" />
+    );
+  }
+
+  if (item.icon) {
+    return (
+      <span className="flex size-5 shrink-0 items-center justify-center">
+        <img
+          src={item.icon}
+          alt=""
+          className="size-4 rounded-sm object-cover"
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span className="flex size-5 shrink-0 items-center justify-center">
+      <RssIcon aria-hidden className="size-4 opacity-70" />
+    </span>
+  );
+}
+
+function renderItem(item: TreeFeedFolder) {
+  return (
+    <NavTreeItem id={item.id} href={item.url} textValue={item.title}>
+      <NavigationTreeItemContent>
+        {({ isExpanded, hasChildItems }) => (
+          <>
+            <RowLeading
+              item={item}
+              isExpanded={isExpanded}
+              hasChildItems={hasChildItems}
+            />
+            <Link className="truncate">{item.title}</Link>
+          </>
+        )}
+      </NavigationTreeItemContent>
+      {item.type === 'folder' ? (
+        <Collection items={item.items ?? []}>{renderItem}</Collection>
+      ) : null}
+    </NavTreeItem>
+  );
+}
 
 export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  const folderIds = useMemo(
+    () => items.flatMap((item) => (item.type === 'folder' ? [item.id] : [])),
+    [items],
+  );
+
+  const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<Key>>(
+    () => new Set(),
+  );
+  const hasSeededExpansion = useRef(false);
+
+  useEffect(() => {
+    if (hasSeededExpansion.current || folderIds.length === 0) {
+      return;
+    }
+    hasSeededExpansion.current = true;
+    setExpandedKeys(new Set(folderIds));
+  }, [folderIds]);
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Feeds</SidebarGroupLabel>
-      <SidebarMenu>
-        <Tree
+      {items.length === 0 ? (
+        <p className="px-2 py-1.5 text-sm text-sidebar-foreground/60">
+          No feeds yet
+        </p>
+      ) : (
+        <NavTree
           aria-label="Feeds and folders"
-          defaultExpandedKeys={[1, 4]}
           items={items}
+          selectedRoute={pathname}
+          expandedKeys={expandedKeys}
+          onExpandedChange={setExpandedKeys}
         >
-          {function renderItem(item) {
-            return (
-              <TreeItem
-                id={item.id}
-                textValue={item.title}
-                className="relative font-sans flex group gap-3 cursor-default select-none py-1 px-3 text-sm text-neutral-900 dark:text-neutral-200 bg-white dark:bg-neutral-900 -outline-offset-2 first:rounded-t-lg last:rounded-b-lg"
-              >
-                <TreeItemContent>
-                  {item.type === 'folder' && (
-                    <>
-                      <Link
-                        to="/dash/folder/$id"
-                        params={{ id: item.folderId }}
-                      >
-                        {item.title}
-                      </Link>
-                      <Button slot="chevron">
-                        <ChevronDownIcon />
-                      </Button>
-                    </>
-                  )}
-                  {item.type === 'feed' && (
-                    <>
-                      {item.icon && item.icon?.length > 0 ? (
-                        <img
-                          src={item.icon}
-                          className="max-w-xs max-h-xs"
-                          alt={`${item.title}`}
-                        ></img>
-                      ) : (
-                        <RssIcon />
-                      )}
-                      <Link to="/dash/feed/$id" params={{ id: item.feedId }}>
-                        {item.title}
-                      </Link>
-                    </>
-                  )}
-                </TreeItemContent>
-                {item.type === 'folder' && (
-                  <Collection items={item.items ?? []}>{renderItem}</Collection>
-                )}
-              </TreeItem>
-            );
-          }}
-        </Tree>
-      </SidebarMenu>
+          {renderItem}
+        </NavTree>
+      )}
     </SidebarGroup>
   );
 }
