@@ -19,8 +19,6 @@ const rootElement = document.getElementById('app')!;
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
   root.render(
-    // Lets every React Aria link (NavigationTreeItem, Breadcrumbs, …) navigate through the
-    // router instead of performing a full document load.
     <AriaRouterProvider navigate={(href) => router.navigate({ href })}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
