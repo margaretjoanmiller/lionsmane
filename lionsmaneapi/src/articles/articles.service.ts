@@ -233,14 +233,19 @@ export class ArticlesService {
     userId: string,
     updateBody: UpdateArticle,
   ) {
-    const article = await this.articleRepo.findOneOrFail({
-      id: articleId,
-      feedId: {
-        subscriptions: {
-          user: userId,
+    const article = await this.articleRepo.findOneOrFail(
+      {
+        id: articleId,
+        feedId: {
+          subscriptions: {
+            user: userId,
+          },
         },
       },
-    });
+      {
+        fields: ['id'],
+      },
+    );
 
     const changes = pickBy(updateBody, isDefined);
 
