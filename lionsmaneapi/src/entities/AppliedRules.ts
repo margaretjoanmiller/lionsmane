@@ -1,4 +1,4 @@
-import { defineEntity, type Opt, p, type Ref } from '@mikro-orm/core';
+import { defineEntity, p } from '@mikro-orm/core';
 
 import { Articles } from './Articles.js';
 import { User } from './auth/user.js';
@@ -14,24 +14,24 @@ export const AppliedRulesSchema = defineEntity({
   name: 'AppliedRules',
   properties: {
     id: p.uuid().primary().defaultRaw(`uuidv7()`),
-    userId: () =>
+    user: () =>
       p
         .manyToOne(User)
-        .ref()
+        .mapToPk()
         .name('userId')
         .updateRule('no action')
         .deleteRule('cascade'),
-    articleId: () =>
+    article: () =>
       p
         .manyToOne(Articles)
-        .ref()
+        .mapToPk()
         .name('articleId')
         .updateRule('no action')
         .deleteRule('cascade'),
     ruleId: () =>
       p
         .manyToOne(UserFilters)
-        .ref()
+        .mapToPk()
         .name('ruleId')
         .updateRule('no action')
         .deleteRule('cascade'),
@@ -49,6 +49,7 @@ export const AppliedRulesSchema = defineEntity({
       .columnType('timestamp(6)')
       .nullable(),
   },
+  indexes: [{ properties: ['article'] }],
 });
 
 export class AppliedRules extends AppliedRulesSchema.class {}

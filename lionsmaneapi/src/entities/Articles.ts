@@ -28,7 +28,7 @@ export const ArticlesSchema = defineEntity({
     media: p.json<MediaNs.Content[]>().nullable(),
     itunes: p.json<ItunesNs.Item>().nullable(),
     youtube: p.json<YtNs.Item>().nullable(),
-    feedId: () => p.manyToOne(Feeds).deleteRule('cascade'),
+    feed: () => p.manyToOne(Feeds).deleteRule('cascade'),
     enclosuresCollection: () =>
       p
         .oneToMany(Enclosures)
@@ -36,18 +36,24 @@ export const ArticlesSchema = defineEntity({
         .cascade(Cascade.ALL)
         .orphanRemoval(true),
     articleStates: () =>
-      p.oneToMany(UserArticleStates).mappedBy('articleId').cascade(Cascade.ALL),
+      p.oneToMany(UserArticleStates).mappedBy('article').cascade(Cascade.ALL),
   },
   indexes: [
     {
-      properties: ['feedId', 'hash'],
+      properties: ['published', 'id'],
+    },
+    {
+      properties: ['feed', 'published', 'id'],
+    },
+    {
+      properties: ['feed', 'url'],
     },
     {
       type: 'fulltext',
       properties: ['readableText'],
     },
   ],
-  uniques: [{ properties: ['hash', 'feedId'] }],
+  uniques: [{ properties: ['hash', 'feed'] }],
 });
 
 export class Articles extends ArticlesSchema.class {}

@@ -12,6 +12,7 @@ export const EnclosuresSchema = defineEntity({
     mimeType: p.string().length(256).nullable(),
     mediaProgression: p.integer().nullable(),
   },
+  indexes: [{ properties: ['article'] }],
 });
 
 export class Enclosures extends EnclosuresSchema.class {}

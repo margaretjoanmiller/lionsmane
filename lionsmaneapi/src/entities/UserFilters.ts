@@ -8,10 +8,10 @@ export const UserFiltersSchema = defineEntity({
   properties: {
     id: p.uuid().primary().defaultRaw(`uuidv7()`),
     name: p.string().length(256).nullable(),
-    userId: () =>
+    user: () =>
       p
         .manyToOne(User)
-        .ref()
+        .mapToPk()
         .name('userId')
         .updateRule('no action')
         .deleteRule('cascade'),
@@ -20,6 +20,7 @@ export const UserFiltersSchema = defineEntity({
     enabled: p.boolean(),
     appliedRulesCollection: () => p.oneToMany(AppliedRules).mappedBy('ruleId'),
   },
+  indexes: [{ properties: ['user'] }],
 });
 
 export class UserFilters extends UserFiltersSchema.class {}

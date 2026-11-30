@@ -717,8 +717,8 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "article_id_id": {
-          "name": "article_id_id",
+        "articleId": {
+          "name": "articleId",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -779,7 +779,7 @@
           "length": null,
           "precision": null,
           "scale": null,
-          "default": "false",
+          "default": null,
           "comment": null,
           "collation": null,
           "enumItems": [],
@@ -819,8 +819,8 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "user_id_id": {
-          "name": "user_id_id",
+        "userId": {
+          "name": "userId",
           "type": "varchar(255)",
           "unsigned": false,
           "autoincrement": false,
@@ -839,6 +839,14 @@
       },
       "indexes": [
         {
+          "columnNames": ["articleId"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "applied_rules_articleId_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["id"],
           "composite": false,
           "constraint": true,
@@ -850,9 +858,9 @@
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "applied_rules_article_id_id_foreign": {
-          "columnNames": ["article_id_id"],
-          "constraintName": "applied_rules_article_id_id_foreign",
+        "applied_rules_articleId_foreign": {
+          "columnNames": ["articleId"],
+          "constraintName": "applied_rules_articleId_foreign",
           "localTableName": "public.applied_rules",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.articles",
@@ -866,9 +874,9 @@
           "referencedTableName": "public.user_filters",
           "deleteRule": "cascade"
         },
-        "applied_rules_user_id_id_foreign": {
-          "columnNames": ["user_id_id"],
-          "constraintName": "applied_rules_user_id_id_foreign",
+        "applied_rules_userId_foreign": {
+          "columnNames": ["userId"],
+          "constraintName": "applied_rules_userId_foreign",
           "localTableName": "public.applied_rules",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
@@ -932,8 +940,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "feed_id_id": {
-          "name": "feed_id_id",
+        "feed_id": {
+          "name": "feed_id",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -1241,18 +1249,26 @@
       },
       "indexes": [
         {
-          "columnNames": ["feed_id_id", "hash"],
+          "columnNames": ["feed_id", "published", "id"],
           "composite": true,
           "constraint": false,
-          "keyName": "articles_feed_id_id_hash_index",
+          "keyName": "articles_feed_id_published_id_index",
           "primary": false,
           "unique": false
         },
         {
-          "columnNames": ["hash", "feed_id_id"],
+          "columnNames": ["feed_id", "url"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "articles_feed_id_url_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["hash", "feed_id"],
           "composite": true,
           "constraint": true,
-          "keyName": "articles_hash_feed_id_id_unique",
+          "keyName": "articles_hash_feed_id_unique",
           "primary": false,
           "unique": true
         },
@@ -1263,6 +1279,14 @@
           "keyName": "articles_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["published", "id"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "articles_published_id_index",
+          "primary": false,
+          "unique": false
         },
         {
           "columnNames": ["readable_text"],
@@ -1277,52 +1301,15 @@
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "articles_feed_id_id_foreign": {
-          "columnNames": ["feed_id_id"],
-          "constraintName": "articles_feed_id_id_foreign",
+        "articles_feed_id_foreign": {
+          "columnNames": ["feed_id"],
+          "constraintName": "articles_feed_id_foreign",
           "localTableName": "public.articles",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.feeds",
           "deleteRule": "cascade"
         }
       },
-      "comment": null
-    },
-    {
-      "name": "base",
-      "schema": "public",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "uuidv7()",
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "uuid"
-        }
-      },
-      "indexes": [
-        {
-          "columnNames": ["id"],
-          "composite": false,
-          "constraint": true,
-          "keyName": "base_pkey",
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "triggers": [],
-      "foreignKeys": {},
       "comment": null
     },
     {
@@ -1433,6 +1420,14 @@
         }
       },
       "indexes": [
+        {
+          "columnNames": ["article_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "enclosures_article_id_index",
+          "primary": false,
+          "unique": false
+        },
         {
           "columnNames": ["id"],
           "composite": false,
@@ -1886,8 +1881,8 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "user_id_id": {
-          "name": "user_id_id",
+        "user_id": {
+          "name": "user_id",
           "type": "varchar(255)",
           "unsigned": false,
           "autoincrement": false,
@@ -1906,10 +1901,10 @@
       },
       "indexes": [
         {
-          "columnNames": ["name", "user_id_id"],
+          "columnNames": ["name", "user_id"],
           "composite": true,
           "constraint": true,
-          "keyName": "folders_name_user_id_id_unique",
+          "keyName": "folders_name_user_id_unique",
           "primary": false,
           "unique": true
         },
@@ -1925,9 +1920,9 @@
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "folders_user_id_id_foreign": {
-          "columnNames": ["user_id_id"],
-          "constraintName": "folders_user_id_id_foreign",
+        "folders_user_id_foreign": {
+          "columnNames": ["user_id"],
+          "constraintName": "folders_user_id_foreign",
           "localTableName": "public.folders",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user"
@@ -4618,8 +4613,8 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
-        "folder_id_id": {
-          "name": "folder_id_id",
+        "folder_id": {
+          "name": "folder_id",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -4655,12 +4650,28 @@
       },
       "indexes": [
         {
+          "columnNames": ["feed_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "subscriptions_feed_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": ["user_id", "feed_id"],
           "composite": true,
           "constraint": true,
           "keyName": "subscriptions_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["user_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "subscriptions_user_id_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
@@ -4675,9 +4686,9 @@
           "updateRule": "cascade",
           "deleteRule": "cascade"
         },
-        "subscriptions_folder_id_id_foreign": {
-          "columnNames": ["folder_id_id"],
-          "constraintName": "subscriptions_folder_id_id_foreign",
+        "subscriptions_folder_id_foreign": {
+          "columnNames": ["folder_id"],
+          "constraintName": "subscriptions_folder_id_foreign",
           "localTableName": "public.subscriptions",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.folders",
@@ -5027,8 +5038,8 @@
       "name": "user_article_states",
       "schema": "public",
       "columns": {
-        "article_id_id": {
-          "name": "article_id_id",
+        "articleId": {
+          "name": "articleId",
           "type": "uuid",
           "unsigned": false,
           "autoincrement": false,
@@ -5129,8 +5140,8 @@
           "enumItems": [],
           "mappedType": "boolean"
         },
-        "user_id_id": {
-          "name": "user_id_id",
+        "userId": {
+          "name": "userId",
           "type": "varchar(255)",
           "unsigned": false,
           "autoincrement": false,
@@ -5149,28 +5160,45 @@
       },
       "indexes": [
         {
-          "columnNames": ["user_id_id", "article_id_id"],
+          "columnNames": ["articleId", "userId"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "user_article_states_articleId_userId_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["userId", "articleId"],
           "composite": true,
           "constraint": true,
           "keyName": "user_article_states_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["userId", "articleId"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "user_article_states_userId_articleId_index",
+          "primary": false,
+          "unique": false,
+          "where": "\"is_starred\" = true"
         }
       ],
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "user_article_states_article_id_id_foreign": {
-          "columnNames": ["article_id_id"],
-          "constraintName": "user_article_states_article_id_id_foreign",
+        "user_article_states_articleId_foreign": {
+          "columnNames": ["articleId"],
+          "constraintName": "user_article_states_articleId_foreign",
           "localTableName": "public.user_article_states",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.articles",
           "deleteRule": "cascade"
         },
-        "user_article_states_user_id_id_foreign": {
-          "columnNames": ["user_id_id"],
-          "constraintName": "user_article_states_user_id_id_foreign",
+        "user_article_states_userId_foreign": {
+          "columnNames": ["userId"],
+          "constraintName": "user_article_states_userId_foreign",
           "localTableName": "public.user_article_states",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",
@@ -5268,8 +5296,8 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "user_id_id": {
-          "name": "user_id_id",
+        "userId": {
+          "name": "userId",
           "type": "varchar(255)",
           "unsigned": false,
           "autoincrement": false,
@@ -5294,14 +5322,22 @@
           "keyName": "user_filters_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": ["userId"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "user_filters_userId_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],
       "triggers": [],
       "foreignKeys": {
-        "user_filters_user_id_id_foreign": {
-          "columnNames": ["user_id_id"],
-          "constraintName": "user_filters_user_id_id_foreign",
+        "user_filters_userId_foreign": {
+          "columnNames": ["userId"],
+          "constraintName": "user_filters_userId_foreign",
           "localTableName": "public.user_filters",
           "referencedColumnNames": ["id"],
           "referencedTableName": "public.user",

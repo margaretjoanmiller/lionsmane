@@ -10,9 +10,10 @@ export const SubscriptionsSchema = defineEntity({
     user: () => p.manyToOne(User).primary().hidden(),
     feed: () => p.manyToOne(Feeds).primary().deleteRule('cascade'),
     description: p.text().nullable(),
-    folderId: () => p.manyToOne(Folders).nullable(),
+    folder: () => p.manyToOne(Folders).nullable(),
   },
   primaryKeys: ['user', 'feed'],
+  indexes: [{ properties: ['feed'] }, { properties: ['user'] }],
 });
 
 export class Subscriptions extends SubscriptionsSchema.class {}

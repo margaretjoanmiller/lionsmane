@@ -35,7 +35,7 @@ export const FeedsSchema = defineEntity({
     articlesCollection: () =>
       p
         .oneToMany(Articles)
-        .mappedBy('feedId')
+        .mappedBy('feed')
         .cascade(Cascade.ALL)
         .orphanRemoval(true),
     subscriptions: () =>

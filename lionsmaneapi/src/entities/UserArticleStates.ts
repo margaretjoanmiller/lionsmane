@@ -6,12 +6,17 @@ import { User } from './auth/user.js';
 export const UserArticleStatesSchema = defineEntity({
   name: 'UserArticleStates',
   properties: {
-    userId: () =>
-      p.manyToOne(User).ref().primary().name('userId').updateRule('no action'),
-    articleId: () =>
+    user: () =>
+      p
+        .manyToOne(User)
+        .mapToPk()
+        .primary()
+        .name('userId')
+        .updateRule('no action'),
+    article: () =>
       p
         .manyToOne(Articles)
-        .ref()
+        .mapToPk()
         .primary()
         .name('articleId')
         .updateRule('no action')
@@ -28,7 +33,16 @@ export const UserArticleStatesSchema = defineEntity({
       .columnType('varchar[]')
       .nullable(),
   },
-  primaryKeys: ['articleId', 'userId'],
+  primaryKeys: ['article', 'user'],
+  indexes: [
+    {
+      properties: ['article', 'user'],
+    },
+    {
+      properties: ['user', 'article'],
+      where: { isStarred: true },
+    },
+  ],
 });
 
 export class UserArticleStates extends UserArticleStatesSchema.class {}
