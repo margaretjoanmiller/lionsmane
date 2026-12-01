@@ -52,6 +52,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/feeds/counts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['FeedsController_feedCounts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/feeds/discover': {
     parameters: {
       query?: never;
@@ -322,9 +338,10 @@ export interface operations {
               videoId?: string;
             } | null;
             icon?: string | null;
-            unreadCount?: number;
             /** @enum {string} */
             initialImportStatus?: 'completed' | 'failed' | 'skipped';
+            /** Format: uuid */
+            folderId: string | null;
           }[];
         };
       };
@@ -402,9 +419,48 @@ export interface operations {
               videoId?: string;
             } | null;
             icon?: string | null;
-            unreadCount?: number;
             /** @enum {string} */
             initialImportStatus?: 'completed' | 'failed' | 'skipped';
+            /** Format: uuid */
+            folderId: string | null;
+          };
+        };
+      };
+      /** @description Unauthorized error */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal server error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  FeedsController_feedCounts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Feed unread counters */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreads: {
+              [key: string]: number;
+            };
           };
         };
       };
@@ -521,9 +577,10 @@ export interface operations {
               videoId?: string;
             } | null;
             icon?: string | null;
-            unreadCount?: number;
             /** @enum {string} */
             initialImportStatus?: 'completed' | 'failed' | 'skipped';
+            /** Format: uuid */
+            folderId: string | null;
           };
         };
       };
@@ -1003,45 +1060,6 @@ export interface operations {
             /** Format: uuid */
             id: string;
             name: string;
-            feeds: {
-              /** Format: uuid */
-              id: string;
-              title?: string | null;
-              subtitle?: string | null;
-              /** Format: uri */
-              url: string;
-              siteUrl?: string | null;
-              etagHeader?: string | null;
-              lastModifiedHeader?: string | null;
-              parsingErrorMessage?: string | null;
-              parsingErrorCount?: number | null;
-              userAgent?: string | null;
-              /** @default false */
-              crawler: boolean | null;
-              /** Format: date-time */
-              lastChecked?: string | null;
-              /** Format: date-time */
-              updated?: string | null;
-              categories?: string[] | null;
-              itunes?: {
-                duration?: number;
-                image?: string;
-                explicit?: boolean;
-                title?: string;
-                episode?: number;
-                season?: number;
-                episodeType?: string;
-                block?: boolean;
-              } | null;
-              youtube?: {
-                channelId?: string;
-                videoId?: string;
-              } | null;
-              icon?: string | null;
-              unreadCount?: number;
-              /** @enum {string} */
-              initialImportStatus?: 'completed' | 'failed' | 'skipped';
-            }[];
           }[];
         };
       };
@@ -1120,45 +1138,6 @@ export interface operations {
             /** Format: uuid */
             id: string;
             name: string;
-            feeds: {
-              /** Format: uuid */
-              id: string;
-              title?: string | null;
-              subtitle?: string | null;
-              /** Format: uri */
-              url: string;
-              siteUrl?: string | null;
-              etagHeader?: string | null;
-              lastModifiedHeader?: string | null;
-              parsingErrorMessage?: string | null;
-              parsingErrorCount?: number | null;
-              userAgent?: string | null;
-              /** @default false */
-              crawler: boolean | null;
-              /** Format: date-time */
-              lastChecked?: string | null;
-              /** Format: date-time */
-              updated?: string | null;
-              categories?: string[] | null;
-              itunes?: {
-                duration?: number;
-                image?: string;
-                explicit?: boolean;
-                title?: string;
-                episode?: number;
-                season?: number;
-                episodeType?: string;
-                block?: boolean;
-              } | null;
-              youtube?: {
-                channelId?: string;
-                videoId?: string;
-              } | null;
-              icon?: string | null;
-              unreadCount?: number;
-              /** @enum {string} */
-              initialImportStatus?: 'completed' | 'failed' | 'skipped';
-            }[];
           };
         };
       };

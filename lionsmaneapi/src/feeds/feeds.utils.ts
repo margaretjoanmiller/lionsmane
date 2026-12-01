@@ -336,6 +336,7 @@ export function serializeFeed(sub: Loaded<Subscriptions, 'feed'>): FeedOut {
     ...wrap(sub.feed).toObject(['subscriptions']),
     lastChecked: sub.feed.lastChecked?.toISOString(),
     updated: sub.feed.updated?.toISOString(),
+    folderId: sub.folder?.id ?? null,
   };
 }
 type Outline = Opml.Outline<string>;

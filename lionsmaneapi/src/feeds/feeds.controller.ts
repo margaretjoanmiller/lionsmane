@@ -96,9 +96,8 @@ export class FeedsController {
   @SerializeOptions({ schema: feedSchema })
   getFeeds(
     @Session() session: SessionObject,
-    @Query('foldered', new DefaultValuePipe(false), ParseBoolPipe) foldered:
-      | boolean
-      | undefined,
+    @Query('foldered', new ParseBoolPipe({ optional: true }))
+    foldered?: boolean,
   ): Promise<Array<FeedOut>> {
     return this.subscriptionService.getSubscriptions(session.user.id, {
       foldered,

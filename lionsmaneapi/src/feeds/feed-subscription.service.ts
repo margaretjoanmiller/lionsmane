@@ -18,6 +18,7 @@ import { FeedUnreadCounts } from '../entities/FeedUnreadCounts.js';
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
 import type { FeedJob } from '../feedsworker/feeds.consumer.js';
+import { FeedCountersOut } from './dto/feedCounters.zod.js';
 import { type FeedOut, type InitialImportStatus } from './dto/feedOut.zod.js';
 import { type NewFeed } from './dto/newFeed.zod.js';
 import {

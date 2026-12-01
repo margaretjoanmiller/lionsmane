@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { authClient } from '#/lib/auth-client';
-import type { TreeFeedFolder } from '#/types/tree';
+import type { Feed as TreeFeed, TreeFeedFolder } from '#/types/tree';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -17,48 +17,46 @@ import { AddFeed } from './add-feed';
 import { SidebarIcon } from './sidebar-icon';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const feedQuery = $api.useQuery('get', '/feeds', {
-    params: {
-      query: {
-        foldered: false,
-      },
-    },
-  });
-
-  const folderQuery = $api.useQuery('get', '/folders');
-
-  const ffData = useMemo<Array<TreeFeedFolder>>(() => {
-    const standaloneFeeds = (feedQuery.data ?? []).map((f) => ({
-      id: `feed:${f.id}`,
-      feedId: f.id,
-      type: 'feed' as const,
-      title: f.title || f.url,
-      url: `/dash/feed/${f.id}`,
-      isActive: false,
-      icon: f.icon ?? undefined,
-      unreadCount: f.unreadCount ?? 0,
-    }));
-
-    const folders = (folderQuery.data ?? []).map((f) => ({
-      id: `folder:${f.id}`,
-      folderId: f.id,
-      type: 'folder' as const,
-      title: f.name,
-      url: `/dash/folder/${f.id}`,
-      isActive: false,
-      items: f.feeds.map((feed) => ({
+  const feedsQuery = $api.useQuery('get', '/feeds');
+  const foldersQuery = $api.useQuery('get', '/folders');
+  const countsQuery = $api.useQuery('get', '/feeds/counts');
+  const items = useMemo<Array<TreeFeedFolder>>(() => {
+    const feeds = feedsQuery.data ?? [];
+    const folders = foldersQuery.data ?? [];
+    const unreads = countsQuery.data?.unreads ?? {};
+    function toTreeFeed(feed: (typeof feeds)[number]): TreeFeed {
+      return {
         id: `feed:${feed.id}`,
         feedId: feed.id,
-        type: 'feed' as const,
+        type: 'feed',
         title: feed.title || feed.url,
         url: `/dash/feed/${feed.id}`,
         icon: feed.icon ?? undefined,
-        unreadCount: feed.unreadCount ?? 0,
-      })),
+        unreadCount: unreads[feed.id] ?? 0,
+      };
+    }
+    const standaloneFeeds: Array<TreeFeed> = [];
+    const feedsByFolder = new Map<string, Array<TreeFeed>>();
+    for (const feed of feeds) {
+      const treeFeed = toTreeFeed(feed);
+      if (feed.folderId === null) {
+        standaloneFeeds.push(treeFeed);
+        continue;
+      }
+      const folderFeeds = feedsByFolder.get(feed.folderId) ?? [];
+      folderFeeds.push(treeFeed);
+      feedsByFolder.set(feed.folderId, folderFeeds);
+    }
+    const folderNodes: Array<TreeFeedFolder> = folders.map((folder) => ({
+      id: `folder:${folder.id}`,
+      folderId: folder.id,
+      type: 'folder',
+      title: folder.name,
+      url: `/dash/folder/${folder.id}`,
+      items: feedsByFolder.get(folder.id) ?? [],
     }));
-
-    return [...standaloneFeeds, ...folders];
-  }, [feedQuery.data, folderQuery.data]);
+    return [...standaloneFeeds, ...folderNodes];
+  }, [feedsQuery.data, foldersQuery.data, countsQuery.data]);
 
   const session = authClient.useSession();
   if (!session.data) {
@@ -73,12 +71,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       'https://upload.wikimedia.org/wikipedia/en/9/97/Doc_Brown.JPG',
   };
 
-  if (ffData) {
+  if (items) {
     return (
       <Sidebar collapsible="icon" {...props}>
         <SidebarIcon />
         <SidebarContent>
-          <NavMain items={ffData} />
+          <NavMain items={items} />
           <SidebarMenu>
             <SidebarMenuItem>
               <AddFeed />
