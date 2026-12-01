@@ -42,8 +42,8 @@ export const feedSchema = z.object({
     })
     .nullish(),
   icon: z.string().nullish(),
-  unreadCount: z.int().nonnegative().optional(),
   initialImportStatus: initialImportStatusSchema.optional(),
+  folderId: z.uuidv7().nullable(),
 });
 
 export type FeedOut = z.infer<typeof feedSchema>;

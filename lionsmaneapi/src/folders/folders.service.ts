@@ -23,31 +23,18 @@ export class FoldersService {
       where: {
         user: userId,
       },
-      populate: ['subscriptionsCollection.feed'],
     });
 
-    return folders.map((f) => ({
-      ...wrap(f).toObject(),
-      feeds: f.subscriptionsCollection.map((s) => serializeFeed(s)),
-    }));
+    return folders.map((f) => wrap(f).toObject());
   }
 
   async getFolder(id: string, userId: string): Promise<FolderOut> {
-    const { subscriptionsCollection, ...folder } =
-      await this.folderRepo.findOneOrFail(
-        {
-          id,
-          user: userId,
-        },
-        {
-          populate: ['subscriptionsCollection.feed'],
-        },
-      );
+    const folder = await this.folderRepo.findOneOrFail({
+      id,
+      user: userId,
+    });
 
-    return {
-      ...folder,
-      feeds: subscriptionsCollection.map(serializeFeed),
-    };
+    return folder;
   }
 
   async createFolder(userId: string, body: NewFolder): Promise<FolderOut> {

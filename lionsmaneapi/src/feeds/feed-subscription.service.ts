@@ -216,6 +216,8 @@ export class FeedSubscriptionService {
       folderFilter = { folder: null };
     } else if (options?.foldered === true) {
       folderFilter = { folder: { $ne: null } };
+    } else {
+      folderFilter = {};
     }
 
     const subs = await this.subscriptionRepo.find(
@@ -230,15 +232,26 @@ export class FeedSubscriptionService {
 
     if (subs.length === 0) return [];
 
-    const unreadByFeed = await this.getUnreadCounts(
-      subs.map((s) => s.feed.id),
-      userId,
-    );
+    return subs.map((sub) => serializeFeed(sub));
+  }
 
-    return subs.map((sub) => ({
-      ...serializeFeed(sub),
-      unreadCount: unreadByFeed.get(sub.feed.id) ?? 0,
-    }));
+  async unreadsOut(userId: string): Promise<FeedCountersOut> {
+    const feedIds = (
+      await this.subscriptionRepo.findAll({
+        where: { user: userId },
+        fields: ['feed'],
+      })
+    ).map((subscription) => subscription.feed.id);
+
+    const unreadByFeed = await this.getUnreadCounts(feedIds, userId);
+
+    return {
+      unreads: Object.fromEntries(
+        feedIds.map(
+          (feedId) => [feedId, unreadByFeed.get(feedId) ?? 0] as const,
+        ),
+      ),
+    };
   }
 
   private async getUnreadCounts(

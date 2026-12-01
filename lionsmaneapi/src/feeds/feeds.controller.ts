@@ -33,7 +33,11 @@ import {
   discoverFeed,
   discoverOut,
 } from './dto/discover.zod.js';
-import { FeedOut, feedSchema } from './dto/feedOut.zod.js';
+import {
+  type FeedCountersOut,
+  feedCountersSchema,
+} from './dto/feedCounters.zod.js';
+import { type FeedOut, feedSchema } from './dto/feedOut.zod.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
 import { FeedDiscoverService } from './feed-discover.service.js';
@@ -99,6 +103,17 @@ export class FeedsController {
     return this.subscriptionService.getSubscriptions(session.user.id, {
       foldered,
     });
+  }
+
+  @Get('counts')
+  @ApiResponse({
+    status: 200,
+    description: 'Feed unread counters',
+    standardSchema: feedCountersSchema,
+  })
+  @SerializeOptions({ schema: feedCountersSchema })
+  feedCounts(@Session() session: SessionObject): Promise<FeedCountersOut> {
+    return this.subscriptionService.unreadsOut(session.user.id);
   }
 
   @Post('discover')
