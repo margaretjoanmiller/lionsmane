@@ -36,6 +36,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       url: `/dash/feed/${f.id}`,
       isActive: false,
       icon: f.icon ?? undefined,
+      unreadCount: f.unreadCount ?? 0,
     }));
 
     const folders = (folderQuery.data ?? []).map((f) => ({
@@ -52,6 +53,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: feed.title || feed.url,
         url: `/dash/feed/${feed.id}`,
         icon: feed.icon ?? undefined,
+        unreadCount: feed.unreadCount ?? 0,
       })),
     }));
 

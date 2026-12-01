@@ -76,6 +76,7 @@ export function AddFeed() {
           folderName: value.step2.folderName || null,
         },
       });
+      form.reset();
     },
   });
 

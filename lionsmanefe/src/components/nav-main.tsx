@@ -52,6 +52,11 @@ function RowLeading({
   );
 }
 
+function RowTrailing({ item }: { item: TreeFeedFolder }) {
+  if (item.type === 'feed') return <span>{item.unreadCount}</span>;
+  return;
+}
+
 function renderItem(item: TreeFeedFolder) {
   return (
     <NavTreeItem id={item.id} href={item.url} textValue={item.title}>
@@ -64,6 +69,7 @@ function renderItem(item: TreeFeedFolder) {
               hasChildItems={hasChildItems}
             />
             <Link className="truncate">{item.title}</Link>
+            <RowTrailing item={item} />
           </>
         )}
       </NavigationTreeItemContent>

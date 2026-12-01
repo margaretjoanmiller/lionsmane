@@ -6,6 +6,7 @@ export interface Feed {
   url: string;
   icon?: string;
   isActive?: boolean;
+  unreadCount: number;
 }
 
 export interface Folder {
