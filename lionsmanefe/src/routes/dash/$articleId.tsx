@@ -37,7 +37,7 @@ function ArticlePage() {
         path: { id: data.id },
       },
       body: {
-        isRead: false
+        isRead: false,
       },
     });
   }

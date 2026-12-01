@@ -97,7 +97,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
                   },
                 },
                 body: {
-                  isRead: true
+                  isRead: true,
                 },
               })
             }

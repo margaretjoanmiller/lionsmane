@@ -16,9 +16,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "App"
-        ]
+        "tags": ["App"]
       }
     },
     "/feeds/opml": {
@@ -36,9 +34,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       },
       "get": {
         "operationId": "FeedsController_downloadOpml",
@@ -54,9 +50,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       }
     },
     "/feeds": {
@@ -205,17 +199,10 @@
                       },
                       "initialImportStatus": {
                         "type": "string",
-                        "enum": [
-                          "completed",
-                          "failed",
-                          "skipped"
-                        ]
+                        "enum": ["completed", "failed", "skipped"]
                       }
                     },
-                    "required": [
-                      "id",
-                      "url"
-                    ],
+                    "required": ["id", "url"],
                     "additionalProperties": false
                   }
                 }
@@ -229,9 +216,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       },
       "post": {
         "operationId": "FeedsController_newFeed",
@@ -253,9 +238,7 @@
                     "minLength": 2
                   }
                 },
-                "required": [
-                  "url"
-                ]
+                "required": ["url"]
               }
             }
           }
@@ -390,17 +373,10 @@
                     },
                     "initialImportStatus": {
                       "type": "string",
-                      "enum": [
-                        "completed",
-                        "failed",
-                        "skipped"
-                      ]
+                      "enum": ["completed", "failed", "skipped"]
                     }
                   },
-                  "required": [
-                    "id",
-                    "url"
-                  ],
+                  "required": ["id", "url"],
                   "additionalProperties": false
                 }
               }
@@ -413,9 +389,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       }
     },
     "/feeds/discover": {
@@ -434,9 +408,7 @@
                     "format": "uri"
                   }
                 },
-                "required": [
-                  "url"
-                ]
+                "required": ["url"]
               }
             }
           }
@@ -462,11 +434,7 @@
                         "type": "string"
                       }
                     },
-                    "required": [
-                      "format",
-                      "title",
-                      "url"
-                    ],
+                    "required": ["format", "title", "url"],
                     "additionalProperties": false
                   }
                 }
@@ -480,9 +448,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       }
     },
     "/feeds/{id}": {
@@ -630,17 +596,10 @@
                     },
                     "initialImportStatus": {
                       "type": "string",
-                      "enum": [
-                        "completed",
-                        "failed",
-                        "skipped"
-                      ]
+                      "enum": ["completed", "failed", "skipped"]
                     }
                   },
-                  "required": [
-                    "id",
-                    "url"
-                  ],
+                  "required": ["id", "url"],
                   "additionalProperties": false
                 }
               }
@@ -653,9 +612,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       },
       "patch": {
         "operationId": "FeedsController_updateFeed",
@@ -684,9 +641,7 @@
                     "minLength": 2
                   }
                 },
-                "required": [
-                  "folderName"
-                ]
+                "required": ["folderName"]
               }
             }
           }
@@ -702,9 +657,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       },
       "delete": {
         "operationId": "FeedsController_deleteFeed",
@@ -731,9 +684,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Feeds"
-        ]
+        "tags": ["Feeds"]
       }
     },
     "/articles": {
@@ -776,11 +727,7 @@
             "required": false,
             "in": "query",
             "schema": {
-              "enum": [
-                "read",
-                "unread",
-                "starred"
-              ],
+              "enum": ["read", "unread", "starred"],
               "type": "string"
             }
           }
@@ -992,9 +939,7 @@
                                   "maximum": 9007199254740991
                                 }
                               },
-                              "required": [
-                                "url"
-                              ],
+                              "required": ["url"],
                               "additionalProperties": false
                             }
                           },
@@ -1073,11 +1018,7 @@
                             "additionalProperties": false
                           }
                         },
-                        "required": [
-                          "id",
-                          "feedTitle",
-                          "enclosuresCollection"
-                        ],
+                        "required": ["id", "feedTitle", "enclosuresCollection"],
                         "additionalProperties": false
                       }
                     },
@@ -1086,10 +1027,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "articles",
-                    "cursor"
-                  ],
+                  "required": ["articles", "cursor"],
                   "additionalProperties": false
                 }
               }
@@ -1102,9 +1040,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Articles"
-        ]
+        "tags": ["Articles"]
       }
     },
     "/articles/search": {
@@ -1339,9 +1275,7 @@
                                   "maximum": 9007199254740991
                                 }
                               },
-                              "required": [
-                                "url"
-                              ],
+                              "required": ["url"],
                               "additionalProperties": false
                             }
                           },
@@ -1420,11 +1354,7 @@
                             "additionalProperties": false
                           }
                         },
-                        "required": [
-                          "id",
-                          "feedTitle",
-                          "enclosuresCollection"
-                        ],
+                        "required": ["id", "feedTitle", "enclosuresCollection"],
                         "additionalProperties": false
                       }
                     },
@@ -1433,10 +1363,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "articles",
-                    "cursor"
-                  ],
+                  "required": ["articles", "cursor"],
                   "additionalProperties": false
                 }
               }
@@ -1449,9 +1376,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Articles"
-        ]
+        "tags": ["Articles"]
       }
     },
     "/articles/{id}": {
@@ -1671,9 +1596,7 @@
                             "maximum": 9007199254740991
                           }
                         },
-                        "required": [
-                          "url"
-                        ],
+                        "required": ["url"],
                         "additionalProperties": false
                       }
                     },
@@ -1752,11 +1675,7 @@
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "id",
-                    "feedTitle",
-                    "enclosuresCollection"
-                  ],
+                  "required": ["id", "feedTitle", "enclosuresCollection"],
                   "additionalProperties": false
                 }
               }
@@ -1769,9 +1688,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Articles"
-        ]
+        "tags": ["Articles"]
       },
       "patch": {
         "operationId": "ArticlesController_updateArticle",
@@ -1816,9 +1733,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Articles"
-        ]
+        "tags": ["Articles"]
       }
     },
     "/folders": {
@@ -1971,26 +1886,15 @@
                             },
                             "initialImportStatus": {
                               "type": "string",
-                              "enum": [
-                                "completed",
-                                "failed",
-                                "skipped"
-                              ]
+                              "enum": ["completed", "failed", "skipped"]
                             }
                           },
-                          "required": [
-                            "id",
-                            "url"
-                          ],
+                          "required": ["id", "url"],
                           "additionalProperties": false
                         }
                       }
                     },
-                    "required": [
-                      "id",
-                      "name",
-                      "feeds"
-                    ],
+                    "required": ["id", "name", "feeds"],
                     "additionalProperties": false
                   }
                 }
@@ -2004,9 +1908,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Folders"
-        ]
+        "tags": ["Folders"]
       },
       "post": {
         "operationId": "FoldersController_newFolder",
@@ -2031,10 +1933,7 @@
                     }
                   }
                 },
-                "required": [
-                  "name",
-                  "feedIds"
-                ]
+                "required": ["name", "feedIds"]
               }
             }
           }
@@ -2050,9 +1949,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Folders"
-        ]
+        "tags": ["Folders"]
       }
     },
     "/folders/{id}": {
@@ -2214,26 +2111,15 @@
                           },
                           "initialImportStatus": {
                             "type": "string",
-                            "enum": [
-                              "completed",
-                              "failed",
-                              "skipped"
-                            ]
+                            "enum": ["completed", "failed", "skipped"]
                           }
                         },
-                        "required": [
-                          "id",
-                          "url"
-                        ],
+                        "required": ["id", "url"],
                         "additionalProperties": false
                       }
                     }
                   },
-                  "required": [
-                    "id",
-                    "name",
-                    "feeds"
-                  ],
+                  "required": ["id", "name", "feeds"],
                   "additionalProperties": false
                 }
               }
@@ -2246,9 +2132,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Folders"
-        ]
+        "tags": ["Folders"]
       },
       "delete": {
         "operationId": "FoldersController_deleteFolder",
@@ -2275,9 +2159,7 @@
             "description": "Internal server error"
           }
         },
-        "tags": [
-          "Folders"
-        ]
+        "tags": ["Folders"]
       }
     }
   },
