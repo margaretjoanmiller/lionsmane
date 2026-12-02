@@ -25,6 +25,7 @@ import { Field, FieldLabel } from './ui/field';
 import { Input } from './ui/input';
 import { NativeSelect, NativeSelectOption } from './ui/native-select';
 import { SidebarMenuButton } from './ui/sidebar';
+import { Spinner } from './ui/spinner';
 
 const discoverSchema = z.object({
   url: z.url(),
@@ -54,6 +55,7 @@ export function AddFeed() {
       await queryClient.invalidateQueries({
         queryKey: ['get', '/folders'],
       });
+      form.reset();
     },
   });
 
@@ -146,7 +148,14 @@ export function AddFeed() {
                       );
                     }}
                   />
-                  <Button type="submit"> Search for feeds </Button>
+                  {discoverFeeds.isPending ? (
+                    <Button isDisabled>
+                      <Spinner data-icon="inline-start" />
+                      Search for feeds
+                    </Button>
+                  ) : (
+                    <Button type="submit"> Search for feeds </Button>
+                  )}
                 </form>
               </>
             )}
@@ -239,7 +248,14 @@ export function AddFeed() {
                       </Field>
                     )}
                   ></form.Field>
-                  <Button type="submit">Subscribe to feed</Button>
+                  {createFeed.isPending ? (
+                    <Button isDisabled>
+                      <Spinner data-icon="inline-start" />
+                      Subscribe to feed
+                    </Button>
+                  ) : (
+                    <Button type="submit">Subscribe to feed</Button>
+                  )}
                 </form>
               </>
             )}
