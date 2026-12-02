@@ -8,7 +8,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "pnpm -F lionsmaneapi run test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
