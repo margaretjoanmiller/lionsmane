@@ -1,5 +1,9 @@
 import { BlockedAddressError, FeedUrlError } from './fetcher.errors.js';
-import { assertFetchableUrl, assertSafeAddress } from './fetcher.utils.js';
+import {
+  assertFetchableUrl,
+  assertSafeAddress,
+  tryParseFetchableUrl,
+} from './fetcher.utils.js';
 
 describe('assertFetchableUrl', () => {
   it.each([
@@ -47,5 +51,16 @@ describe('assertSafeAddress', () => {
       BlockedAddressError,
     );
     expect(() => assertSafeAddress('::ffff:93.184.216.34')).not.toThrow();
+  });
+});
+
+describe('tryParseFetchableUrl', () => {
+  it('returns undefined', () => {
+    expect(tryParseFetchableUrl('://example.com/feed.xml')).toBeUndefined();
+  });
+  it('returns a URL', () => {
+    expect(tryParseFetchableUrl('https://example.com/feed.xml')).toBeInstanceOf(
+      URL,
+    );
   });
 });
