@@ -1,7 +1,11 @@
+import { NotFoundError } from '@mikro-orm/core';
+import { DetectError, MalformedError, ParseError } from 'feedsmith';
+import { HTTPError, NetworkError, ResponseSizeError } from 'ky';
 import { BlockedAddressError, FeedUrlError } from './fetcher.errors.js';
 import {
   assertFetchableUrl,
   assertSafeAddress,
+  isPermanentFeedError,
   tryParseFetchableUrl,
 } from './fetcher.utils.js';
 
@@ -62,5 +66,52 @@ describe('tryParseFetchableUrl', () => {
     expect(tryParseFetchableUrl('https://example.com/feed.xml')).toBeInstanceOf(
       URL,
     );
+  });
+});
+
+describe('isPermanentFeedError', () => {
+  const request = new Request('https://example.com/feed.xml');
+  const httpError = (status: number) =>
+    new HTTPError(new Response(null, { status }), request, {} as never);
+  const dnsError = Object.assign(new Error('DNS lookup failed'), {
+    code: 'ENOTFOUND',
+  });
+
+  it.each([
+    ['parse errors', new ParseError('Invalid feed')],
+    ['detection errors', new DetectError('Unsupported feed')],
+    ['malformed errors', new MalformedError('Malformed feed')],
+    ['blocked addresses', new BlockedAddressError('Blocked address')],
+    ['invalid feed URLs', new FeedUrlError('Invalid URL')],
+    ['oversized responses', new ResponseSizeError(request, 1024)],
+    [
+      'not-found errors',
+      NotFoundError.findOneFailed('Feed', { id: 'missing' }),
+    ],
+    [
+      'DNS name-not-found errors',
+      new NetworkError(request, { cause: dnsError }),
+    ],
+  ])('classifies %s as permanent', (_label, error) => {
+    expect(isPermanentFeedError(error)).toBe(true);
+  });
+
+  it.each([
+    ['other network errors', new NetworkError(request)],
+    ['unknown errors', new Error('Unexpected failure')],
+    ['non-error values', 'unexpected failure'],
+  ])('classifies %s as transient', (_label, error) => {
+    expect(isPermanentFeedError(error)).toBe(false);
+  });
+
+  it.each([
+    [400, true],
+    [404, true],
+    [408, false],
+    [429, false],
+    [499, true],
+    [500, false],
+  ])('classifies HTTP %i as permanent=%s', (status, permanent) => {
+    expect(isPermanentFeedError(httpError(status))).toBe(permanent);
   });
 });
