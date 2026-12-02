@@ -2,6 +2,7 @@ import { useForm } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { DialogContext } from 'react-aria-components';
+import { toast } from 'sonner';
 import { z } from 'zod';
 import AddOutlineIcon from '~icons/basil/add-outline';
 import { $api } from '../lib/api';
@@ -49,13 +50,22 @@ export function AddFeed() {
   const createFeed = $api.useMutation('post', '/feeds', {
     onSuccess: async () => {
       setOpen(false);
-      await queryClient.invalidateQueries({
-        queryKey: ['get', '/feeds'],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ['get', '/folders'],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['get', '/feeds'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['get', '/feeds/counts'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['get', '/folders'],
+        }),
+      ]);
+      toast.success('Added feed');
       form.reset();
+      setStep(0);
+      setDiscovered([]);
+      setOpen(false);
     },
   });
 
@@ -78,12 +88,11 @@ export function AddFeed() {
           folderName: value.step2.folderName || null,
         },
       });
-      form.reset();
     },
   });
 
   return (
-    <DialogTrigger isOpen={isOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
       <SidebarMenuButton variant="outline" onClick={() => setOpen(true)}>
         Add feed <AddOutlineIcon />
       </SidebarMenuButton>
