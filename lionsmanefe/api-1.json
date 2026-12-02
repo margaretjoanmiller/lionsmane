@@ -480,6 +480,9 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid URL or URL contains no feeds"
+          },
           "401": {
             "description": "Unauthorized error"
           },

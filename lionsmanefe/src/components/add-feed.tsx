@@ -67,6 +67,9 @@ export function AddFeed() {
       setDiscovered([]);
       setOpen(false);
     },
+    onError: () => {
+      toast.error('Failed to add feed');
+    },
   });
 
   const folders = $api.useQuery('get', '/folders');

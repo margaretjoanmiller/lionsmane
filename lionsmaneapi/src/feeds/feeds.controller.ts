@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   HttpCode,
@@ -23,7 +22,7 @@ import {
   type UploadedMultipartFile,
 } from '@nestjs/platform-fastify/multipart';
 import { Signal } from '@nestjs/resilience';
-import { ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
 
@@ -120,6 +119,9 @@ export class FeedsController {
     status: 200,
     description: 'Discover feeds from url',
     standardSchema: z.array(discoverOut),
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid URL or URL contains no feeds',
   })
   @SerializeOptions({ schema: discoverOut })
   discoverFeed(

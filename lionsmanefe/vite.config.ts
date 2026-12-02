@@ -1,3 +1,4 @@
+import { heyApiPlugin } from '@hey-api/vite-plugin';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { devtools } from '@tanstack/devtools-vite';
@@ -13,6 +14,17 @@ const config = defineConfig({
     tailwindcss(),
     Icons({ compiler: 'jsx', jsx: 'react' }),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    heyApiPlugin({
+      config: {
+        input: {
+          path: './api-1.json',
+          fetch: {
+            credentials: 'include',
+          },
+        },
+        output: 'src/client',
+      },
+    }),
     viteReact(),
     babel({
       presets: [reactCompilerPreset()],
