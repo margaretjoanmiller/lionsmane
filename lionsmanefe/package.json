@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "openapi-ts": "openapi-ts"
+    "format": "biome format --write",
+    "lint": "biome lint"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.22",

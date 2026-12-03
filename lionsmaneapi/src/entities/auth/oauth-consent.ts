@@ -1,4 +1,4 @@
-import { defineEntity, p, type InferEntity } from '@mikro-orm/core';
+import { defineEntity, type InferEntity, p } from '@mikro-orm/core';
 
 import { OauthClient } from './oauth-client.js';
 import { User } from './user.js';
@@ -15,7 +15,12 @@ export const OauthConsent = defineEntity({
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),
-    userId: p.manyToOne(User).mapToPk().deleteRule('cascade').nullable().index(),
+    userId: p
+      .manyToOne(User)
+      .mapToPk()
+      .deleteRule('cascade')
+      .nullable()
+      .index(),
     referenceId: p.text().nullable(),
     resources: p.text().nullable(),
     requestedUserInfoClaims: p.text().nullable(),

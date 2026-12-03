@@ -1,4 +1,4 @@
-import { defineEntity, p, type InferEntity } from '@mikro-orm/core';
+import { defineEntity, type InferEntity, p } from '@mikro-orm/core';
 
 import { OauthClient } from './oauth-client.js';
 import { Session } from './session.js';
@@ -17,7 +17,12 @@ export const OauthRefreshToken = defineEntity({
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),
-    sessionId: p.manyToOne(Session).mapToPk().deleteRule('set null').nullable().index(),
+    sessionId: p
+      .manyToOne(Session)
+      .mapToPk()
+      .deleteRule('set null')
+      .nullable()
+      .index(),
     userId: p.manyToOne(User).mapToPk().deleteRule('cascade').index(),
     referenceId: p.text().nullable(),
     authorizationCodeId: p.string().nullable().index(),
