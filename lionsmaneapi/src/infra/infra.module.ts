@@ -25,7 +25,20 @@ import config from '../mikro-orm.config.js';
         BETTER_AUTH_SECRET: z.string(),
       }),
     }),
-    LoggerModule.forRoot(),
+    LoggerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        pinoHttp: {
+          level:
+            configService.get('NODE_ENV') === 'production' ? 'error' : 'debug',
+          transport:
+            configService.get('NODE_ENV') === 'production'
+              ? undefined
+              : { target: 'pino-pretty' },
+        },
+      }),
+    }),
     ResilienceModule.forRoot({
       defaults: {
         timeout: '5s',
