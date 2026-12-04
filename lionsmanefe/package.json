@@ -45,7 +45,6 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
     "@hey-api/openapi-ts": "0.99.0",
     "@hey-api/vite-plugin": "0.3.2",
     "@iconify-json/basil": "^1.2.4",

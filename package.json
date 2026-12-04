@@ -11,7 +11,7 @@
     "test": "pnpm -F lionsmaneapi run test"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "lefthook": "^2.2.4",
     "typescript": "6.0.3"
   },
