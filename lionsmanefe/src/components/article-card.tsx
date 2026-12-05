@@ -3,7 +3,10 @@ import { Link } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import React from 'react';
 import { toast } from 'sonner';
-import { articlesControllerUpdateArticleMutation } from '#/client/@tanstack/react-query.gen.ts';
+import {
+  articlesControllerGetArticlesInfiniteQueryKey,
+  articlesControllerUpdateArticleMutation,
+} from '#/client/@tanstack/react-query.gen.ts';
 import type { ArticleDetail } from '#/zod/article.zod.ts';
 import { Badge } from '@/components/ui/badge';
 import SolarStarBold from '~icons/solar/star-bold';
@@ -42,7 +45,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['get', '/articles'],
+          queryKey: articlesControllerGetArticlesInfiniteQueryKey(),
         }),
       ]);
     },

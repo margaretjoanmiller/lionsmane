@@ -22,21 +22,9 @@ import { AddFeed } from './add-feed';
 import { SidebarIcon } from './sidebar-icon';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const feedsQuery = useQuery({
-    ...feedsControllerGetFeedsOptions({
-      baseUrl: 'http://localhost:4000',
-    }),
-  });
-  const foldersQuery = useQuery({
-    ...foldersControllerGetFoldersOptions({
-      baseUrl: 'http://localhost:4000',
-    }),
-  });
-  const countsQuery = useQuery({
-    ...feedsControllerFeedCountsOptions({
-      baseUrl: 'http://localhost:4000',
-    }),
-  });
+  const feedsQuery = useQuery(feedsControllerGetFeedsOptions());
+  const foldersQuery = useQuery(foldersControllerGetFoldersOptions());
+  const countsQuery = useQuery(feedsControllerFeedCountsOptions());
 
   const items = useMemo<Array<TreeFeedFolder>>(() => {
     const feeds = feedsQuery.data ?? [];

@@ -1,7 +1,15 @@
-import { useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { format } from 'date-fns';
-import { $api } from '#/lib/api/index.ts';
+import {
+  articlesControllerGetArticleOptions,
+  articlesControllerGetArticleQueryKey,
+  articlesControllerUpdateArticleMutation,
+} from '#/client/@tanstack/react-query.gen.ts';
 import { BadgeOverflow } from '@/components/badge-overflow';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,27 +23,30 @@ export const Route = createFileRoute('/dash/$articleId')({
 function ArticlePage() {
   const articleId = Route.useParams().articleId;
   const queryClient = useQueryClient();
-  const { data } = $api.useSuspenseQuery('get', '/articles/{id}', {
-    params: {
+  const { data } = useSuspenseQuery({
+    ...articlesControllerGetArticleOptions({
       path: {
         id: articleId,
       },
-    },
+    }),
   });
 
-  const { mutate } = $api.useMutation('patch', '/articles/{id}', {
+  const { mutate } = useMutation({
+    ...articlesControllerUpdateArticleMutation(),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ['get', '/articles/{id}'],
+        queryKey: articlesControllerGetArticleQueryKey({
+          path: {
+            id: articleId,
+          },
+        }),
       });
     },
   });
 
   function markUnread() {
     mutate({
-      params: {
-        path: { id: data.id },
-      },
+      path: { id: data.id },
       body: {
         isRead: false,
       },
@@ -44,9 +55,7 @@ function ArticlePage() {
 
   function markRead() {
     mutate({
-      params: {
-        path: { id: data.id },
-      },
+      path: { id: data.id },
       body: {
         isRead: true,
       },
@@ -84,10 +93,8 @@ function ArticlePage() {
               <Button
                 onClick={() =>
                   mutate({
-                    params: {
-                      path: {
-                        id: data.id,
-                      },
+                    path: {
+                      id: data.id,
                     },
                     body: {
                       isRead: data.isRead || false,
@@ -105,10 +112,8 @@ function ArticlePage() {
               <Button
                 onClick={() =>
                   mutate({
-                    params: {
-                      path: {
-                        id: data.id,
-                      },
+                    path: {
+                      id: data.id,
                     },
                     body: {
                       isRead: data.isRead || false,

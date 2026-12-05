@@ -5,8 +5,11 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import {
   feedsControllerDiscoverFeedMutation,
+  feedsControllerFeedCountsQueryKey,
+  feedsControllerGetFeedsQueryKey,
   feedsControllerNewFeedMutation,
   foldersControllerGetFoldersOptions,
+  foldersControllerGetFoldersQueryKey,
 } from '#/client/@tanstack/react-query.gen.ts';
 import AddOutlineIcon from '~icons/basil/add-outline';
 import { Button } from './ui/button';
@@ -54,13 +57,13 @@ export function AddFeed() {
       setOpen(false);
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['get', '/feeds'],
+          queryKey: feedsControllerGetFeedsQueryKey(),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['get', '/feeds/counts'],
+          queryKey: feedsControllerFeedCountsQueryKey(),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['get', '/folders'],
+          queryKey: foldersControllerGetFoldersQueryKey(),
         }),
       ]);
       toast.success('Added feed');
