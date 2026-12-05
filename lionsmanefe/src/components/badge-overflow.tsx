@@ -1,12 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 
-export function BadgeOverflow({
-  items,
-  width,
-}: {
-  items: string[];
-  width: number;
-}) {
+export function BadgeOverflow({ items, width }: { items: string[]; width: number }) {
   if (items.length === 0) {
     return null;
   }

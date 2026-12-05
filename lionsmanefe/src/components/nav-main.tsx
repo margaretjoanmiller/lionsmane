@@ -2,15 +2,12 @@
 
 import { useRouterState } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Collection,
-  type Key,
-  Link,
-  NavigationTreeItemContent,
-} from 'react-aria-components';
+import { Collection, type Key, Link, NavigationTreeItemContent } from 'react-aria-components';
+import RssIcon from '~icons/lucide/rss';
+
 import type { TreeFeedFolder } from '#/types/tree.js';
 import { SidebarGroup, SidebarGroupLabel } from '@/components/ui/sidebar';
-import RssIcon from '~icons/lucide/rss';
+
 import { NavTree, NavTreeChevron, NavTreeItem } from './ui/nav-tree';
 
 function RowLeading({
@@ -36,11 +33,7 @@ function RowLeading({
   if (item.icon) {
     return (
       <span className="flex size-5 shrink-0 items-center justify-center">
-        <img
-          src={item.icon}
-          alt=""
-          className="size-4 rounded-sm object-cover"
-        />
+        <img src={item.icon} alt="" className="size-4 rounded-sm object-cover" />
       </span>
     );
   }
@@ -63,11 +56,7 @@ function renderItem(item: TreeFeedFolder) {
       <NavigationTreeItemContent>
         {({ isExpanded, hasChildItems }) => (
           <>
-            <RowLeading
-              item={item}
-              isExpanded={isExpanded}
-              hasChildItems={hasChildItems}
-            />
+            <RowLeading item={item} isExpanded={isExpanded} hasChildItems={hasChildItems} />
             <Link className="truncate">{item.title}</Link>
             <RowTrailing item={item} />
           </>
@@ -90,9 +79,7 @@ export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
     [items],
   );
 
-  const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<Key>>(
-    () => new Set(),
-  );
+  const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<Key>>(() => new Set());
   const hasSeededExpansion = useRef(false);
 
   useEffect(() => {
@@ -107,9 +94,7 @@ export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
     <SidebarGroup>
       <SidebarGroupLabel>Feeds</SidebarGroupLabel>
       {items.length === 0 ? (
-        <p className="px-2 py-1.5 text-sm text-sidebar-foreground/60">
-          No feeds yet
-        </p>
+        <p className="text-sidebar-foreground/60 px-2 py-1.5 text-sm">No feeds yet</p>
       ) : (
         <NavTree
           aria-label="Feeds and folders"

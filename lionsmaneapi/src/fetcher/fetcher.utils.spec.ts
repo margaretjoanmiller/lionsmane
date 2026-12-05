@@ -1,6 +1,7 @@
 import { NotFoundError } from '@mikro-orm/core';
 import { DetectError, MalformedError, ParseError } from 'feedsmith';
 import { HTTPError, NetworkError, ResponseSizeError } from 'ky';
+
 import { BlockedAddressError, FeedUrlError } from './fetcher.errors.js';
 import {
   assertFetchableUrl,
@@ -48,12 +49,8 @@ describe('assertSafeAddress', () => {
   });
 
   it('should see through IPv4-mapped IPv6 addresses', () => {
-    expect(() => assertSafeAddress('::ffff:127.0.0.1')).toThrow(
-      BlockedAddressError,
-    );
-    expect(() => assertSafeAddress('::ffff:169.254.169.254')).toThrow(
-      BlockedAddressError,
-    );
+    expect(() => assertSafeAddress('::ffff:127.0.0.1')).toThrow(BlockedAddressError);
+    expect(() => assertSafeAddress('::ffff:169.254.169.254')).toThrow(BlockedAddressError);
     expect(() => assertSafeAddress('::ffff:93.184.216.34')).not.toThrow();
   });
 });
@@ -63,9 +60,7 @@ describe('tryParseFetchableUrl', () => {
     expect(tryParseFetchableUrl('://example.com/feed.xml')).toBeUndefined();
   });
   it('returns a URL', () => {
-    expect(tryParseFetchableUrl('https://example.com/feed.xml')).toBeInstanceOf(
-      URL,
-    );
+    expect(tryParseFetchableUrl('https://example.com/feed.xml')).toBeInstanceOf(URL);
   });
 });
 
@@ -84,14 +79,8 @@ describe('isPermanentFeedError', () => {
     ['blocked addresses', new BlockedAddressError('Blocked address')],
     ['invalid feed URLs', new FeedUrlError('Invalid URL')],
     ['oversized responses', new ResponseSizeError(request, 1024)],
-    [
-      'not-found errors',
-      NotFoundError.findOneFailed('Feed', { id: 'missing' }),
-    ],
-    [
-      'DNS name-not-found errors',
-      new NetworkError(request, { cause: dnsError }),
-    ],
+    ['not-found errors', NotFoundError.findOneFailed('Feed', { id: 'missing' })],
+    ['DNS name-not-found errors', new NetworkError(request, { cause: dnsError })],
   ])('classifies %s as permanent', (_label, error) => {
     expect(isPermanentFeedError(error)).toBe(true);
   });

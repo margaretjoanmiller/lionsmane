@@ -4,10 +4,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { pickBy } from 'remeda';
 import { isDefined } from 'ts-extras';
 import { PartialDeep } from 'type-fest';
+
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
-import { UserArticleStates } from '../entities/UserArticleStates.js';
 import { UserArticles } from '../entities/UserArticles.js';
+import { UserArticleStates } from '../entities/UserArticleStates.js';
 import {
   ArticleList,
   ArticleListResponse,
@@ -190,10 +191,7 @@ export class ArticlesService {
       scope = { user: userId, folder: folderId };
     }
 
-    return this.paginatedArticles(
-      { $and: [scope, this.stateFilter(status)] },
-      cursor,
-    );
+    return this.paginatedArticles({ $and: [scope, this.stateFilter(status)] }, cursor);
   }
 
   async getArticle(articleId: string, userId: string): Promise<ArticleOut> {
@@ -205,15 +203,8 @@ export class ArticlesService {
     return this.toArticleFull(article);
   }
 
-  async changeArticleState(
-    articleId: string,
-    userId: string,
-    updateBody: UpdateArticle,
-  ) {
-    await this.userArticleRepo.findOneOrFail(
-      { id: articleId, user: userId },
-      { fields: ['id'] },
-    );
+  async changeArticleState(articleId: string, userId: string, updateBody: UpdateArticle) {
+    await this.userArticleRepo.findOneOrFail({ id: articleId, user: userId }, { fields: ['id'] });
 
     const changes = pickBy(updateBody, isDefined);
 

@@ -30,13 +30,8 @@ export const ArticlesSchema = defineEntity({
     youtube: p.json<YtNs.Item>().nullable(),
     feed: () => p.manyToOne(Feeds).deleteRule('cascade'),
     enclosuresCollection: () =>
-      p
-        .oneToMany(Enclosures)
-        .mappedBy('article')
-        .cascade(Cascade.ALL)
-        .orphanRemoval(true),
-    articleStates: () =>
-      p.oneToMany(UserArticleStates).mappedBy('article').cascade(Cascade.ALL),
+      p.oneToMany(Enclosures).mappedBy('article').cascade(Cascade.ALL).orphanRemoval(true),
+    articleStates: () => p.oneToMany(UserArticleStates).mappedBy('article').cascade(Cascade.ALL),
   },
   indexes: [
     {

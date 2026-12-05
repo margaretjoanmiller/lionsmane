@@ -14,19 +14,11 @@ function Collapsible({ ...props }: DisclosureProps) {
 }
 
 function CollapsibleTrigger({ ...props }: ButtonProps) {
-  return (
-    <CollapsibleTriggerPrimitive
-      slot="trigger"
-      data-slot="collapsible-trigger"
-      {...props}
-    />
-  );
+  return <CollapsibleTriggerPrimitive slot="trigger" data-slot="collapsible-trigger" {...props} />;
 }
 
 function CollapsibleContent({ ...props }: DisclosurePanelProps) {
-  return (
-    <CollapsibleContentPrimitive data-slot="collapsible-content" {...props} />
-  );
+  return <CollapsibleContentPrimitive data-slot="collapsible-content" {...props} />;
 }
 
 export { Collapsible, CollapsibleContent, CollapsibleTrigger };

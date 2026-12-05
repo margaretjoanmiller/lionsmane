@@ -14,9 +14,7 @@ describe('feed cadence jitter', () => {
 
     const result = calculateNextFetchAt(99_999, 50, now, () => 1);
 
-    expect(result.getTime()).toBeLessThanOrEqual(
-      now.getTime() + 1.1 * 24 * 60 * 60_000,
-    );
+    expect(result.getTime()).toBeLessThanOrEqual(now.getTime() + 1.1 * 24 * 60 * 60_000);
   });
 
   it('it should never go below 90% of the min interval', () => {
@@ -24,8 +22,6 @@ describe('feed cadence jitter', () => {
 
     const result = calculateNextFetchAt(1, 0, now, () => 0);
 
-    expect(result.getTime()).toBeGreaterThanOrEqual(
-      now.getTime() + 0.9 * 15 * 60_000,
-    );
+    expect(result.getTime()).toBeGreaterThanOrEqual(now.getTime() + 0.9 * 15 * 60_000);
   });
 });

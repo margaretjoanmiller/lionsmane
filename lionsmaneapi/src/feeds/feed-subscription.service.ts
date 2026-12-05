@@ -12,6 +12,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { isDefined } from 'ts-extras';
+
 import { User } from '../entities/auth/user.js';
 import { Feeds } from '../entities/Feeds.js';
 import { FeedUnreadCounts } from '../entities/FeedUnreadCounts.js';
@@ -21,17 +22,9 @@ import type { FeedJob } from '../feedsworker/feeds.consumer.js';
 import { FeedCountersOut } from './dto/feedCounters.zod.js';
 import { type FeedOut, type InitialImportStatus } from './dto/feedOut.zod.js';
 import { type NewFeed } from './dto/newFeed.zod.js';
-import {
-  calculateNextFetchAt,
-  DEFAULT_FETCH_INTERVAL_MINUTES,
-} from './feed-cadence.js';
+import { calculateNextFetchAt, DEFAULT_FETCH_INTERVAL_MINUTES } from './feed-cadence.js';
 import { FeedIngestionService } from './feed-ingest.service.js';
-import {
-  createOpml,
-  getFeedsFromOpml,
-  MAX_OPML_FEEDS,
-  serializeFeed,
-} from './feeds.utils.js';
+import { createOpml, getFeedsFromOpml, MAX_OPML_FEEDS, serializeFeed } from './feeds.utils.js';
 
 @Injectable()
 export class FeedSubscriptionService {
@@ -79,11 +72,7 @@ export class FeedSubscriptionService {
       categories: snapshot.feed.categories ?? [],
       etagHeader: snapshot.etag,
       lastModifiedHeader: snapshot.lastModified,
-      nextFetchAt: calculateNextFetchAt(
-        DEFAULT_FETCH_INTERVAL_MINUTES,
-        0,
-        checkedAt,
-      ),
+      nextFetchAt: calculateNextFetchAt(DEFAULT_FETCH_INTERVAL_MINUTES, 0, checkedAt),
     });
 
     try {
@@ -98,31 +87,18 @@ export class FeedSubscriptionService {
         url: snapshot.feed.url,
       });
       return withInitialImport(
-        await this.subscribeUserToFeed(
-          concurrentFeed,
-          user,
-          nf.folderName,
-          options,
-        ),
+        await this.subscribeUserToFeed(concurrentFeed, user, nf.folderName, options),
         'skipped',
       );
     }
 
-    const newSub = await this.subscribeUserToFeed(
-      newFeed,
-      user,
-      nf.folderName,
-      options,
-    );
+    const newSub = await this.subscribeUserToFeed(newFeed, user, nf.folderName, options);
 
     try {
       await this.ingestion.importInitialArticles(newFeed.id, snapshot);
       return withInitialImport(newSub, 'completed');
     } catch (error) {
-      this.logger.error(
-        `Failed to import articles for feed ${newFeed.id}`,
-        error,
-      );
+      this.logger.error(`Failed to import articles for feed ${newFeed.id}`, error);
       return withInitialImport(newSub, 'failed');
     }
   }
@@ -248,9 +224,7 @@ export class FeedSubscriptionService {
 
     return {
       unreads: Object.fromEntries(
-        feedIds.map(
-          (feedId) => [feedId, unreadByFeed.get(feedId) ?? 0] as const,
-        ),
+        feedIds.map((feedId) => [feedId, unreadByFeed.get(feedId) ?? 0] as const),
       ),
     };
   }
@@ -279,11 +253,7 @@ export class FeedSubscriptionService {
     return serializeFeed(sub);
   }
 
-  async updateFeed(
-    feedId: string,
-    userId: string,
-    folderName: string | null,
-  ): Promise<FeedOut> {
+  async updateFeed(feedId: string, userId: string, folderName: string | null): Promise<FeedOut> {
     const sub = await this.subscriptionRepo.findOneOrFail(
       {
         feed: feedId,
@@ -334,9 +304,7 @@ export class FeedSubscriptionService {
     }
 
     if (feeds.length > MAX_OPML_FEEDS) {
-      throw new BadRequestException(
-        `Opml cannot contain more than ${MAX_OPML_FEEDS} feeds`,
-      );
+      throw new BadRequestException(`Opml cannot contain more than ${MAX_OPML_FEEDS} feeds`);
     }
 
     await this.feedQueue.addBulk(feeds);
@@ -368,9 +336,6 @@ export class FeedSubscriptionService {
   }
 }
 
-function withInitialImport(
-  feed: FeedOut,
-  status: InitialImportStatus,
-): FeedOut {
+function withInitialImport(feed: FeedOut, status: InitialImportStatus): FeedOut {
   return { ...feed, initialImportStatus: status };
 }

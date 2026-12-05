@@ -7,8 +7,9 @@ import {
   type NavigationTreeProps,
 } from 'react-aria-components';
 import { tv } from 'tailwind-variants';
-import { cn } from '#/lib/utils.ts';
 import ChevronRight from '~icons/lucide/chevron-right';
+
+import { cn } from '#/lib/utils.ts';
 
 const navTreeItemStyles = tv({
   base: [
@@ -34,18 +35,10 @@ type NavTreeProps<T> = Omit<NavigationTreeProps<T>, 'className'> & {
 };
 
 export function NavTree<T>({ className, ...props }: NavTreeProps<T>) {
-  return (
-    <NavigationTree
-      {...props}
-      className={cn('flex w-full flex-col gap-0.5', className)}
-    />
-  );
+  return <NavigationTree {...props} className={cn('flex w-full flex-col gap-0.5', className)} />;
 }
 
-type NavTreeItemProps<T> = Omit<
-  NavigationTreeItemProps<T>,
-  'className' | 'style'
-> & {
+type NavTreeItemProps<T> = Omit<NavigationTreeItemProps<T>, 'className' | 'style'> & {
   className?: string;
 };
 
@@ -63,13 +56,7 @@ export function NavTreeItem<T>({ className, ...props }: NavTreeItemProps<T>) {
   );
 }
 
-export function NavTreeChevron({
-  isExpanded,
-  label,
-}: {
-  isExpanded: boolean;
-  label: string;
-}) {
+export function NavTreeChevron({ isExpanded, label }: { isExpanded: boolean; label: string }) {
   const labelId = useId();
   return (
     <Button
@@ -87,10 +74,7 @@ export function NavTreeChevron({
       </span>
       <ChevronRight
         aria-hidden
-        className={cn(
-          'size-4 transition-transform duration-200',
-          isExpanded && 'rotate-90',
-        )}
+        className={cn('size-4 transition-transform duration-200', isExpanded && 'rotate-90')}
       />
     </Button>
   );

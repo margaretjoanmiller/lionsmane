@@ -37,9 +37,7 @@ export class FeedDispatchService implements OnModuleInit {
     );
 
     const schedulers = await this.feedQueue.getJobSchedulers(0, -1);
-    const legacyIds = schedulers.flatMap(({ id }) =>
-      id?.startsWith('periodic:') ? [id] : [],
-    );
+    const legacyIds = schedulers.flatMap(({ id }) => (id?.startsWith('periodic:') ? [id] : []));
     await pMap(legacyIds, (id) => this.feedQueue.removeJobScheduler(id), {
       concurrency: 5,
     });
@@ -85,10 +83,7 @@ export class FeedDispatchService implements OnModuleInit {
     return dispatched;
   }
 
-  private async claimDueFeeds(
-    now: Date,
-    claimUntil: Date,
-  ): Promise<Array<ClaimedFeed>> {
+  private async claimDueFeeds(now: Date, claimUntil: Date): Promise<Array<ClaimedFeed>> {
     return await this.em.transactional(async (em) => {
       const dueFeeds = await em.find(
         Feeds,
@@ -119,10 +114,7 @@ export class FeedDispatchService implements OnModuleInit {
     });
   }
 
-  private async releaseClaims(
-    claimUntil: Date,
-    claims: Array<ClaimedFeed>,
-  ): Promise<void> {
+  private async releaseClaims(claimUntil: Date, claims: Array<ClaimedFeed>): Promise<void> {
     if (claims.length === 0) return;
 
     const kysely = this.em.getKysely<KyDatabase>(kyselyPluginOptions);
@@ -133,10 +125,7 @@ export class FeedDispatchService implements OnModuleInit {
     await kysely
       .updateTable('Feeds')
       .set((eb) => {
-        let caseBuilder = eb
-          .case('id')
-          .when(firstClaim.id)
-          .then(new Date(firstClaim.scheduledFor));
+        let caseBuilder = eb.case('id').when(firstClaim.id).then(new Date(firstClaim.scheduledFor));
 
         for (const { id, scheduledFor } of restClaims) {
           caseBuilder = caseBuilder.when(id).then(new Date(scheduledFor));
@@ -156,11 +145,7 @@ export class FeedDispatchService implements OnModuleInit {
   }
 
   private async queueBacklog(): Promise<number> {
-    const counts = await this.feedQueue.getJobCounts(
-      'waiting',
-      'active',
-      'delayed',
-    );
+    const counts = await this.feedQueue.getJobCounts('waiting', 'active', 'delayed');
     return Object.values(counts).reduce((sum, count) => sum + (count ?? 0), 0);
   }
 }

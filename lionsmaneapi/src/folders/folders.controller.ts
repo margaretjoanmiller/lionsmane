@@ -28,9 +28,7 @@ export class FoldersController {
     standardSchema: z.array(folderSchema),
   })
   @SerializeOptions({ schema: folderSchema })
-  async getFolders(
-    @Session() session: SessionObject,
-  ): Promise<Array<FolderOut>> {
+  async getFolders(@Session() session: SessionObject): Promise<Array<FolderOut>> {
     return this.folderService.getFolders(session.user.id);
   }
 
@@ -51,10 +49,7 @@ export class FoldersController {
   @Post()
   @HttpCode(201)
   @SerializeOptions({ schema: folderSchema })
-  async newFolder(
-    @Session() session: SessionObject,
-    @Body({ schema: newFolder }) body: NewFolder,
-  ) {
+  async newFolder(@Session() session: SessionObject, @Body({ schema: newFolder }) body: NewFolder) {
     return this.folderService.createFolder(session.user.id, body);
   }
 

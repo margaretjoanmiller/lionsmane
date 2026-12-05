@@ -9,8 +9,7 @@ export const FoldersSchema = defineEntity({
     id: p.uuid().defaultRaw(`uuidv7()`).primary(),
     name: p.string().length(100),
     user: () => p.manyToOne(User).mapToPk().hidden(),
-    subscriptionsCollection: () =>
-      p.oneToMany(Subscriptions).mappedBy('folder'),
+    subscriptionsCollection: () => p.oneToMany(Subscriptions).mappedBy('folder'),
   },
   uniques: [{ properties: ['name', 'user'] }],
 });

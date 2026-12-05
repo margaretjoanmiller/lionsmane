@@ -15,12 +15,7 @@ export const AppliedRulesSchema = defineEntity({
   properties: {
     id: p.uuid().primary().defaultRaw(`uuidv7()`),
     user: () =>
-      p
-        .manyToOne(User)
-        .mapToPk()
-        .name('userId')
-        .updateRule('no action')
-        .deleteRule('cascade'),
+      p.manyToOne(User).mapToPk().name('userId').updateRule('no action').deleteRule('cascade'),
     article: () =>
       p
         .manyToOne(Articles)
@@ -35,19 +30,11 @@ export const AppliedRulesSchema = defineEntity({
         .name('ruleId')
         .updateRule('no action')
         .deleteRule('cascade'),
-    appliedAt: p
-      .datetime()
-      .name('appliedAt')
-      .columnType('timestamp(6)')
-      .defaultRaw(`now()`),
+    appliedAt: p.datetime().name('appliedAt').columnType('timestamp(6)').defaultRaw(`now()`),
     action: p.enum(() => FilterAction).nativeEnumName('filterAction'),
     contentWarning: p.string().name('contentWarning').length(256).nullable(),
     isUndone: p.boolean().name('isUndone'),
-    undoneAt: p
-      .datetime()
-      .name('undoneAt')
-      .columnType('timestamp(6)')
-      .nullable(),
+    undoneAt: p.datetime().name('undoneAt').columnType('timestamp(6)').nullable(),
   },
   indexes: [{ properties: ['article'] }],
 });

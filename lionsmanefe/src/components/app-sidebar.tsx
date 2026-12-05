@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+
 import {
   feedsControllerFeedCountsOptions,
   feedsControllerGetFeedsOptions,
@@ -18,6 +19,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
+
 import { AddFeed } from './add-feed';
 import { SidebarIcon } from './sidebar-icon';
 
@@ -73,8 +75,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     name: session.data.user.name,
     email: session.data.user.email,
     avatar:
-      session.data.user.image ??
-      'https://upload.wikimedia.org/wikipedia/en/9/97/Doc_Brown.JPG',
+      session.data.user.image ?? 'https://upload.wikimedia.org/wikipedia/en/9/97/Doc_Brown.JPG',
   };
 
   if (items) {

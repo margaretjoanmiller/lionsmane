@@ -2,6 +2,7 @@ import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { CircuitOpenError } from '@nestjs/resilience';
 import { Job, UnrecoverableError } from 'bullmq';
+
 import { FeedDispatchService } from '../feeds/feed-dispatch.service.js';
 import { FeedIngestionService } from '../feeds/feed-ingest.service.js';
 import { FeedSubscriptionService } from '../feeds/feed-subscription.service.js';
@@ -46,9 +47,7 @@ export class FeedsConsumer extends WorkerHost {
     }
   }
 
-  private async withAbort<T>(
-    run: (signal: AbortSignal) => Promise<T>,
-  ): Promise<T> {
+  private async withAbort<T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> {
     const controller = new AbortController();
     // `process` can start after `closing` fired; fail it immediately.
     if (this.shuttingDown) controller.abort(SHUTDOWN_ABORT);
@@ -86,15 +85,10 @@ export class FeedsConsumer extends WorkerHost {
             try {
               await this.ingestionService.addFeedError(feedId, message, {
                 permanent,
-                retryAfterMs: circuitOpen
-                  ? CIRCUIT_BREAKER_RETRY_MS
-                  : undefined,
+                retryAfterMs: circuitOpen ? CIRCUIT_BREAKER_RETRY_MS : undefined,
               });
             } catch (recordError) {
-              this.logger.error(
-                `Could not record error for feed ${feedId}`,
-                recordError,
-              );
+              this.logger.error(`Could not record error for feed ${feedId}`, recordError);
             }
 
             if (permanent) {
@@ -109,12 +103,9 @@ export class FeedsConsumer extends WorkerHost {
 
         return await this.withAbort(async (signal) => {
           try {
-            return await this.subscriptionService.subscribe(
-              { url, folderName },
-              userId,
-              signal,
-              { allowExistingSubscription: true },
-            );
+            return await this.subscriptionService.subscribe({ url, folderName }, userId, signal, {
+              allowExistingSubscription: true,
+            });
           } catch (error: unknown) {
             if (signal.aborted) throw error;
             if (isPermanentFeedError(error)) {
@@ -145,9 +136,7 @@ export class FeedsConsumer extends WorkerHost {
           `feed ${job.data.feedId} failed; next fetch uses backoff: ${err.message}`,
         );
       } else {
-        this.logger.debug(
-          `feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`,
-        );
+        this.logger.debug(`feed ${job.data.feedId} attempt ${job.attemptsMade} failed — retrying`);
       }
     }
   }

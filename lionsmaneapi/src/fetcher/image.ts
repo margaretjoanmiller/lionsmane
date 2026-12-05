@@ -3,19 +3,10 @@ import type { Atom, Json, Rdf, Rss } from 'feedsmith';
 
 type MediaContent = { type?: string; url?: string };
 
-const IMAGE_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/gif',
-  'image/webp',
-]);
+const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
-function findMediaImage(
-  contents: Array<MediaContent> | undefined,
-): string | undefined {
-  return contents?.find(
-    (m) => m.type === 'image' || (m.type && IMAGE_MIME_TYPES.has(m.type)),
-  )?.url;
+function findMediaImage(contents: Array<MediaContent> | undefined): string | undefined {
+  return contents?.find((m) => m.type === 'image' || (m.type && IMAGE_MIME_TYPES.has(m.type)))?.url;
 }
 
 function findHtmlImage(html: string | undefined) {
@@ -45,9 +36,7 @@ export function extractRssImage(item: Rss.Item<Date>): string | undefined {
 }
 
 export function extractRdfImage(item: Rdf.Item<Date>): string | undefined {
-  return (
-    findMediaImage(item.media?.contents) ?? findHtmlImage(item.content?.encoded)
-  );
+  return findMediaImage(item.media?.contents) ?? findHtmlImage(item.content?.encoded);
 }
 
 export function extractJsonImage(item: Json.Item<Date>): string | undefined {

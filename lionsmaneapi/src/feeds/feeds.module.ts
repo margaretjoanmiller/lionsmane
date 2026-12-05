@@ -16,12 +16,7 @@ import { FeedsController } from './feeds.controller.js';
 
 @Module({
   imports: [
-    MikroOrmModule.forFeature([
-      Feeds,
-      Articles,
-      Subscriptions,
-      FeedUnreadCounts,
-    ]),
+    MikroOrmModule.forFeature([Feeds, Articles, Subscriptions, FeedUnreadCounts]),
     FetcherModule,
     BullModule.registerQueue({
       name: 'feeds',

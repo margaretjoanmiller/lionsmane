@@ -63,12 +63,7 @@ export const UserArticlesSchema = defineEntity({
     readableText: p.text().name('readable_text').nullable(),
     fullArticleHtml: p.text().name('full_article_html').nullable(),
     fullArticleText: p.text().name('full_article_text').nullable(),
-    keywords: p
-      .text()
-      .array()
-      .columnType('varchar[]')
-      .name('keywords')
-      .nullable(),
+    keywords: p.text().array().columnType('varchar[]').name('keywords').nullable(),
     published: p.datetime().name('published').nullable(),
     updated: p.datetime().name('updated').nullable(),
     categories: p.text().array().name('categories').nullable(),
@@ -82,12 +77,7 @@ export const UserArticlesSchema = defineEntity({
     isStarred: p.boolean().name('is_starred'),
     isHidden: p.boolean().name('is_hidden'),
     isBlurred: p.boolean().name('is_blurred'),
-    contentWarning: p
-      .string()
-      .array()
-      .columnType('varchar[]')
-      .name('content_warning')
-      .nullable(),
+    contentWarning: p.string().array().columnType('varchar[]').name('content_warning').nullable(),
     enclosures: p.json<EnclosureJson[]>().name('enclosures'),
   },
 });

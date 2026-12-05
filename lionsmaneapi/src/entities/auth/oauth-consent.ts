@@ -15,12 +15,7 @@ export const OauthConsent = defineEntity({
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),
-    userId: p
-      .manyToOne(User)
-      .mapToPk()
-      .deleteRule('cascade')
-      .nullable()
-      .index(),
+    userId: p.manyToOne(User).mapToPk().deleteRule('cascade').nullable().index(),
     referenceId: p.text().nullable(),
     resources: p.text().nullable(),
     requestedUserInfoClaims: p.text().nullable(),

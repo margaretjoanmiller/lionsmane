@@ -11,8 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "format": "biome format --write",
-    "lint": "biome lint"
+    "format": "oxfmt --write",
+    "lint": "oxlint --fix"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.22",

@@ -6,15 +6,14 @@ import { ResilienceModule } from '@nestjs/resilience';
 import { createPostgresBackend } from 'bullmq';
 import { LoggerModule } from 'nestjs-pino';
 import { z } from 'zod';
+
 import config from '../mikro-orm.config.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       validationSchema: z.object({
-        NODE_ENV: z
-          .enum(['development', 'production', 'test', 'provision'])
-          .default('development'),
+        NODE_ENV: z.enum(['development', 'production', 'test', 'provision']).default('development'),
         PORT: z.coerce.number().default(4000),
         POSTGRES_HOST: z.string(),
         POSTGRES_USER: z.string(),
@@ -30,12 +29,9 @@ import config from '../mikro-orm.config.js';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         pinoHttp: {
-          level:
-            configService.get('NODE_ENV') === 'production' ? 'error' : 'debug',
+          level: configService.get('NODE_ENV') === 'production' ? 'error' : 'debug',
           transport:
-            configService.get('NODE_ENV') === 'production'
-              ? undefined
-              : { target: 'pino-pretty' },
+            configService.get('NODE_ENV') === 'production' ? undefined : { target: 'pino-pretty' },
         },
       }),
     }),

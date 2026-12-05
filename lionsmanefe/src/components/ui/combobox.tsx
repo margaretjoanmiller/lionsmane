@@ -31,6 +31,7 @@ import {
   Tag as TagPrimitive,
   type TagProps,
 } from 'react-aria-components';
+
 import { Button } from '@/components/ui/button';
 import {
   InputGroup,
@@ -57,15 +58,12 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+      <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4" />
     </ButtonPrimitive>
   );
 }
 
-function ComboboxClear({
-  className,
-  ...props
-}: React.ComponentProps<typeof InputGroupButton>) {
+function ComboboxClear({ className, ...props }: React.ComponentProps<typeof InputGroupButton>) {
   const state = React.useContext(ComboBoxStateContext);
   if (state?.inputValue === '') {
     return null;
@@ -112,7 +110,7 @@ function ComboboxInput({
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
             isDisabled={disabled}
           >
-            <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+            <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4" />
           </InputGroupButton>
         )}
         {showClear && <ComboboxClear isDisabled={disabled} />}
@@ -129,10 +127,7 @@ function ComboboxContent({
   crossOffset = 0,
   anchor,
   ...props
-}: Omit<
-  React.ComponentProps<typeof PopoverPrimitive>,
-  'className' | 'children'
-> & {
+}: Omit<React.ComponentProps<typeof PopoverPrimitive>, 'className' | 'children'> & {
   className?: string;
   children?: React.ReactNode;
   anchor?: React.RefObject<HTMLDivElement | null>;
@@ -153,10 +148,7 @@ function ComboboxContent({
   );
 }
 
-function ComboboxList<T extends object>({
-  className,
-  ...props
-}: ListBoxProps<T>) {
+function ComboboxList<T extends object>({ className, ...props }: ListBoxProps<T>) {
   return (
     <ListBoxPrimitive
       data-slot="combobox-list"
@@ -169,11 +161,7 @@ function ComboboxList<T extends object>({
   );
 }
 
-function ComboboxItem<T extends object>({
-  className,
-  children,
-  ...props
-}: ListBoxItemProps<T>) {
+function ComboboxItem<T extends object>({ className, children, ...props }: ListBoxItemProps<T>) {
   return (
     <ListBoxItemPrimitive
       data-slot="combobox-item"
@@ -196,16 +184,9 @@ function ComboboxItem<T extends object>({
   );
 }
 
-function ComboboxGroup<T extends object>({
-  className,
-  ...props
-}: ListBoxSectionProps<T>) {
+function ComboboxGroup<T extends object>({ className, ...props }: ListBoxSectionProps<T>) {
   return (
-    <ListBoxSectionPrimitive
-      data-slot="combobox-group"
-      className={cn(className)}
-      {...props}
-    />
+    <ListBoxSectionPrimitive data-slot="combobox-group" className={cn(className)} {...props} />
   );
 }
 

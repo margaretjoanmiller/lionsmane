@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Query,
-  SerializeOptions,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query, SerializeOptions } from '@nestjs/common';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
@@ -37,15 +29,9 @@ export class ArticlesController {
   @SerializeOptions({ schema: articleList })
   async getArticles(
     @Session() session: SessionObject,
-    @Query('cursor', { schema: z.base64url().optional() }) cursor:
-      | string
-      | undefined,
-    @Query('feedId', { schema: z.uuidv7().optional() }) feedId:
-      | string
-      | undefined,
-    @Query('folderId', { schema: z.uuidv7().optional() }) folderId:
-      | string
-      | undefined,
+    @Query('cursor', { schema: z.base64url().optional() }) cursor: string | undefined,
+    @Query('feedId', { schema: z.uuidv7().optional() }) feedId: string | undefined,
+    @Query('folderId', { schema: z.uuidv7().optional() }) folderId: string | undefined,
     @Query('status') status: ArticleStatusFilter | undefined,
   ) {
     return this.articlesService.getArticles(session.user.id, {
@@ -68,9 +54,7 @@ export class ArticlesController {
   async searchArticles(
     @Session() session: SessionObject,
     @Query('q', { schema: z.string().min(2) }) query: string,
-    @Query('cursor', { schema: z.base64url().optional() }) cursor:
-      | string
-      | undefined,
+    @Query('cursor', { schema: z.base64url().optional() }) cursor: string | undefined,
   ) {
     return this.articlesService.searchArticles(query, session.user.id, cursor);
   }

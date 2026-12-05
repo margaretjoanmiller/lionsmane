@@ -3,6 +3,9 @@ import { Link } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import React from 'react';
 import { toast } from 'sonner';
+import SolarStarBold from '~icons/solar/star-bold';
+import SolarStarLinear from '~icons/solar/star-linear';
+
 import {
   articlesControllerGetArticlesInfiniteQueryKey,
   articlesControllerUpdateArticleMutation,
@@ -10,16 +13,9 @@ import {
 } from '#/client/@tanstack/react-query.gen.ts';
 import type { ArticleDetail } from '#/zod/article.zod.ts';
 import { Badge } from '@/components/ui/badge';
-import SolarStarBold from '~icons/solar/star-bold';
-import SolarStarLinear from '~icons/solar/star-linear';
+
 import { Button } from './ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from './ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
 function ReadBadge({ read }: { read: boolean }) {
   if (read) {
@@ -157,9 +153,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
             </div>
           </>
         ) : (
-          <div className="text-muted-foreground line-clamp-5 text-sm">
-            {article.readableText}
-          </div>
+          <div className="text-muted-foreground line-clamp-5 text-sm">{article.readableText}</div>
         )}
       </CardContent>
     </>
@@ -204,9 +198,5 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
       </Card>
     );
   }
-  return (
-    <Card className="group relative flex h-full flex-col shadow-2xl">
-      {card}
-    </Card>
-  );
+  return <Card className="group relative flex h-full flex-col shadow-2xl">{card}</Card>;
 }

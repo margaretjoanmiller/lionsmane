@@ -47,10 +47,7 @@ export interface ParsedItem {
   enclosures: Array<ParsedEnclosure>;
 }
 
-export function isUsableDate(
-  date: Date | null | undefined,
-  cutoff: Date | null,
-): boolean {
+export function isUsableDate(date: Date | null | undefined, cutoff: Date | null): boolean {
   if (!date || Number.isNaN(date.getTime())) return false;
   return cutoff === null || isAfter(date, cutoff);
 }
@@ -128,11 +125,7 @@ export function parseArticlesRss(
     .filter(isPropertyDefined('pubDate'))
     .filter((i) => isUsableDate(i.pubDate, cutoff))
     .map((i) => {
-      const hash = resolveHash(
-        i.guid?.value,
-        i.link,
-        joined(i.title, dateKey(i.pubDate)),
-      );
+      const hash = resolveHash(i.guid?.value, i.link, joined(i.title, dateKey(i.pubDate)));
       if (!hash) return null;
 
       return {
@@ -147,9 +140,7 @@ export function parseArticlesRss(
           categories: i.categories?.map((c) => c.name).filter(isPresent),
           authors: i.authors
             ?.map((a) =>
-              a.email
-                ? `${a.name} <${a.email}> ${a.link}`
-                : `${a.name} ${a.link}`.trimEnd(),
+              a.email ? `${a.name} <${a.email}> ${a.link}` : `${a.name} ${a.link}`.trimEnd(),
             )
             .filter(isDefined),
           image: extractRssImage(i),
@@ -311,18 +302,13 @@ export function hashSource(input: string): string {
   return createHash('sha256').update(input, 'utf-8').digest('hex');
 }
 
-export function joined(
-  a: string | null | undefined,
-  b: string | null | undefined,
-): string | null {
+export function joined(a: string | null | undefined, b: string | null | undefined): string | null {
   const left = a?.trim(); // handles " " case
   const right = b?.trim();
   return left && right ? `${left}/${right}` : null;
 }
 
-export function resolveHash(
-  ...candidates: Array<string | null | undefined>
-): string | null {
+export function resolveHash(...candidates: Array<string | null | undefined>): string | null {
   const input = pipe(
     candidates,
     map((c) => c?.trim()),
@@ -360,15 +346,11 @@ export function getFeedsFromOpml(xml: string) {
     flatMap(nodes, (node) => {
       const url = normalizeFeedUrl(node.xmlUrl);
       const title =
-        node.title?.trim() ||
-        (typeof node.text === 'string' ? node.text.trim() : undefined);
+        node.title?.trim() || (typeof node.text === 'string' ? node.text.trim() : undefined);
 
       return concat(
         url ? [{ url, folder }] : [],
-        visit(
-          node.outlines ?? [],
-          url ? folder : title?.slice(0, FOLDER_MAX) || folder,
-        ),
+        visit(node.outlines ?? [], url ? folder : title?.slice(0, FOLDER_MAX) || folder),
       );
     });
 

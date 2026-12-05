@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-export const initialImportStatusSchema = z.enum([
-  'completed',
-  'failed',
-  'skipped',
-]);
+export const initialImportStatusSchema = z.enum(['completed', 'failed', 'skipped']);
 
 export type InitialImportStatus = z.infer<typeof initialImportStatusSchema>;
 

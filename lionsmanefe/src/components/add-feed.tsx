@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import AddOutlineIcon from '~icons/basil/add-outline';
+
 import {
   feedsControllerDiscoverFeedMutation,
   feedsControllerFeedCountsQueryKey,
@@ -11,7 +13,7 @@ import {
   foldersControllerGetFoldersOptions,
   foldersControllerGetFoldersQueryKey,
 } from '#/client/@tanstack/react-query.gen.ts';
-import AddOutlineIcon from '~icons/basil/add-outline';
+
 import { Button } from './ui/button';
 import {
   Combobox,
@@ -21,13 +23,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from './ui/combobox';
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from './ui/dialog';
+import { Dialog, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Field, FieldLabel } from './ui/field';
 import { Input } from './ui/input';
 import { NativeSelect, NativeSelectOption } from './ui/native-select';
@@ -134,9 +130,7 @@ export function AddFeed() {
               <>
                 <DialogHeader>
                   <DialogTitle>Discover feeds</DialogTitle>
-                  <DialogDescription>
-                    Discover new feeds from a URL
-                  </DialogDescription>
+                  <DialogDescription>Discover new feeds from a URL</DialogDescription>
                 </DialogHeader>
                 <form
                   onSubmit={(e) => {
@@ -147,13 +141,10 @@ export function AddFeed() {
                   <form.Field
                     name="step1.url"
                     children={(field) => {
-                      const isInvalid =
-                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                       return (
                         <Field>
-                          <FieldLabel htmlFor={field.name}>
-                            URL to search for feeds
-                          </FieldLabel>
+                          <FieldLabel htmlFor={field.name}>URL to search for feeds</FieldLabel>
                           <Input
                             id={field.name}
                             name={field.name}
@@ -199,8 +190,7 @@ export function AddFeed() {
                   <form.Field
                     name="step2.url"
                     children={(field) => {
-                      const isInvalid =
-                        field.state.meta.isTouched && !field.state.meta.isValid;
+                      const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                       return (
                         <Field>
                           <FieldLabel htmlFor={field.name}>Feed URL</FieldLabel>
@@ -225,23 +215,18 @@ export function AddFeed() {
                     name="step2.folderName"
                     children={(field) => (
                       <Field>
-                        <FieldLabel htmlFor={field.name}>
-                          Folder name (optional)
-                        </FieldLabel>
+                        <FieldLabel htmlFor={field.name}>Folder name (optional)</FieldLabel>
                         <Combobox
                           allowsEmptyCollection
                           allowsCustomValue
                           inputValue={field.state.value}
                           onInputChange={(value) => field.handleChange(value)}
                           selectedKey={
-                            folders.data?.find(
-                              (folder) => folder.name === field.state.value,
-                            )?.id ?? null
+                            folders.data?.find((folder) => folder.name === field.state.value)?.id ??
+                            null
                           }
                           onSelectionChange={(key) => {
-                            const folder = folders.data?.find(
-                              (folder) => folder.id === key,
-                            );
+                            const folder = folders.data?.find((folder) => folder.id === key);
                             field.handleChange(folder?.name ?? '');
                           }}
                         >

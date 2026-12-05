@@ -19,10 +19,7 @@ import { match, P } from 'ts-pattern';
 import { Feeds } from '../entities/Feeds.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { ArticleReconciliationService } from './article-reconciliation.service.js';
-import {
-  calculateNextFetchAt,
-  permanentFailureFetchAt,
-} from './feed-cadence.js';
+import { calculateNextFetchAt, permanentFailureFetchAt } from './feed-cadence.js';
 import { parseArticlesFromXml } from './feeds.utils.js';
 
 const IMPORT_CUTOFF_MONTHS = 3;
@@ -66,13 +63,9 @@ export class FeedIngestionService {
     });
 
     const feed = match(parsedFeed)
-      .with({ format: 'atom', feed: P.select() }, (f) =>
-        parseAtomFeed(f, urlObj),
-      )
+      .with({ format: 'atom', feed: P.select() }, (f) => parseAtomFeed(f, urlObj))
       .with({ format: 'rss', feed: P.select() }, (f) => parseRssFeed(f, urlObj))
-      .with({ format: 'json', feed: P.select() }, (f) =>
-        parseJsonFeed(f, urlObj),
-      )
+      .with({ format: 'json', feed: P.select() }, (f) => parseJsonFeed(f, urlObj))
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
 
@@ -84,10 +77,7 @@ export class FeedIngestionService {
     };
   }
 
-  async importInitialArticles(
-    feedId: string,
-    snapshot: FeedSnapshot,
-  ): Promise<void> {
+  async importInitialArticles(feedId: string, snapshot: FeedSnapshot): Promise<void> {
     const cutoff = subMonths(new Date(), IMPORT_CUTOFF_MONTHS);
     const articles = parseArticlesFromXml(snapshot.xml, cutoff, feedId);
 
@@ -111,11 +101,7 @@ export class FeedIngestionService {
       const checkedAt = new Date();
       feed.lastChecked = checkedAt;
       this.clearFeedErrors(feed);
-      feed.nextFetchAt = calculateNextFetchAt(
-        feed.fetchIntervalMinutes,
-        0,
-        checkedAt,
-      );
+      feed.nextFetchAt = calculateNextFetchAt(feed.fetchIntervalMinutes, 0, checkedAt);
       await this.em.flush();
       return;
     }
@@ -130,11 +116,7 @@ export class FeedIngestionService {
     await this.articleReconciliation.persist(articles, feed.id);
     // The feed fetched and parsed cleanly, so previous failures are stale.
     this.clearFeedErrors(feed);
-    feed.nextFetchAt = calculateNextFetchAt(
-      feed.fetchIntervalMinutes,
-      0,
-      feed.lastChecked,
-    );
+    feed.nextFetchAt = calculateNextFetchAt(feed.fetchIntervalMinutes, 0, feed.lastChecked);
     await this.em.flush();
   }
 

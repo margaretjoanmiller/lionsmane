@@ -4,6 +4,7 @@ import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import ReactDOM from 'react-dom/client';
 
 import { authClient } from '#/lib/auth-client';
+
 import { getRouter } from './router';
 
 const queryClient = new QueryClient();

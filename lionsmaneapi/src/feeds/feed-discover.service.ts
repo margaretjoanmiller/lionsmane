@@ -20,10 +20,7 @@ function extractDiscoveredFeed(raw: string, url: string): DiscoverOut | null {
     const { format, feed } = parseFeed(raw, {
       parseDateFn: () => new Date(),
     });
-    const title =
-      feed.title instanceof Object
-        ? feed.title.value || null
-        : feed.title || null;
+    const title = feed.title instanceof Object ? feed.title.value || null : feed.title || null;
 
     return {
       format,
@@ -40,11 +37,7 @@ function extractAlternateFeedUrls(html: string, baseUrl: URL): string[] {
   const discovered: string[] = [];
 
   $('link').each((_index, element) => {
-    const rel = $(element)
-      .attr('rel')
-      ?.toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
+    const rel = $(element).attr('rel')?.toLowerCase().split(/\s+/).filter(Boolean);
     if (!rel?.includes('alternate')) {
       return;
     }
@@ -106,10 +99,7 @@ export class FeedDiscoverService {
             const data = await this.fetcher.safeFetch(feedUrl, signal);
             return extractDiscoveredFeed(data.text, feedUrl);
           } catch (error) {
-            this.logger.debug(
-              `Error fetching alternate feed: ${feedUrl}`,
-              error,
-            );
+            this.logger.debug(`Error fetching alternate feed: ${feedUrl}`, error);
             return null;
           }
         },

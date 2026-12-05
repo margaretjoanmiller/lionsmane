@@ -13,6 +13,7 @@ import {
   type ModalOverlayProps as ModalOverlayPrimitiveProps,
   Modal as ModalPrimitive,
 } from 'react-aria-components';
+
 import { Button } from '@/components/ui/button';
 
 function DialogTrigger({ ...props }: DialogTriggerPrimitiveProps) {
@@ -86,11 +87,7 @@ function Dialog({
         >
           {children}
           {showCloseButton && (
-            <DialogClose
-              variant="ghost"
-              className="absolute top-2 right-2"
-              size="icon-sm"
-            >
+            <DialogClose variant="ghost" className="absolute top-2 right-2" size="icon-sm">
               <XIcon />
               <span className="sr-only">Close</span>
             </DialogClose>
@@ -103,11 +100,7 @@ function Dialog({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="dialog-header"
-      className={cn('flex flex-col gap-2', className)}
-      {...props}
-    />
+    <div data-slot="dialog-header" className={cn('flex flex-col gap-2', className)} {...props} />
   );
 }
 
@@ -134,27 +127,18 @@ function DialogFooter({
   );
 }
 
-function DialogTitle({
-  className,
-  ...props
-}: Omit<React.ComponentProps<typeof Heading>, 'slot'>) {
+function DialogTitle({ className, ...props }: Omit<React.ComponentProps<typeof Heading>, 'slot'>) {
   return (
     <Heading
       slot="title"
       data-slot="dialog-title"
-      className={cn(
-        'font-heading text-base leading-none font-medium',
-        className,
-      )}
+      className={cn('font-heading text-base leading-none font-medium', className)}
       {...props}
     />
   );
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: Omit<React.ComponentProps<'div'>, 'slot'>) {
+function DialogDescription({ className, ...props }: Omit<React.ComponentProps<'div'>, 'slot'>) {
   return (
     <div
       data-slot="dialog-description"

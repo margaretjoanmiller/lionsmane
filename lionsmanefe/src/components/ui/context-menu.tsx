@@ -24,14 +24,8 @@ function ContextMenu({
   className,
   children,
   ...props
-}: Omit<
-  React.ComponentProps<typeof MenuPrimitive<object>>,
-  'children' | 'className'
-> &
-  Pick<
-    React.ComponentProps<typeof PopoverPrimitive>,
-    'placement' | 'offset' | 'crossOffset'
-  > & {
+}: Omit<React.ComponentProps<typeof MenuPrimitive<object>>, 'children' | 'className'> &
+  Pick<React.ComponentProps<typeof PopoverPrimitive>, 'placement' | 'offset' | 'crossOffset'> & {
     'data-slot'?: string;
     className?: string;
     children?: React.ReactNode;
@@ -60,13 +54,7 @@ function ContextMenu({
 function ContextMenuTrigger({
   ...props
 }: Omit<React.ComponentProps<typeof MenuTriggerPrimitive>, 'trigger'>) {
-  return (
-    <MenuTriggerPrimitive
-      data-slot="context-menu"
-      trigger="contextMenu"
-      {...props}
-    />
-  );
+  return <MenuTriggerPrimitive data-slot="context-menu" trigger="contextMenu" {...props} />;
 }
 
 function ContextMenuGroup({
@@ -133,33 +121,28 @@ function ContextMenuItem({
       )}
       {...props}
     >
-      {composeRenderProps(
-        children,
-        (children, { isSelected, selectionMode }) => (
-          <>
-            {selectionMode === 'none' ? null : (
-              <span
-                className="pointer-events-none absolute right-2"
-                data-slot={
-                  selectionMode === 'single'
-                    ? 'context-menu-radio-item-indicator'
-                    : 'context-menu-checkbox-item-indicator'
-                }
-              >
-                {isSelected ? <CheckIcon /> : null}
-              </span>
-            )}
-            {children}
-          </>
-        ),
-      )}
+      {composeRenderProps(children, (children, { isSelected, selectionMode }) => (
+        <>
+          {selectionMode === 'none' ? null : (
+            <span
+              className="pointer-events-none absolute right-2"
+              data-slot={
+                selectionMode === 'single'
+                  ? 'context-menu-radio-item-indicator'
+                  : 'context-menu-checkbox-item-indicator'
+              }
+            >
+              {isSelected ? <CheckIcon /> : null}
+            </span>
+          )}
+          {children}
+        </>
+      ))}
     </MenuItemPrimitive>
   );
 }
 
-function ContextMenuSub({
-  ...props
-}: React.ComponentProps<typeof SubmenuTriggerPrimitive>) {
+function ContextMenuSub({ ...props }: React.ComponentProps<typeof SubmenuTriggerPrimitive>) {
   return <SubmenuTriggerPrimitive data-slot="context-menu-sub" {...props} />;
 }
 
@@ -227,10 +210,7 @@ function ContextMenuSeparator({
   );
 }
 
-function ContextMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<'span'>) {
+function ContextMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
       data-slot="context-menu-shortcut"

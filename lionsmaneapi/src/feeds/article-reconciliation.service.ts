@@ -7,11 +7,7 @@ import { isPresent } from 'ts-extras';
 
 import { Articles } from '../entities/Articles.js';
 import { Enclosures } from '../entities/Enclosures.js';
-import {
-  cleanRaw,
-  type ParsedEnclosure,
-  type ParsedItem,
-} from './feeds.utils.js';
+import { cleanRaw, type ParsedEnclosure, type ParsedItem } from './feeds.utils.js';
 
 const ARTICLE_INSERT_BATCH_SIZE = 500;
 
@@ -44,9 +40,7 @@ export class ArticleReconciliationService {
           });
 
     const byHash = new Map(existing.map((a) => [a.hash, a]));
-    const byUrl = new Map(
-      existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]),
-    );
+    const byUrl = new Map(existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]));
 
     const pending: Array<PendingArticle> = [];
     const pendingByHash = new Map<string, PendingArticle>();
@@ -55,8 +49,7 @@ export class ArticleReconciliationService {
     for (const item of articles) {
       const incoming = item.article;
       const existingArticle =
-        byHash.get(incoming.hash) ??
-        (incoming.url ? byUrl.get(incoming.url) : undefined);
+        byHash.get(incoming.hash) ?? (incoming.url ? byUrl.get(incoming.url) : undefined);
 
       if (existingArticle) {
         if (articleChanged(existingArticle, incoming)) {
@@ -122,9 +115,7 @@ export class ArticleReconciliationService {
     await this.em.flush();
   }
 
-  private async insertNewArticles(
-    articles: Array<PendingArticle>,
-  ): Promise<void> {
+  private async insertNewArticles(articles: Array<PendingArticle>): Promise<void> {
     if (articles.some((a) => a.enclosures.length > 0)) {
       await this.em.transactional((em) => this.insertArticles(em, articles));
       return;
@@ -133,10 +124,7 @@ export class ArticleReconciliationService {
     await this.insertArticles(this.em, articles);
   }
 
-  private async insertArticles(
-    em: EntityManager,
-    articles: Array<PendingArticle>,
-  ): Promise<void> {
+  private async insertArticles(em: EntityManager, articles: Array<PendingArticle>): Promise<void> {
     const inserted = await em
       .createQueryBuilder(Articles)
       .insert(articles.map((a) => a.row))
@@ -170,10 +158,7 @@ export class ArticleReconciliationService {
   }
 }
 
-function sameDate(
-  a: Date | null | undefined,
-  b: Date | null | undefined,
-): boolean {
+function sameDate(a: Date | null | undefined, b: Date | null | undefined): boolean {
   return (a?.getTime() ?? null) === (b?.getTime() ?? null);
 }
 
@@ -214,10 +199,7 @@ function pendingArticleChanged(
   );
 }
 
-function articleChanged(
-  existing: Articles,
-  incoming: ParsedItem['article'],
-): boolean {
+function articleChanged(existing: Articles, incoming: ParsedItem['article']): boolean {
   return (
     existing.title !== (incoming.title ?? null) ||
     existing.url !== (incoming.url ?? null) ||

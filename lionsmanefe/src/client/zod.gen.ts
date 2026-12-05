@@ -23,11 +23,7 @@ export const zFeedsControllerGetFeedsResponse = z.array(
     etagHeader: z.string().nullish(),
     lastModifiedHeader: z.string().nullish(),
     parsingErrorMessage: z.string().nullish(),
-    parsingErrorCount: z
-      .int()
-      .gte(-9007199254740991)
-      .lte(9007199254740991)
-      .nullish(),
+    parsingErrorCount: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
     userAgent: z.string().nullish(),
     crawler: z.boolean().nullish(),
     lastChecked: z.iso
@@ -93,11 +89,7 @@ export const zFeedsControllerNewFeedResponse = z.object({
   etagHeader: z.string().nullish(),
   lastModifiedHeader: z.string().nullish(),
   parsingErrorMessage: z.string().nullish(),
-  parsingErrorCount: z
-    .int()
-    .gte(-9007199254740991)
-    .lte(9007199254740991)
-    .nullish(),
+  parsingErrorCount: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
   userAgent: z.string().nullish(),
   crawler: z.boolean().nullish(),
   lastChecked: z.iso
@@ -195,11 +187,7 @@ export const zFeedsControllerGetFeedResponse = z.object({
   etagHeader: z.string().nullish(),
   lastModifiedHeader: z.string().nullish(),
   parsingErrorMessage: z.string().nullish(),
-  parsingErrorCount: z
-    .int()
-    .gte(-9007199254740991)
-    .lte(9007199254740991)
-    .nullish(),
+  parsingErrorCount: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
   userAgent: z.string().nullish(),
   crawler: z.boolean().nullish(),
   lastChecked: z.iso

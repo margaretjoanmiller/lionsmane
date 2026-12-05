@@ -18,14 +18,8 @@ function TooltipTrigger({
   const [trigger, tooltip] = React.Children.toArray(children);
 
   return (
-    <TooltipTriggerPrimitive
-      data-slot="tooltip-trigger"
-      delay={delay}
-      {...props}
-    >
-      <Focusable>
-        {trigger as React.ComponentProps<typeof Focusable>['children']}
-      </Focusable>
+    <TooltipTriggerPrimitive data-slot="tooltip-trigger" delay={delay} {...props}>
+      <Focusable>{trigger as React.ComponentProps<typeof Focusable>['children']}</Focusable>
       {tooltip}
     </TooltipTriggerPrimitive>
   );
@@ -38,10 +32,7 @@ function Tooltip({
   crossOffset = 0,
   children,
   ...props
-}: Omit<
-  React.ComponentProps<typeof TooltipPrimitive>,
-  'children' | 'className'
-> & {
+}: Omit<React.ComponentProps<typeof TooltipPrimitive>, 'children' | 'className'> & {
   className?: string;
   children?: React.ReactNode;
 }) {

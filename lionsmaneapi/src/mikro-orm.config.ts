@@ -8,9 +8,9 @@ import { Account } from './entities/auth/account.js';
 import { Apikey } from './entities/auth/apikey.js';
 import { Jwks } from './entities/auth/jwks.js';
 import { OauthAccessToken } from './entities/auth/oauth-access-token.js';
-import { OauthClient } from './entities/auth/oauth-client.js';
 import { OauthClientAssertion } from './entities/auth/oauth-client-assertion.js';
 import { OauthClientResource } from './entities/auth/oauth-client-resource.js';
+import { OauthClient } from './entities/auth/oauth-client.js';
 import { OauthConsent } from './entities/auth/oauth-consent.js';
 import { OauthRefreshToken } from './entities/auth/oauth-refresh-token.js';
 import { OauthResource } from './entities/auth/oauth-resource.js';
@@ -23,15 +23,9 @@ import { Enclosures, EnclosuresSchema } from './entities/Enclosures.js';
 import { Feeds, FeedsSchema } from './entities/Feeds.js';
 import { FeedUnreadCounts } from './entities/FeedUnreadCounts.js';
 import { Folders, FoldersSchema } from './entities/Folders.js';
-import {
-  Subscriptions,
-  SubscriptionsSchema,
-} from './entities/Subscriptions.js';
-import {
-  UserArticleStates,
-  UserArticleStatesSchema,
-} from './entities/UserArticleStates.js';
+import { Subscriptions, SubscriptionsSchema } from './entities/Subscriptions.js';
 import { UserArticles } from './entities/UserArticles.js';
+import { UserArticleStates, UserArticleStatesSchema } from './entities/UserArticleStates.js';
 import { UserFilters, UserFiltersSchema } from './entities/UserFilters.js';
 
 export default defineConfig({

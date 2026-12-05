@@ -17,25 +17,15 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  FileInterceptor,
-  type UploadedMultipartFile,
-} from '@nestjs/platform-fastify/multipart';
+import { FileInterceptor, type UploadedMultipartFile } from '@nestjs/platform-fastify/multipart';
 import { Signal } from '@nestjs/resilience';
 import { ApiBadRequestResponse, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import z from 'zod';
 
 import { type SessionObject } from '../lib/auth.js';
-import {
-  type DiscoverFeed,
-  discoverFeed,
-  discoverOut,
-} from './dto/discover.zod.js';
-import {
-  type FeedCountersOut,
-  feedCountersSchema,
-} from './dto/feedCounters.zod.js';
+import { type DiscoverFeed, discoverFeed, discoverOut } from './dto/discover.zod.js';
+import { type FeedCountersOut, feedCountersSchema } from './dto/feedCounters.zod.js';
 import { type FeedOut, feedSchema } from './dto/feedOut.zod.js';
 import { type NewFeed, newFeedSchema } from './dto/newFeed.zod.js';
 import { type UpdateFeed, updateFeedSchema } from './dto/updateFeed.zod.js';
@@ -53,9 +43,7 @@ export class FeedsController {
 
   // OPML
   @Post('opml')
-  @UseInterceptors(
-    FileInterceptor('file', { limits: { fileSize: MAX_OPML_BYTES } }),
-  )
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_OPML_BYTES } }))
   uploadOpml(
     @Session() session: SessionObject,
     @UploadedFile(
@@ -65,10 +53,7 @@ export class FeedsController {
     )
     file: UploadedMultipartFile,
   ) {
-    return this.subscriptionService.importOpml(
-      session.user.id,
-      file.buffer!.toString()!,
-    );
+    return this.subscriptionService.importOpml(session.user.id, file.buffer!.toString()!);
   }
 
   @Get('opml')
@@ -124,10 +109,7 @@ export class FeedsController {
     description: 'Invalid URL or URL contains no feeds',
   })
   @SerializeOptions({ schema: discoverOut })
-  discoverFeed(
-    @Body({ schema: discoverFeed }) body: DiscoverFeed,
-    @Signal() signal: AbortSignal,
-  ) {
+  discoverFeed(@Body({ schema: discoverFeed }) body: DiscoverFeed, @Signal() signal: AbortSignal) {
     return this.discoverService.discover(body.url, signal);
   }
 
@@ -142,11 +124,7 @@ export class FeedsController {
     @Session() session: SessionObject,
     @Signal() signal: AbortSignal,
   ): Promise<FeedOut> {
-    return await this.subscriptionService.subscribe(
-      body,
-      session.user.id,
-      signal,
-    );
+    return await this.subscriptionService.subscribe(body, session.user.id, signal);
   }
 
   @Get(':id')
@@ -156,10 +134,7 @@ export class FeedsController {
     standardSchema: feedSchema,
   })
   @SerializeOptions({ schema: feedSchema })
-  getFeed(
-    @Session() session: SessionObject,
-    @Param('id', { schema: z.uuidv7() }) id: string,
-  ) {
+  getFeed(@Session() session: SessionObject, @Param('id', { schema: z.uuidv7() }) id: string) {
     return this.subscriptionService.getSubscription(id, session.user.id);
   }
 
@@ -174,18 +149,11 @@ export class FeedsController {
     @Param('id', { schema: z.uuidv7() }) id: string,
     @Body({ schema: updateFeedSchema }) body: UpdateFeed,
   ) {
-    return this.subscriptionService.updateFeed(
-      id,
-      session.user.id,
-      body.folderName,
-    );
+    return this.subscriptionService.updateFeed(id, session.user.id, body.folderName);
   }
 
   @Delete(':id')
-  deleteFeed(
-    @Session() session: SessionObject,
-    @Param('id', { schema: z.uuidv7() }) id: string,
-  ) {
+  deleteFeed(@Session() session: SessionObject, @Param('id', { schema: z.uuidv7() }) id: string) {
     return this.subscriptionService.deleteSubscription(id, session.user.id);
   }
 }

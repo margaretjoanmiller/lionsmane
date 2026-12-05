@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+
 import { WorkerModule } from './worker/worker.module.js';
 
 async function bootstrap() {

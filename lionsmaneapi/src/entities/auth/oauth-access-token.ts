@@ -18,28 +18,13 @@ export const OauthAccessToken = defineEntity({
       .targetKey('clientId')
       .deleteRule('cascade')
       .index(),
-    sessionId: p
-      .manyToOne(Session)
-      .mapToPk()
-      .deleteRule('set null')
-      .nullable()
-      .index(),
-    userId: p
-      .manyToOne(User)
-      .mapToPk()
-      .deleteRule('cascade')
-      .nullable()
-      .index(),
+    sessionId: p.manyToOne(Session).mapToPk().deleteRule('set null').nullable().index(),
+    userId: p.manyToOne(User).mapToPk().deleteRule('cascade').nullable().index(),
     referenceId: p.text().nullable(),
     authorizationCodeId: p.string().nullable().index(),
     resources: p.text().nullable(),
     requestedUserInfoClaims: p.text().nullable(),
-    refreshId: p
-      .manyToOne(OauthRefreshToken)
-      .mapToPk()
-      .deleteRule('cascade')
-      .nullable()
-      .index(),
+    refreshId: p.manyToOne(OauthRefreshToken).mapToPk().deleteRule('cascade').nullable().index(),
     expiresAt: p.datetime(),
     createdAt: p.datetime(),
     revoked: p.datetime().nullable(),
