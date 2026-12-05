@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import {
   articlesControllerGetArticlesInfiniteQueryKey,
   articlesControllerUpdateArticleMutation,
+  feedsControllerFeedCountsQueryKey,
 } from '#/client/@tanstack/react-query.gen.ts';
 import type { ArticleDetail } from '#/zod/article.zod.ts';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +47,9 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: articlesControllerGetArticlesInfiniteQueryKey(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: feedsControllerFeedCountsQueryKey(),
         }),
       ]);
     },
