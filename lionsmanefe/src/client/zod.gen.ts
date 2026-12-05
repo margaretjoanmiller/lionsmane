@@ -3,14 +3,19 @@
 import * as z from 'zod';
 
 export const zFeedsControllerGetFeedsQuery = z.object({
-    foldered: z.boolean().optional()
+  foldered: z.boolean().optional(),
 });
 
 /**
  * Feeds
  */
-export const zFeedsControllerGetFeedsResponse = z.array(z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
+export const zFeedsControllerGetFeedsResponse = z.array(
+  z.object({
+    id: z
+      .uuid()
+      .regex(
+        /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+      ),
     title: z.string().nullish(),
     subtitle: z.string().nullish(),
     url: z.url(),
@@ -18,13 +23,28 @@ export const zFeedsControllerGetFeedsResponse = z.array(z.object({
     etagHeader: z.string().nullish(),
     lastModifiedHeader: z.string().nullish(),
     parsingErrorMessage: z.string().nullish(),
-    parsingErrorCount: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
+    parsingErrorCount: z
+      .int()
+      .gte(-9007199254740991)
+      .lte(9007199254740991)
+      .nullish(),
     userAgent: z.string().nullish(),
-    crawler: z.boolean().nullish().default(false),
-    lastChecked: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    updated: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
+    crawler: z.boolean().nullish(),
+    lastChecked: z.iso
+      .datetime()
+      .regex(
+        /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+      )
+      .nullish(),
+    updated: z.iso
+      .datetime()
+      .regex(
+        /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+      )
+      .nullish(),
     categories: z.array(z.string()).nullish(),
-    itunes: z.object({
+    itunes: z
+      .object({
         duration: z.number().optional(),
         image: z.string().optional(),
         explicit: z.boolean().optional(),
@@ -32,142 +52,207 @@ export const zFeedsControllerGetFeedsResponse = z.array(z.object({
         episode: z.number().optional(),
         season: z.number().optional(),
         episodeType: z.string().optional(),
-        block: z.boolean().optional()
-    }).nullish(),
-    youtube: z.object({
+        block: z.boolean().optional(),
+      })
+      .nullish(),
+    youtube: z
+      .object({
         channelId: z.string().optional(),
-        videoId: z.string().optional()
-    }).nullish(),
+        videoId: z.string().optional(),
+      })
+      .nullish(),
     icon: z.string().nullish(),
-    initialImportStatus: z.enum([
-        'completed',
-        'failed',
-        'skipped'
-    ]).optional(),
-    folderId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/).nullable()
-}));
+    initialImportStatus: z.enum(['completed', 'failed', 'skipped']).optional(),
+    folderId: z
+      .uuid()
+      .regex(
+        /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+      )
+      .nullable(),
+  }),
+);
 
 export const zFeedsControllerNewFeedBody = z.object({
-    url: z.url(),
-    folderName: z.string().min(2).nullish()
+  url: z.url(),
+  folderName: z.string().min(2).nullish(),
 });
 
 /**
  * New feed
  */
 export const zFeedsControllerNewFeedResponse = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-    title: z.string().nullish(),
-    subtitle: z.string().nullish(),
-    url: z.url(),
-    siteUrl: z.string().nullish(),
-    etagHeader: z.string().nullish(),
-    lastModifiedHeader: z.string().nullish(),
-    parsingErrorMessage: z.string().nullish(),
-    parsingErrorCount: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
-    userAgent: z.string().nullish(),
-    crawler: z.boolean().nullish().default(false),
-    lastChecked: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    updated: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    categories: z.array(z.string()).nullish(),
-    itunes: z.object({
-        duration: z.number().optional(),
-        image: z.string().optional(),
-        explicit: z.boolean().optional(),
-        title: z.string().optional(),
-        episode: z.number().optional(),
-        season: z.number().optional(),
-        episodeType: z.string().optional(),
-        block: z.boolean().optional()
-    }).nullish(),
-    youtube: z.object({
-        channelId: z.string().optional(),
-        videoId: z.string().optional()
-    }).nullish(),
-    icon: z.string().nullish(),
-    initialImportStatus: z.enum([
-        'completed',
-        'failed',
-        'skipped'
-    ]).optional(),
-    folderId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/).nullable()
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
+  title: z.string().nullish(),
+  subtitle: z.string().nullish(),
+  url: z.url(),
+  siteUrl: z.string().nullish(),
+  etagHeader: z.string().nullish(),
+  lastModifiedHeader: z.string().nullish(),
+  parsingErrorMessage: z.string().nullish(),
+  parsingErrorCount: z
+    .int()
+    .gte(-9007199254740991)
+    .lte(9007199254740991)
+    .nullish(),
+  userAgent: z.string().nullish(),
+  crawler: z.boolean().nullish(),
+  lastChecked: z.iso
+    .datetime()
+    .regex(
+      /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+    )
+    .nullish(),
+  updated: z.iso
+    .datetime()
+    .regex(
+      /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+    )
+    .nullish(),
+  categories: z.array(z.string()).nullish(),
+  itunes: z
+    .object({
+      duration: z.number().optional(),
+      image: z.string().optional(),
+      explicit: z.boolean().optional(),
+      title: z.string().optional(),
+      episode: z.number().optional(),
+      season: z.number().optional(),
+      episodeType: z.string().optional(),
+      block: z.boolean().optional(),
+    })
+    .nullish(),
+  youtube: z
+    .object({
+      channelId: z.string().optional(),
+      videoId: z.string().optional(),
+    })
+    .nullish(),
+  icon: z.string().nullish(),
+  initialImportStatus: z.enum(['completed', 'failed', 'skipped']).optional(),
+  folderId: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    )
+    .nullable(),
 });
 
 /**
  * Feed unread counters
  */
 export const zFeedsControllerFeedCountsResponse = z.object({
-    unreads: z.record(z.string(), z.int().gte(0).lte(9007199254740991))
+  unreads: z.record(z.string(), z.int().gte(0).lte(9007199254740991)),
 });
 
 export const zFeedsControllerDiscoverFeedBody = z.object({
-    url: z.url()
+  url: z.url(),
 });
 
 /**
  * Discover feeds from url
  */
-export const zFeedsControllerDiscoverFeedResponse = z.array(z.object({
+export const zFeedsControllerDiscoverFeedResponse = z.array(
+  z.object({
     format: z.string(),
     title: z.string().nullable(),
-    url: z.string()
-}));
+    url: z.string(),
+  }),
+);
 
 export const zFeedsControllerDeleteFeedPath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 export const zFeedsControllerGetFeedPath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 /**
  * Get feed
  */
 export const zFeedsControllerGetFeedResponse = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-    title: z.string().nullish(),
-    subtitle: z.string().nullish(),
-    url: z.url(),
-    siteUrl: z.string().nullish(),
-    etagHeader: z.string().nullish(),
-    lastModifiedHeader: z.string().nullish(),
-    parsingErrorMessage: z.string().nullish(),
-    parsingErrorCount: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
-    userAgent: z.string().nullish(),
-    crawler: z.boolean().nullish().default(false),
-    lastChecked: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    updated: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    categories: z.array(z.string()).nullish(),
-    itunes: z.object({
-        duration: z.number().optional(),
-        image: z.string().optional(),
-        explicit: z.boolean().optional(),
-        title: z.string().optional(),
-        episode: z.number().optional(),
-        season: z.number().optional(),
-        episodeType: z.string().optional(),
-        block: z.boolean().optional()
-    }).nullish(),
-    youtube: z.object({
-        channelId: z.string().optional(),
-        videoId: z.string().optional()
-    }).nullish(),
-    icon: z.string().nullish(),
-    initialImportStatus: z.enum([
-        'completed',
-        'failed',
-        'skipped'
-    ]).optional(),
-    folderId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/).nullable()
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
+  title: z.string().nullish(),
+  subtitle: z.string().nullish(),
+  url: z.url(),
+  siteUrl: z.string().nullish(),
+  etagHeader: z.string().nullish(),
+  lastModifiedHeader: z.string().nullish(),
+  parsingErrorMessage: z.string().nullish(),
+  parsingErrorCount: z
+    .int()
+    .gte(-9007199254740991)
+    .lte(9007199254740991)
+    .nullish(),
+  userAgent: z.string().nullish(),
+  crawler: z.boolean().nullish(),
+  lastChecked: z.iso
+    .datetime()
+    .regex(
+      /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+    )
+    .nullish(),
+  updated: z.iso
+    .datetime()
+    .regex(
+      /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+    )
+    .nullish(),
+  categories: z.array(z.string()).nullish(),
+  itunes: z
+    .object({
+      duration: z.number().optional(),
+      image: z.string().optional(),
+      explicit: z.boolean().optional(),
+      title: z.string().optional(),
+      episode: z.number().optional(),
+      season: z.number().optional(),
+      episodeType: z.string().optional(),
+      block: z.boolean().optional(),
+    })
+    .nullish(),
+  youtube: z
+    .object({
+      channelId: z.string().optional(),
+      videoId: z.string().optional(),
+    })
+    .nullish(),
+  icon: z.string().nullish(),
+  initialImportStatus: z.enum(['completed', 'failed', 'skipped']).optional(),
+  folderId: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    )
+    .nullable(),
 });
 
 export const zFeedsControllerUpdateFeedBody = z.object({
-    folderName: z.string().min(2).nullable()
+  folderName: z.string().min(2).nullable(),
 });
 
 export const zFeedsControllerUpdateFeedPath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 /**
@@ -176,45 +261,71 @@ export const zFeedsControllerUpdateFeedPath = z.object({
 export const zFeedsControllerUpdateFeedResponse = z.void();
 
 export const zArticlesControllerGetArticlesQuery = z.object({
-    cursor: z.string().regex(/^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/).optional(),
-    feedId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/).optional(),
-    folderId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/).optional(),
-    status: z.enum([
-        'read',
-        'unread',
-        'starred'
-    ]).optional()
+  cursor: z
+    .string()
+    .regex(/^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/)
+    .optional(),
+  feedId: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    )
+    .optional(),
+  folderId: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    )
+    .optional(),
+  status: z.enum(['read', 'unread', 'starred']).optional(),
 });
 
 /**
  * Articles
  */
 export const zArticlesControllerGetArticlesResponse = z.object({
-    articles: z.array(z.object({
-        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-        title: z.string().nullish(),
-        url: z.url().nullish(),
-        feedTitle: z.string(),
-        isRead: z.boolean().nullish(),
-        isStarred: z.boolean().nullish(),
-        isHidden: z.boolean().nullish(),
-        isBlurred: z.boolean().nullish(),
-        contentWarning: z.array(z.string()).nullish(),
-        hash: z.string().nullish(),
-        description: z.string().nullish(),
-        rawContent: z.string().nullish(),
-        readableHtml: z.string().nullish(),
-        readableText: z.string().nullish(),
-        fullArticleHtml: z.string().nullish(),
-        fullArticleText: z.string().nullish(),
-        keywords: z.array(z.string()).nullish(),
-        published: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-        updated: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-        categories: z.array(z.string()).nullish(),
-        authors: z.array(z.string()).nullish(),
-        image: z.string().nullish(),
-        imageAlt: z.string().nullish(),
-        media: z.array(z.object({
+  articles: z.array(
+    z.object({
+      id: z
+        .uuid()
+        .regex(
+          /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+        ),
+      title: z.string().nullish(),
+      url: z.url().nullish(),
+      feedTitle: z.string(),
+      isRead: z.boolean().nullish(),
+      isStarred: z.boolean().nullish(),
+      isHidden: z.boolean().nullish(),
+      isBlurred: z.boolean().nullish(),
+      contentWarning: z.array(z.string()).nullish(),
+      hash: z.string().nullish(),
+      description: z.string().nullish(),
+      rawContent: z.string().nullish(),
+      readableHtml: z.string().nullish(),
+      readableText: z.string().nullish(),
+      fullArticleHtml: z.string().nullish(),
+      fullArticleText: z.string().nullish(),
+      keywords: z.array(z.string()).nullish(),
+      published: z.iso
+        .datetime()
+        .regex(
+          /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+        )
+        .nullish(),
+      updated: z.iso
+        .datetime()
+        .regex(
+          /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+        )
+        .nullish(),
+      categories: z.array(z.string()).nullish(),
+      authors: z.array(z.string()).nullish(),
+      image: z.string().nullish(),
+      imageAlt: z.string().nullish(),
+      media: z
+        .array(
+          z.object({
             url: z.string().nullish(),
             fileSize: z.number().nullish(),
             type: z.string().nullish(),
@@ -228,69 +339,98 @@ export const zArticlesControllerGetArticlesResponse = z.object({
             duration: z.number().nullish(),
             height: z.number().nullish(),
             width: z.number().nullish(),
-            lang: z.string().nullish()
-        })).nullish(),
-        enclosuresCollection: z.array(z.object({
-            url: z.string(),
-            mimeType: z.string().nullish(),
-            size: z.int().gte(-9007199254740991).lte(9007199254740991).nullish()
-        })),
-        itunes: z.object({
-            duration: z.number().nullish(),
-            image: z.url().nullish(),
-            explicit: z.boolean().nullish(),
-            author: z.string().nullish(),
-            title: z.string().nullish(),
-            episode: z.number().nullish(),
-            season: z.number().nullish(),
-            episodeType: z.string().nullish(),
-            block: z.boolean().nullish(),
-            summary: z.string().nullish(),
-            subtitle: z.string().nullish(),
-            keywords: z.array(z.string()).nullish()
-        }).nullish(),
-        youtube: z.object({
-            videoId: z.string().nullish(),
-            channelId: z.string().nullish()
-        }).nullish()
-    })),
-    cursor: z.string().nullable()
+            lang: z.string().nullish(),
+          }),
+        )
+        .nullish(),
+      enclosuresCollection: z.array(
+        z.object({
+          url: z.string(),
+          mimeType: z.string().nullish(),
+          size: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
+        }),
+      ),
+      itunes: z
+        .object({
+          duration: z.number().nullish(),
+          image: z.url().nullish(),
+          explicit: z.boolean().nullish(),
+          author: z.string().nullish(),
+          title: z.string().nullish(),
+          episode: z.number().nullish(),
+          season: z.number().nullish(),
+          episodeType: z.string().nullish(),
+          block: z.boolean().nullish(),
+          summary: z.string().nullish(),
+          subtitle: z.string().nullish(),
+          keywords: z.array(z.string()).nullish(),
+        })
+        .nullish(),
+      youtube: z
+        .object({
+          videoId: z.string().nullish(),
+          channelId: z.string().nullish(),
+        })
+        .nullish(),
+    }),
+  ),
+  cursor: z.string().nullable(),
 });
 
 export const zArticlesControllerSearchArticlesQuery = z.object({
-    q: z.string().min(2),
-    cursor: z.string().regex(/^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/).optional()
+  q: z.string().min(2),
+  cursor: z
+    .string()
+    .regex(/^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/)
+    .optional(),
 });
 
 /**
  * Articles search
  */
 export const zArticlesControllerSearchArticlesResponse = z.object({
-    articles: z.array(z.object({
-        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-        title: z.string().nullish(),
-        url: z.url().nullish(),
-        feedTitle: z.string(),
-        isRead: z.boolean().nullish(),
-        isStarred: z.boolean().nullish(),
-        isHidden: z.boolean().nullish(),
-        isBlurred: z.boolean().nullish(),
-        contentWarning: z.array(z.string()).nullish(),
-        hash: z.string().nullish(),
-        description: z.string().nullish(),
-        rawContent: z.string().nullish(),
-        readableHtml: z.string().nullish(),
-        readableText: z.string().nullish(),
-        fullArticleHtml: z.string().nullish(),
-        fullArticleText: z.string().nullish(),
-        keywords: z.array(z.string()).nullish(),
-        published: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-        updated: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-        categories: z.array(z.string()).nullish(),
-        authors: z.array(z.string()).nullish(),
-        image: z.string().nullish(),
-        imageAlt: z.string().nullish(),
-        media: z.array(z.object({
+  articles: z.array(
+    z.object({
+      id: z
+        .uuid()
+        .regex(
+          /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+        ),
+      title: z.string().nullish(),
+      url: z.url().nullish(),
+      feedTitle: z.string(),
+      isRead: z.boolean().nullish(),
+      isStarred: z.boolean().nullish(),
+      isHidden: z.boolean().nullish(),
+      isBlurred: z.boolean().nullish(),
+      contentWarning: z.array(z.string()).nullish(),
+      hash: z.string().nullish(),
+      description: z.string().nullish(),
+      rawContent: z.string().nullish(),
+      readableHtml: z.string().nullish(),
+      readableText: z.string().nullish(),
+      fullArticleHtml: z.string().nullish(),
+      fullArticleText: z.string().nullish(),
+      keywords: z.array(z.string()).nullish(),
+      published: z.iso
+        .datetime()
+        .regex(
+          /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+        )
+        .nullish(),
+      updated: z.iso
+        .datetime()
+        .regex(
+          /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+        )
+        .nullish(),
+      categories: z.array(z.string()).nullish(),
+      authors: z.array(z.string()).nullish(),
+      image: z.string().nullish(),
+      imageAlt: z.string().nullish(),
+      media: z
+        .array(
+          z.object({
             url: z.string().nullish(),
             fileSize: z.number().nullish(),
             type: z.string().nullish(),
@@ -304,67 +444,96 @@ export const zArticlesControllerSearchArticlesResponse = z.object({
             duration: z.number().nullish(),
             height: z.number().nullish(),
             width: z.number().nullish(),
-            lang: z.string().nullish()
-        })).nullish(),
-        enclosuresCollection: z.array(z.object({
-            url: z.string(),
-            mimeType: z.string().nullish(),
-            size: z.int().gte(-9007199254740991).lte(9007199254740991).nullish()
-        })),
-        itunes: z.object({
-            duration: z.number().nullish(),
-            image: z.url().nullish(),
-            explicit: z.boolean().nullish(),
-            author: z.string().nullish(),
-            title: z.string().nullish(),
-            episode: z.number().nullish(),
-            season: z.number().nullish(),
-            episodeType: z.string().nullish(),
-            block: z.boolean().nullish(),
-            summary: z.string().nullish(),
-            subtitle: z.string().nullish(),
-            keywords: z.array(z.string()).nullish()
-        }).nullish(),
-        youtube: z.object({
-            videoId: z.string().nullish(),
-            channelId: z.string().nullish()
-        }).nullish()
-    })),
-    cursor: z.string().nullable()
+            lang: z.string().nullish(),
+          }),
+        )
+        .nullish(),
+      enclosuresCollection: z.array(
+        z.object({
+          url: z.string(),
+          mimeType: z.string().nullish(),
+          size: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
+        }),
+      ),
+      itunes: z
+        .object({
+          duration: z.number().nullish(),
+          image: z.url().nullish(),
+          explicit: z.boolean().nullish(),
+          author: z.string().nullish(),
+          title: z.string().nullish(),
+          episode: z.number().nullish(),
+          season: z.number().nullish(),
+          episodeType: z.string().nullish(),
+          block: z.boolean().nullish(),
+          summary: z.string().nullish(),
+          subtitle: z.string().nullish(),
+          keywords: z.array(z.string()).nullish(),
+        })
+        .nullish(),
+      youtube: z
+        .object({
+          videoId: z.string().nullish(),
+          channelId: z.string().nullish(),
+        })
+        .nullish(),
+    }),
+  ),
+  cursor: z.string().nullable(),
 });
 
 export const zArticlesControllerGetArticlePath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 /**
  * Article
  */
 export const zArticlesControllerGetArticleResponse = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-    title: z.string().nullish(),
-    url: z.url().nullish(),
-    feedTitle: z.string(),
-    isRead: z.boolean().nullish(),
-    isStarred: z.boolean().nullish(),
-    isHidden: z.boolean().nullish(),
-    isBlurred: z.boolean().nullish(),
-    contentWarning: z.array(z.string()).nullish(),
-    hash: z.string().nullish(),
-    description: z.string().nullish(),
-    rawContent: z.string().nullish(),
-    readableHtml: z.string().nullish(),
-    readableText: z.string().nullish(),
-    fullArticleHtml: z.string().nullish(),
-    fullArticleText: z.string().nullish(),
-    keywords: z.array(z.string()).nullish(),
-    published: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    updated: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullish(),
-    categories: z.array(z.string()).nullish(),
-    authors: z.array(z.string()).nullish(),
-    image: z.string().nullish(),
-    imageAlt: z.string().nullish(),
-    media: z.array(z.object({
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
+  title: z.string().nullish(),
+  url: z.url().nullish(),
+  feedTitle: z.string(),
+  isRead: z.boolean().nullish(),
+  isStarred: z.boolean().nullish(),
+  isHidden: z.boolean().nullish(),
+  isBlurred: z.boolean().nullish(),
+  contentWarning: z.array(z.string()).nullish(),
+  hash: z.string().nullish(),
+  description: z.string().nullish(),
+  rawContent: z.string().nullish(),
+  readableHtml: z.string().nullish(),
+  readableText: z.string().nullish(),
+  fullArticleHtml: z.string().nullish(),
+  fullArticleText: z.string().nullish(),
+  keywords: z.array(z.string()).nullish(),
+  published: z.iso
+    .datetime()
+    .regex(
+      /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+    )
+    .nullish(),
+  updated: z.iso
+    .datetime()
+    .regex(
+      /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/,
+    )
+    .nullish(),
+  categories: z.array(z.string()).nullish(),
+  authors: z.array(z.string()).nullish(),
+  image: z.string().nullish(),
+  imageAlt: z.string().nullish(),
+  media: z
+    .array(
+      z.object({
         url: z.string().nullish(),
         fileSize: z.number().nullish(),
         type: z.string().nullish(),
@@ -378,69 +547,105 @@ export const zArticlesControllerGetArticleResponse = z.object({
         duration: z.number().nullish(),
         height: z.number().nullish(),
         width: z.number().nullish(),
-        lang: z.string().nullish()
-    })).nullish(),
-    enclosuresCollection: z.array(z.object({
-        url: z.string(),
-        mimeType: z.string().nullish(),
-        size: z.int().gte(-9007199254740991).lte(9007199254740991).nullish()
-    })),
-    itunes: z.object({
-        duration: z.number().nullish(),
-        image: z.url().nullish(),
-        explicit: z.boolean().nullish(),
-        author: z.string().nullish(),
-        title: z.string().nullish(),
-        episode: z.number().nullish(),
-        season: z.number().nullish(),
-        episodeType: z.string().nullish(),
-        block: z.boolean().nullish(),
-        summary: z.string().nullish(),
-        subtitle: z.string().nullish(),
-        keywords: z.array(z.string()).nullish()
-    }).nullish(),
-    youtube: z.object({
-        videoId: z.string().nullish(),
-        channelId: z.string().nullish()
-    }).nullish()
+        lang: z.string().nullish(),
+      }),
+    )
+    .nullish(),
+  enclosuresCollection: z.array(
+    z.object({
+      url: z.string(),
+      mimeType: z.string().nullish(),
+      size: z.int().gte(-9007199254740991).lte(9007199254740991).nullish(),
+    }),
+  ),
+  itunes: z
+    .object({
+      duration: z.number().nullish(),
+      image: z.url().nullish(),
+      explicit: z.boolean().nullish(),
+      author: z.string().nullish(),
+      title: z.string().nullish(),
+      episode: z.number().nullish(),
+      season: z.number().nullish(),
+      episodeType: z.string().nullish(),
+      block: z.boolean().nullish(),
+      summary: z.string().nullish(),
+      subtitle: z.string().nullish(),
+      keywords: z.array(z.string()).nullish(),
+    })
+    .nullish(),
+  youtube: z
+    .object({
+      videoId: z.string().nullish(),
+      channelId: z.string().nullish(),
+    })
+    .nullish(),
 });
 
 export const zArticlesControllerUpdateArticleBody = z.object({
-    isStarred: z.boolean().optional(),
-    isRead: z.boolean().optional()
+  isStarred: z.boolean().optional(),
+  isRead: z.boolean().optional(),
 });
 
 export const zArticlesControllerUpdateArticlePath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 /**
  * Folder list
  */
-export const zFoldersControllerGetFoldersResponse = z.array(z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-    name: z.string().min(2)
-}));
+export const zFoldersControllerGetFoldersResponse = z.array(
+  z.object({
+    id: z
+      .uuid()
+      .regex(
+        /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+      ),
+    name: z.string().min(2),
+  }),
+);
 
 export const zFoldersControllerNewFolderBody = z.object({
-    name: z.string().min(2),
-    feedIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/))
+  name: z.string().min(2),
+  feedIds: z.array(
+    z
+      .uuid()
+      .regex(
+        /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+      ),
+  ),
 });
 
 export const zFoldersControllerDeleteFolderPath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 export const zFoldersControllerDeleteFolderResponse = z.void();
 
 export const zFoldersControllerGetFolderPath = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
 });
 
 /**
  * Folder
  */
 export const zFoldersControllerGetFolderResponse = z.object({
-    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/),
-    name: z.string().min(2)
+  id: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    ),
+  name: z.string().min(2),
 });

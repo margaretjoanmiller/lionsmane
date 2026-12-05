@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.1.0",
   "paths": {
     "/": {
       "get": {
@@ -83,124 +83,164 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
                       },
                       "title": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "subtitle": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "url": {
                         "type": "string",
                         "format": "uri"
                       },
                       "siteUrl": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "etagHeader": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "lastModifiedHeader": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "parsingErrorMessage": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "parsingErrorCount": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "userAgent": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "crawler": {
-                        "nullable": true,
-                        "default": false,
-                        "type": "boolean"
+                        "anyOf": [
+                          {
+                            "default": false,
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "lastChecked": {
-                        "nullable": true,
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "updated": {
-                        "nullable": true,
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "categories": {
-                        "nullable": true,
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "itunes": {
-                        "nullable": true,
-                        "type": "object",
-                        "properties": {
-                          "duration": {
-                            "type": "number"
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "duration": {
+                                "type": "number"
+                              },
+                              "image": {
+                                "type": "string"
+                              },
+                              "explicit": {
+                                "type": "boolean"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "episode": {
+                                "type": "number"
+                              },
+                              "season": {
+                                "type": "number"
+                              },
+                              "episodeType": {
+                                "type": "string"
+                              },
+                              "block": {
+                                "type": "boolean"
+                              }
+                            },
+                            "additionalProperties": false
                           },
-                          "image": {
-                            "type": "string"
-                          },
-                          "explicit": {
-                            "type": "boolean"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "episode": {
-                            "type": "number"
-                          },
-                          "season": {
-                            "type": "number"
-                          },
-                          "episodeType": {
-                            "type": "string"
-                          },
-                          "block": {
-                            "type": "boolean"
+                          {
+                            "type": "null"
                           }
-                        },
-                        "additionalProperties": false
+                        ]
                       },
                       "youtube": {
-                        "nullable": true,
-                        "type": "object",
-                        "properties": {
-                          "channelId": {
-                            "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "channelId": {
+                                "type": "string"
+                              },
+                              "videoId": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
                           },
-                          "videoId": {
-                            "type": "string"
+                          {
+                            "type": "null"
                           }
-                        },
-                        "additionalProperties": false
+                        ]
                       },
                       "icon": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "initialImportStatus": {
                         "type": "string",
                         "enum": ["completed", "failed", "skipped"]
                       },
                       "folderId": {
-                        "nullable": true,
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": ["id", "url", "folderId"],
@@ -234,9 +274,15 @@
                     "format": "uri"
                   },
                   "folderName": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 2
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["url"]
@@ -258,124 +304,164 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
                     },
                     "title": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "subtitle": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "url": {
                       "type": "string",
                       "format": "uri"
                     },
                     "siteUrl": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "etagHeader": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "lastModifiedHeader": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "parsingErrorMessage": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "parsingErrorCount": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "userAgent": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "crawler": {
-                      "nullable": true,
-                      "default": false,
-                      "type": "boolean"
+                      "anyOf": [
+                        {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "lastChecked": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "updated": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "categories": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "itunes": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "duration": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "duration": {
+                              "type": "number"
+                            },
+                            "image": {
+                              "type": "string"
+                            },
+                            "explicit": {
+                              "type": "boolean"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "episode": {
+                              "type": "number"
+                            },
+                            "season": {
+                              "type": "number"
+                            },
+                            "episodeType": {
+                              "type": "string"
+                            },
+                            "block": {
+                              "type": "boolean"
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "image": {
-                          "type": "string"
-                        },
-                        "explicit": {
-                          "type": "boolean"
-                        },
-                        "title": {
-                          "type": "string"
-                        },
-                        "episode": {
-                          "type": "number"
-                        },
-                        "season": {
-                          "type": "number"
-                        },
-                        "episodeType": {
-                          "type": "string"
-                        },
-                        "block": {
-                          "type": "boolean"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "additionalProperties": false
+                      ]
                     },
                     "youtube": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "channelId": {
-                          "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "channelId": {
+                              "type": "string"
+                            },
+                            "videoId": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "videoId": {
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "additionalProperties": false
+                      ]
                     },
                     "icon": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "initialImportStatus": {
                       "type": "string",
                       "enum": ["completed", "failed", "skipped"]
                     },
                     "folderId": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": ["id", "url", "folderId"],
@@ -408,6 +494,11 @@
                   "properties": {
                     "unreads": {
                       "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      },
                       "additionalProperties": {
                         "type": "integer",
                         "minimum": 0,
@@ -466,8 +557,7 @@
                         "type": "string"
                       },
                       "title": {
-                        "nullable": true,
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "url": {
                         "type": "string"
@@ -522,124 +612,164 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
                     },
                     "title": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "subtitle": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "url": {
                       "type": "string",
                       "format": "uri"
                     },
                     "siteUrl": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "etagHeader": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "lastModifiedHeader": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "parsingErrorMessage": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "parsingErrorCount": {
-                      "nullable": true,
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "userAgent": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "crawler": {
-                      "nullable": true,
-                      "default": false,
-                      "type": "boolean"
+                      "anyOf": [
+                        {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "lastChecked": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "updated": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "categories": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "itunes": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "duration": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "duration": {
+                              "type": "number"
+                            },
+                            "image": {
+                              "type": "string"
+                            },
+                            "explicit": {
+                              "type": "boolean"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "episode": {
+                              "type": "number"
+                            },
+                            "season": {
+                              "type": "number"
+                            },
+                            "episodeType": {
+                              "type": "string"
+                            },
+                            "block": {
+                              "type": "boolean"
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "image": {
-                          "type": "string"
-                        },
-                        "explicit": {
-                          "type": "boolean"
-                        },
-                        "title": {
-                          "type": "string"
-                        },
-                        "episode": {
-                          "type": "number"
-                        },
-                        "season": {
-                          "type": "number"
-                        },
-                        "episodeType": {
-                          "type": "string"
-                        },
-                        "block": {
-                          "type": "boolean"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "additionalProperties": false
+                      ]
                     },
                     "youtube": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "channelId": {
-                          "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "channelId": {
+                              "type": "string"
+                            },
+                            "videoId": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "videoId": {
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "additionalProperties": false
+                      ]
                     },
                     "icon": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "initialImportStatus": {
                       "type": "string",
                       "enum": ["completed", "failed", "skipped"]
                     },
                     "folderId": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": ["id", "url", "folderId"],
@@ -679,9 +809,15 @@
                 "type": "object",
                 "properties": {
                   "folderName": {
-                    "nullable": true,
-                    "type": "string",
-                    "minLength": 2
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["folderName"]
@@ -794,174 +930,194 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
                           },
                           "title": {
-                            "nullable": true,
-                            "type": "string"
+                            "type": ["string", "null"]
                           },
                           "url": {
-                            "nullable": true,
-                            "type": "string",
-                            "format": "uri"
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "feedTitle": {
                             "type": "string"
                           },
                           "isRead": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "isStarred": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "isHidden": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "isBlurred": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "contentWarning": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "hash": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "description": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "rawContent": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "readableHtml": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "readableText": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "fullArticleHtml": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "fullArticleText": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "keywords": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "published": {
-                            "nullable": true,
-                            "type": "string",
-                            "format": "date-time",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                          },
-                          "updated": {
-                            "nullable": true,
-                            "type": "string",
-                            "format": "date-time",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                          },
-                          "categories": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "authors": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "image": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "imageAlt": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "media": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "url": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "fileSize": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "type": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "medium": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "isDefault": {
-                                  "nullable": true,
-                                  "type": "boolean"
-                                },
-                                "expression": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "bitrate": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "framerate": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "samplingrate": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "channels": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "duration": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "height": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "width": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "lang": {
-                                  "nullable": true,
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
                                   "type": "string"
                                 }
                               },
-                              "additionalProperties": false
-                            }
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hash": {
+                            "type": ["string", "null"]
+                          },
+                          "description": {
+                            "type": ["string", "null"]
+                          },
+                          "rawContent": {
+                            "type": ["string", "null"]
+                          },
+                          "readableHtml": {
+                            "type": ["string", "null"]
+                          },
+                          "readableText": {
+                            "type": ["string", "null"]
+                          },
+                          "fullArticleHtml": {
+                            "type": ["string", "null"]
+                          },
+                          "fullArticleText": {
+                            "type": ["string", "null"]
+                          },
+                          "keywords": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "published": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "updated": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "categories": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "authors": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "image": {
+                            "type": ["string", "null"]
+                          },
+                          "imageAlt": {
+                            "type": ["string", "null"]
+                          },
+                          "media": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "fileSize": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "type": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "medium": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "isDefault": {
+                                      "type": ["boolean", "null"]
+                                    },
+                                    "expression": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "bitrate": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "framerate": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "samplingrate": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "channels": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "duration": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "height": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "width": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "lang": {
+                                      "type": ["string", "null"]
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "enclosuresCollection": {
                             "type": "array",
@@ -972,14 +1128,19 @@
                                   "type": "string"
                                 },
                                 "mimeType": {
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": ["string", "null"]
                                 },
                                 "size": {
-                                  "nullable": true,
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": ["url"],
@@ -987,78 +1148,90 @@
                             }
                           },
                           "itunes": {
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "duration": {
-                                "nullable": true,
-                                "type": "number"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "duration": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "image": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "uri"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "explicit": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "author": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "title": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "episode": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "season": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "episodeType": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "block": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "summary": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "subtitle": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "keywords": {
+                                    "anyOf": [
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
                               },
-                              "image": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uri"
-                              },
-                              "explicit": {
-                                "nullable": true,
-                                "type": "boolean"
-                              },
-                              "author": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "title": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "episode": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "season": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "episodeType": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "block": {
-                                "nullable": true,
-                                "type": "boolean"
-                              },
-                              "summary": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "subtitle": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "keywords": {
-                                "nullable": true,
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
+                              {
+                                "type": "null"
                               }
-                            },
-                            "additionalProperties": false
+                            ]
                           },
                           "youtube": {
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "videoId": {
-                                "nullable": true,
-                                "type": "string"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "videoId": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "channelId": {
+                                    "type": ["string", "null"]
+                                  }
+                                },
+                                "additionalProperties": false
                               },
-                              "channelId": {
-                                "nullable": true,
-                                "type": "string"
+                              {
+                                "type": "null"
                               }
-                            },
-                            "additionalProperties": false
+                            ]
                           }
                         },
                         "required": ["id", "feedTitle", "enclosuresCollection"],
@@ -1066,8 +1239,7 @@
                       }
                     },
                     "cursor": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     }
                   },
                   "required": ["articles", "cursor"],
@@ -1130,174 +1302,194 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
                           },
                           "title": {
-                            "nullable": true,
-                            "type": "string"
+                            "type": ["string", "null"]
                           },
                           "url": {
-                            "nullable": true,
-                            "type": "string",
-                            "format": "uri"
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "feedTitle": {
                             "type": "string"
                           },
                           "isRead": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "isStarred": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "isHidden": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "isBlurred": {
-                            "nullable": true,
-                            "type": "boolean"
+                            "type": ["boolean", "null"]
                           },
                           "contentWarning": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "hash": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "description": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "rawContent": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "readableHtml": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "readableText": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "fullArticleHtml": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "fullArticleText": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "keywords": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "published": {
-                            "nullable": true,
-                            "type": "string",
-                            "format": "date-time",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                          },
-                          "updated": {
-                            "nullable": true,
-                            "type": "string",
-                            "format": "date-time",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                          },
-                          "categories": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "authors": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "image": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "imageAlt": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "media": {
-                            "nullable": true,
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "url": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "fileSize": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "type": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "medium": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "isDefault": {
-                                  "nullable": true,
-                                  "type": "boolean"
-                                },
-                                "expression": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "bitrate": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "framerate": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "samplingrate": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "channels": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "duration": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "height": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "width": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "lang": {
-                                  "nullable": true,
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
                                   "type": "string"
                                 }
                               },
-                              "additionalProperties": false
-                            }
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hash": {
+                            "type": ["string", "null"]
+                          },
+                          "description": {
+                            "type": ["string", "null"]
+                          },
+                          "rawContent": {
+                            "type": ["string", "null"]
+                          },
+                          "readableHtml": {
+                            "type": ["string", "null"]
+                          },
+                          "readableText": {
+                            "type": ["string", "null"]
+                          },
+                          "fullArticleHtml": {
+                            "type": ["string", "null"]
+                          },
+                          "fullArticleText": {
+                            "type": ["string", "null"]
+                          },
+                          "keywords": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "published": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "updated": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "categories": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "authors": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "image": {
+                            "type": ["string", "null"]
+                          },
+                          "imageAlt": {
+                            "type": ["string", "null"]
+                          },
+                          "media": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "fileSize": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "type": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "medium": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "isDefault": {
+                                      "type": ["boolean", "null"]
+                                    },
+                                    "expression": {
+                                      "type": ["string", "null"]
+                                    },
+                                    "bitrate": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "framerate": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "samplingrate": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "channels": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "duration": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "height": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "width": {
+                                      "type": ["number", "null"]
+                                    },
+                                    "lang": {
+                                      "type": ["string", "null"]
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "enclosuresCollection": {
                             "type": "array",
@@ -1308,14 +1500,19 @@
                                   "type": "string"
                                 },
                                 "mimeType": {
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": ["string", "null"]
                                 },
                                 "size": {
-                                  "nullable": true,
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": ["url"],
@@ -1323,78 +1520,90 @@
                             }
                           },
                           "itunes": {
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "duration": {
-                                "nullable": true,
-                                "type": "number"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "duration": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "image": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "uri"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "explicit": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "author": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "title": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "episode": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "season": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "episodeType": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "block": {
+                                    "type": ["boolean", "null"]
+                                  },
+                                  "summary": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "subtitle": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "keywords": {
+                                    "anyOf": [
+                                      {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
                               },
-                              "image": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uri"
-                              },
-                              "explicit": {
-                                "nullable": true,
-                                "type": "boolean"
-                              },
-                              "author": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "title": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "episode": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "season": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "episodeType": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "block": {
-                                "nullable": true,
-                                "type": "boolean"
-                              },
-                              "summary": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "subtitle": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "keywords": {
-                                "nullable": true,
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
+                              {
+                                "type": "null"
                               }
-                            },
-                            "additionalProperties": false
+                            ]
                           },
                           "youtube": {
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "videoId": {
-                                "nullable": true,
-                                "type": "string"
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "videoId": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "channelId": {
+                                    "type": ["string", "null"]
+                                  }
+                                },
+                                "additionalProperties": false
                               },
-                              "channelId": {
-                                "nullable": true,
-                                "type": "string"
+                              {
+                                "type": "null"
                               }
-                            },
-                            "additionalProperties": false
+                            ]
                           }
                         },
                         "required": ["id", "feedTitle", "enclosuresCollection"],
@@ -1402,8 +1611,7 @@
                       }
                     },
                     "cursor": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     }
                   },
                   "required": ["articles", "cursor"],
@@ -1451,174 +1659,194 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
                     },
                     "title": {
-                      "nullable": true,
-                      "type": "string"
+                      "type": ["string", "null"]
                     },
                     "url": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "uri"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "feedTitle": {
                       "type": "string"
                     },
                     "isRead": {
-                      "nullable": true,
-                      "type": "boolean"
+                      "type": ["boolean", "null"]
                     },
                     "isStarred": {
-                      "nullable": true,
-                      "type": "boolean"
+                      "type": ["boolean", "null"]
                     },
                     "isHidden": {
-                      "nullable": true,
-                      "type": "boolean"
+                      "type": ["boolean", "null"]
                     },
                     "isBlurred": {
-                      "nullable": true,
-                      "type": "boolean"
+                      "type": ["boolean", "null"]
                     },
                     "contentWarning": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "hash": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "description": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "rawContent": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "readableHtml": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "readableText": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "fullArticleHtml": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "fullArticleText": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "keywords": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "published": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                    },
-                    "updated": {
-                      "nullable": true,
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                    },
-                    "categories": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "authors": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "image": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "imageAlt": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "media": {
-                      "nullable": true,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "url": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "fileSize": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "type": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "medium": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "isDefault": {
-                            "nullable": true,
-                            "type": "boolean"
-                          },
-                          "expression": {
-                            "nullable": true,
-                            "type": "string"
-                          },
-                          "bitrate": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "framerate": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "samplingrate": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "channels": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "duration": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "height": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "width": {
-                            "nullable": true,
-                            "type": "number"
-                          },
-                          "lang": {
-                            "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
                             "type": "string"
                           }
                         },
-                        "additionalProperties": false
-                      }
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hash": {
+                      "type": ["string", "null"]
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "rawContent": {
+                      "type": ["string", "null"]
+                    },
+                    "readableHtml": {
+                      "type": ["string", "null"]
+                    },
+                    "readableText": {
+                      "type": ["string", "null"]
+                    },
+                    "fullArticleHtml": {
+                      "type": ["string", "null"]
+                    },
+                    "fullArticleText": {
+                      "type": ["string", "null"]
+                    },
+                    "keywords": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "published": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "updated": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "categories": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authors": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "image": {
+                      "type": ["string", "null"]
+                    },
+                    "imageAlt": {
+                      "type": ["string", "null"]
+                    },
+                    "media": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": ["string", "null"]
+                              },
+                              "fileSize": {
+                                "type": ["number", "null"]
+                              },
+                              "type": {
+                                "type": ["string", "null"]
+                              },
+                              "medium": {
+                                "type": ["string", "null"]
+                              },
+                              "isDefault": {
+                                "type": ["boolean", "null"]
+                              },
+                              "expression": {
+                                "type": ["string", "null"]
+                              },
+                              "bitrate": {
+                                "type": ["number", "null"]
+                              },
+                              "framerate": {
+                                "type": ["number", "null"]
+                              },
+                              "samplingrate": {
+                                "type": ["number", "null"]
+                              },
+                              "channels": {
+                                "type": ["number", "null"]
+                              },
+                              "duration": {
+                                "type": ["number", "null"]
+                              },
+                              "height": {
+                                "type": ["number", "null"]
+                              },
+                              "width": {
+                                "type": ["number", "null"]
+                              },
+                              "lang": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "enclosuresCollection": {
                       "type": "array",
@@ -1629,14 +1857,19 @@
                             "type": "string"
                           },
                           "mimeType": {
-                            "nullable": true,
-                            "type": "string"
+                            "type": ["string", "null"]
                           },
                           "size": {
-                            "nullable": true,
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": ["url"],
@@ -1644,78 +1877,90 @@
                       }
                     },
                     "itunes": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "duration": {
-                          "nullable": true,
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "duration": {
+                              "type": ["number", "null"]
+                            },
+                            "image": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "explicit": {
+                              "type": ["boolean", "null"]
+                            },
+                            "author": {
+                              "type": ["string", "null"]
+                            },
+                            "title": {
+                              "type": ["string", "null"]
+                            },
+                            "episode": {
+                              "type": ["number", "null"]
+                            },
+                            "season": {
+                              "type": ["number", "null"]
+                            },
+                            "episodeType": {
+                              "type": ["string", "null"]
+                            },
+                            "block": {
+                              "type": ["boolean", "null"]
+                            },
+                            "summary": {
+                              "type": ["string", "null"]
+                            },
+                            "subtitle": {
+                              "type": ["string", "null"]
+                            },
+                            "keywords": {
+                              "anyOf": [
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "image": {
-                          "nullable": true,
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        "explicit": {
-                          "nullable": true,
-                          "type": "boolean"
-                        },
-                        "author": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "title": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "episode": {
-                          "nullable": true,
-                          "type": "number"
-                        },
-                        "season": {
-                          "nullable": true,
-                          "type": "number"
-                        },
-                        "episodeType": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "block": {
-                          "nullable": true,
-                          "type": "boolean"
-                        },
-                        "summary": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "subtitle": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "keywords": {
-                          "nullable": true,
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
+                        {
+                          "type": "null"
                         }
-                      },
-                      "additionalProperties": false
+                      ]
                     },
                     "youtube": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "videoId": {
-                          "nullable": true,
-                          "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "videoId": {
+                              "type": ["string", "null"]
+                            },
+                            "channelId": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "channelId": {
-                          "nullable": true,
-                          "type": "string"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "additionalProperties": false
+                      ]
                     }
                   },
                   "required": ["id", "feedTitle", "enclosuresCollection"],

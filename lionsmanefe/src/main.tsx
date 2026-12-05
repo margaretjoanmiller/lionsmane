@@ -4,7 +4,6 @@ import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import ReactDOM from 'react-dom/client';
 
 import { authClient } from '#/lib/auth-client';
-import { client } from './client/client.gen';
 import { getRouter } from './router';
 
 const queryClient = new QueryClient();
@@ -12,11 +11,6 @@ const router = getRouter();
 
 authClient.getSession().then(({ data: session }) => {
   router.update({ context: { queryClient, auth: session } });
-});
-
-client.setConfig({
-  baseUrl: import.meta.env.VITE_BASE_URL ?? 'http://0.0.0.0:4000',
-  credentials: 'include',
 });
 
 const rootElement = document.getElementById('app')!;

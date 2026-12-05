@@ -1,6 +1,7 @@
-import { createClient } from '../client/client';
+import type { CreateClientConfig } from '../client/client';
 
-export const $client = createClient({
-  baseUrl: import.meta.env.BASE_URL ?? 'http://0.0.0.0:4000',
+export const createClientConfig: CreateClientConfig = (config) => ({
+  ...config,
+  baseUrl: import.meta.env.VITE_BASE_URL ?? 'http://0.0.0.0:4000',
   credentials: 'include',
 });
