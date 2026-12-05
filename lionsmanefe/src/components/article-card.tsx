@@ -1,14 +1,13 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import React from 'react';
 import { toast } from 'sonner';
+import { articlesControllerUpdateArticleMutation } from '#/client/@tanstack/react-query.gen.ts';
 import type { ArticleDetail } from '#/zod/article.zod.ts';
 import { Badge } from '@/components/ui/badge';
-import { $api } from '@/lib/api';
 import SolarStarBold from '~icons/solar/star-bold';
 import SolarStarLinear from '~icons/solar/star-linear';
-
 import { Button } from './ui/button';
 import {
   Card,
@@ -38,7 +37,8 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
 
   const queryClient = useQueryClient();
 
-  const { mutate, error } = $api.useMutation('patch', '/articles/{id}', {
+  const { mutate, error } = useMutation({
+    ...articlesControllerUpdateArticleMutation(),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
@@ -61,10 +61,8 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
 
   function markStarred() {
     mutate({
-      params: {
-        path: {
-          id: article.id,
-        },
+      path: {
+        id: article.id,
       },
       body: {
         isStarred: true,
@@ -73,10 +71,8 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
   }
   function markUnstarred() {
     mutate({
-      params: {
-        path: {
-          id: article.id,
-        },
+      path: {
+        id: article.id,
       },
       body: {
         isStarred: false,
@@ -91,10 +87,8 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
           <Link
             onClick={() =>
               mutate({
-                params: {
-                  path: {
-                    id: article.id,
-                  },
+                path: {
+                  id: article.id,
                 },
                 body: {
                   isRead: true,
@@ -136,8 +130,8 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
           </div>
         </CardTitle>
         <CardDescription>
-          <time dateTime={article.published}>
-            {format(new Date(article.published), 'MMM d, yyyy HH:mm')}
+          <time dateTime={article.published!}>
+            {format(new Date(article.published!), 'MMM d, yyyy HH:mm')}
           </time>
         </CardDescription>
       </CardHeader>
@@ -146,7 +140,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
           <>
             <div className="aspect-video overflow-hidden rounded-md">
               <img
-                alt={article.imageAlt || article.title}
+                alt={article.imageAlt || article.title || 'No alt text'}
                 className="h-full w-full object-cover"
                 src={article.image}
               />

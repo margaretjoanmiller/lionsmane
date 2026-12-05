@@ -1,4 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import {
+  feedsControllerFeedCountsOptions,
+  feedsControllerGetFeedsOptions,
+  foldersControllerGetFoldersOptions,
+} from '#/client/@tanstack/react-query.gen.ts';
 import { authClient } from '#/lib/auth-client';
 import type { Feed as TreeFeed, TreeFeedFolder } from '#/types/tree';
 import { NavMain } from '@/components/nav-main';
@@ -12,14 +18,26 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
-import { $api } from '@/lib/api';
 import { AddFeed } from './add-feed';
 import { SidebarIcon } from './sidebar-icon';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const feedsQuery = $api.useQuery('get', '/feeds');
-  const foldersQuery = $api.useQuery('get', '/folders');
-  const countsQuery = $api.useQuery('get', '/feeds/counts');
+  const feedsQuery = useQuery({
+    ...feedsControllerGetFeedsOptions({
+      baseUrl: 'http://localhost:4000',
+    }),
+  });
+  const foldersQuery = useQuery({
+    ...foldersControllerGetFoldersOptions({
+      baseUrl: 'http://localhost:4000',
+    }),
+  });
+  const countsQuery = useQuery({
+    ...feedsControllerFeedCountsOptions({
+      baseUrl: 'http://localhost:4000',
+    }),
+  });
+
   const items = useMemo<Array<TreeFeedFolder>>(() => {
     const feeds = feedsQuery.data ?? [];
     const folders = foldersQuery.data ?? [];

@@ -18,11 +18,9 @@ const config = defineConfig({
       config: {
         input: {
           path: './api-1.json',
-          fetch: {
-            credentials: 'include',
-          },
         },
         output: 'src/client',
+        plugins: [{ name: '@tanstack/react-query', queryKeys: true }, 'zod'],
       },
     }),
     viteReact(),

@@ -1,11 +1,14 @@
 import { useForm } from '@tanstack/react-form';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { DialogContext } from 'react-aria-components';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import {
+  feedsControllerDiscoverFeedMutation,
+  feedsControllerNewFeedMutation,
+  foldersControllerGetFoldersOptions,
+} from '#/client/@tanstack/react-query.gen.ts';
 import AddOutlineIcon from '~icons/basil/add-outline';
-import { $api } from '../lib/api';
 import { Button } from './ui/button';
 import {
   Combobox,
@@ -32,10 +35,6 @@ const discoverSchema = z.object({
   url: z.url(),
 });
 
-const subscriptionSchema = z.object({
-  url: z.url(),
-  folderName: z.string(),
-});
 export function AddFeed() {
   const [step, setStep] = useState(0);
   const [discovered, setDiscovered] = useState<
@@ -46,8 +45,11 @@ export function AddFeed() {
 
   const queryClient = useQueryClient();
 
-  const discoverFeeds = $api.useMutation('post', '/feeds/discover');
-  const createFeed = $api.useMutation('post', '/feeds', {
+  const discoverFeeds = useMutation({
+    ...feedsControllerDiscoverFeedMutation(),
+  });
+  const createFeed = useMutation({
+    ...feedsControllerNewFeedMutation(),
     onSuccess: async () => {
       setOpen(false);
       await Promise.all([
@@ -72,7 +74,9 @@ export function AddFeed() {
     },
   });
 
-  const folders = $api.useQuery('get', '/folders');
+  const folders = useQuery({
+    ...foldersControllerGetFoldersOptions(),
+  });
 
   const form = useForm({
     defaultValues: {

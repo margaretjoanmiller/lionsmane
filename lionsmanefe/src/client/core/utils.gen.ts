@@ -15,10 +15,7 @@ export interface PathSerializer {
 
 export const PATH_PARAM_RE: RegExp = /\{[^{}]+\}/g;
 
-export const defaultPathSerializer = ({
-  path,
-  url: _url,
-}: PathSerializer): string => {
+export const defaultPathSerializer = ({ path, url: _url }: PathSerializer): string => {
   let url = _url;
   const matches = _url.match(PATH_PARAM_RE);
   if (matches) {
@@ -47,10 +44,7 @@ export const defaultPathSerializer = ({
       }
 
       if (Array.isArray(value)) {
-        url = url.replace(
-          match,
-          serializeArrayParam({ explode, name, style, value }),
-        );
+        url = url.replace(match, serializeArrayParam({ explode, name, style, value }));
         continue;
       }
 
@@ -133,7 +127,7 @@ export function getValidRequestBody(options: {
     }
 
     // not all clients implement a serializedBody property (i.e., client-axios)
-    return options.body === '' ? null : options.body;
+    return options.body !== '' ? options.body : null;
   }
 
   // plain/text body

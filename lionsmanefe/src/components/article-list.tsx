@@ -1,6 +1,6 @@
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { articlesControllerGetArticlesInfiniteOptions } from '#/client/@tanstack/react-query.gen.ts';
 import DesertIslandIcon from '~icons/noto/desert-island';
-
-import { $api } from '../lib/api';
 import { ArticleCard } from './article-card';
 import { ArticleFilterBar } from './article-filter-bar';
 import { Button } from './ui/button';
@@ -40,23 +40,17 @@ export default function ArticleList({
   status,
 }: ArticleListProps) {
   const { data, isLoading, isFetching, fetchNextPage, hasNextPage } =
-    $api.useInfiniteQuery(
-      'get',
-      '/articles',
-      {
-        params: {
-          query: {
-            ...(folderId ? { folderId } : {}),
-            ...(feedId ? { feedId } : {}),
-            ...(status && status !== 'all' ? { status } : {}),
-          },
+    useInfiniteQuery({
+      ...articlesControllerGetArticlesInfiniteOptions({
+        query: {
+          ...(folderId ? { folderId } : {}),
+          ...(feedId ? { feedId } : {}),
+          ...(status && status !== 'all' ? { status } : {}),
         },
-      },
-      {
-        initialPageParam: null,
-        getNextPageParam: (lastPage) => lastPage.cursor,
-      },
-    );
+      }),
+      initialPageParam: {},
+      getNextPageParam: (lastPage) => lastPage.cursor,
+    });
 
   if (isLoading) {
     return (
