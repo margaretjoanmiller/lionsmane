@@ -49,6 +49,7 @@ async function bootstrap() {
     .setTitle('lionsmane')
     .setDescription('The lionsmane RSS reader API description')
     .setVersion('1.0')
+    .setOpenAPIVersion('3.1.0')
     .addTag('lionsmane')
     .addGlobalResponse({
       status: 500,
@@ -63,7 +64,7 @@ async function bootstrap() {
     standardSchemaConverter: (schema, { schemaType }) => {
       const converted = createSchema(schema as never, {
         io: schemaType,
-        openapiVersion: '3.0.0',
+        openapiVersion: '3.1.0',
       });
       return { schema: converted.schema, components: converted.components };
     },
