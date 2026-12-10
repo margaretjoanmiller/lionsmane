@@ -1,6 +1,6 @@
 services:
   db:
-    image: docker.io/postgres:18-alpine
+    image: docker.io/groonga/pgroonga:4.1.0-alpine-18
     environment:
       POSTGRES_HOST: db
       POSTGRES_USER: ${POSTGRES_USER:?error}
@@ -10,12 +10,12 @@ services:
       POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_DB_QUEUE:-queue}
     volumes:
       - db:/var/lib/postgresql
-      - "./deploy/pg:/docker-entrypoint-initdb.d"
+      - './deploy/pg:/docker-entrypoint-initdb.d'
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - '${POSTGRES_PORT:-5432}:5432'
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d postgres"]
+      test: ['CMD-SHELL', 'pg_isready -d postgres']
       interval: 30s
       timeout: 10s
       retries: 5
@@ -37,7 +37,7 @@ services:
     restart: unless-stopped
   worker:
     build: ./
-    command: [ "node", "/prod/api/dist/worker.js" ]
+    command: ['node', '/prod/api/dist/worker.js']
     stop_grace_period: 30s
     environment:
       POSTGRES_HOST: db

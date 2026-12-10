@@ -1,4 +1,8 @@
 import 'dotenv/config';
-import { drizzle } from 'drizzle-orm/node-postgres';
+import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 
-export const db = drizzle(process.env.DATABASE_URL!, {});
+import { relations } from './relations.js';
+
+export type Database = NodePgDatabase<typeof relations>;
+
+export const db: Database = drizzle(process.env.DATABASE_URL!, { relations });

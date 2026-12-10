@@ -1,7 +1,112 @@
 {
   "name": "public",
-  "namespaces": ["public"],
+  "namespaces": ["drizzle", "public"],
   "tables": [
+    {
+      "name": "__drizzle_migrations",
+      "schema": "drizzle",
+      "columns": {
+        "applied_at": {
+          "name": "applied_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "__drizzle_migrations_pkey",
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "triggers": [],
+      "foreignKeys": {},
+      "comment": null
+    },
     {
       "name": "account",
       "schema": "public",
@@ -697,7 +802,7 @@
           "comment": null,
           "collation": null,
           "enumItems": ["blur", "hide", "mark_read"],
-          "mappedType": "enum",
+          "mappedType": "unknown",
           "nativeEnumName": "filterAction"
         },
         "applied_at": {
@@ -844,7 +949,8 @@
           "constraint": false,
           "keyName": "applied_rules_articleId_index",
           "primary": false,
-          "unique": false
+          "unique": false,
+          "expression": "CREATE INDEX \"applied_rules_articleId_index\" ON public.applied_rules USING btree (\"articleId\")"
         },
         {
           "columnNames": ["id"],
@@ -1289,13 +1395,14 @@
           "unique": false
         },
         {
-          "columnNames": ["readable_text"],
+          "columnNames": ["to_tsvector(simple::regconfig, readable_text)"],
           "composite": false,
           "constraint": false,
           "keyName": "articles_readable_text_index",
           "primary": false,
           "unique": false,
-          "type": "fulltext"
+          "expression": "CREATE INDEX articles_readable_text_index ON public.articles USING gin (to_tsvector('simple'::regconfig, readable_text))",
+          "type": "gin"
         }
       ],
       "checks": [],
@@ -5165,7 +5272,8 @@
           "constraint": false,
           "keyName": "user_article_states_articleId_userId_index",
           "primary": false,
-          "unique": false
+          "unique": false,
+          "expression": "CREATE INDEX \"user_article_states_articleId_userId_index\" ON public.user_article_states USING btree (\"articleId\", \"userId\")"
         },
         {
           "columnNames": ["userId", "articleId"],
@@ -5173,7 +5281,8 @@
           "constraint": true,
           "keyName": "user_article_states_pkey",
           "primary": true,
-          "unique": true
+          "unique": true,
+          "expression": "CREATE UNIQUE INDEX user_article_states_pkey ON public.user_article_states USING btree (\"userId\", \"articleId\")"
         },
         {
           "columnNames": ["userId", "articleId"],
@@ -5182,7 +5291,7 @@
           "keyName": "user_article_states_userId_articleId_index",
           "primary": false,
           "unique": false,
-          "where": "\"is_starred\" = true"
+          "expression": "CREATE INDEX \"user_article_states_userId_articleId_index\" ON public.user_article_states USING btree (\"userId\", \"articleId\") WHERE (is_starred = true)"
         }
       ],
       "checks": [],
@@ -5329,7 +5438,8 @@
           "constraint": false,
           "keyName": "user_filters_userId_index",
           "primary": false,
-          "unique": false
+          "unique": false,
+          "expression": "CREATE INDEX \"user_filters_userId_index\" ON public.user_filters USING btree (\"userId\")"
         }
       ],
       "checks": [],
@@ -5481,12 +5591,12 @@
     {
       "name": "feed_unread_counts",
       "schema": "public",
-      "definition": "select\n  s.\"user_id\" as \"user_id\",\n  a.\"feed_id\" as \"feed_id\",\n  count(*)::int as \"unread_count\"\nfrom \"subscriptions\" s\njoin \"articles\" a on a.\"feed_id\" = s.\"feed_id\"\nleft join \"user_article_states\" uas on uas.\"articleId\" = a.\"id\" and uas.\"userId\" = s.\"user_id\" and uas.\"is_read\" = true\nwhere uas.\"articleId\" is null\ngroup by s.\"user_id\", a.\"feed_id\""
+      "definition": "SELECT s.user_id,\n    a.feed_id,\n    (count(*))::integer AS unread_count\n   FROM ((subscriptions s\n     JOIN articles a ON ((a.feed_id = s.feed_id)))\n     LEFT JOIN user_article_states uas ON (((uas.\"articleId\" = a.id) AND ((uas.\"userId\")::text = (s.user_id)::text) AND (uas.is_read = true))))\n  WHERE (uas.\"articleId\" IS NULL)\n  GROUP BY s.user_id, a.feed_id"
     },
     {
       "name": "user_articles",
       "schema": "public",
-      "definition": "select\n  a.\"id\" as \"id\",\n  a.\"title\" as \"title\",\n  a.\"url\" as \"url\",\n  a.\"hash\" as \"hash\",\n  a.\"description\" as \"description\",\n  a.\"raw_content\" as \"raw_content\",\n  a.\"readable_html\" as \"readable_html\",\n  a.\"readable_text\" as \"readable_text\",\n  a.\"full_article_html\" as \"full_article_html\",\n  a.\"full_article_text\" as \"full_article_text\",\n  a.\"keywords\" as \"keywords\",\n  a.\"published\" as \"published\",\n  a.\"updated\" as \"updated\",\n  a.\"categories\" as \"categories\",\n  a.\"authors\" as \"authors\",\n  a.\"image\" as \"image\",\n  a.\"image_alt\" as \"image_alt\",\n  a.\"media\" as \"media\",\n  a.\"itunes\" as \"itunes\",\n  a.\"youtube\" as \"youtube\",\n  a.\"feed_id\" as \"feed_id\",\n  f.\"title\" as \"feed_title\",\n  s.\"user_id\" as \"user_id\",\n  s.\"folder_id\" as \"folder_id\",\n  coalesce(uas.\"is_read\", false) as \"is_read\",\n  coalesce(uas.\"is_starred\", false) as \"is_starred\",\n  coalesce(uas.\"is_hidden\", false) as \"is_hidden\",\n  coalesce(uas.\"is_blurred\", false) as \"is_blurred\",\n  uas.\"content_warning\" as \"content_warning\",\n  coalesce((select jsonb_agg(jsonb_build_object('url', e.\"url\", 'mimeType', e.\"mime_type\", 'size', e.\"size\") order by e.\"id\") from \"enclosures\" e where e.\"article_id\" = a.\"id\"), '[]'::jsonb) as \"enclosures\"\nfrom \"articles\" a\njoin \"subscriptions\" s on s.\"feed_id\" = a.\"feed_id\"\njoin \"feeds\" f on f.\"id\" = a.\"feed_id\"\nleft join \"user_article_states\" uas on uas.\"articleId\" = a.\"id\" and uas.\"userId\" = s.\"user_id\""
+      "definition": "SELECT a.id,\n    a.title,\n    a.url,\n    a.hash,\n    a.description,\n    a.raw_content,\n    a.readable_html,\n    a.readable_text,\n    a.full_article_html,\n    a.full_article_text,\n    a.keywords,\n    a.published,\n    a.updated,\n    a.categories,\n    a.authors,\n    a.image,\n    a.image_alt,\n    a.media,\n    a.itunes,\n    a.youtube,\n    a.feed_id,\n    f.title AS feed_title,\n    s.user_id,\n    s.folder_id,\n    COALESCE(uas.is_read, false) AS is_read,\n    COALESCE(uas.is_starred, false) AS is_starred,\n    COALESCE(uas.is_hidden, false) AS is_hidden,\n    COALESCE(uas.is_blurred, false) AS is_blurred,\n    uas.content_warning,\n    COALESCE(( SELECT jsonb_agg(jsonb_build_object('url', e.url, 'mimeType', e.mime_type, 'size', e.size) ORDER BY e.id) AS jsonb_agg\n           FROM enclosures e\n          WHERE (e.article_id = a.id)), '[]'::jsonb) AS enclosures\n   FROM (((articles a\n     JOIN subscriptions s ON ((s.feed_id = a.feed_id)))\n     JOIN feeds f ON ((f.id = a.feed_id)))\n     LEFT JOIN user_article_states uas ON (((uas.\"articleId\" = a.id) AND ((uas.\"userId\")::text = (s.user_id)::text))))"
     }
   ],
   "nativeEnums": {
