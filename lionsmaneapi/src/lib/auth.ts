@@ -1,51 +1,53 @@
-import { mikroOrmAdapter } from '@a77ay/better-auth-mikro-orm';
 import { apiKey } from '@better-auth/api-key';
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { passkey } from '@better-auth/passkey';
-import type { MikroORM } from '@mikro-orm/core';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { betterAuth } from 'better-auth';
 import { jwt, openAPI, twoFactor } from 'better-auth/plugins';
 
-export const createAuth = (orm: MikroORM) =>
-  betterAuth({
-    database: mikroOrmAdapter(orm),
-    baseURL: process.env.HOST_URL || 'http://localhost:4000',
-    disabledPaths: ['/token'],
-    account: {
-      encryptOAuthTokens: true,
+import { db } from '../db/index.js';
+
+export const auth = betterAuth({
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+  }),
+  baseURL: process.env.HOST_URL || 'http://localhost:4000',
+  disabledPaths: ['/token'],
+  account: {
+    encryptOAuthTokens: true,
+  },
+  plugins: [
+    jwt(),
+    twoFactor(),
+    passkey(),
+    apiKey(),
+    oauthProvider({
+      loginPage: '/sign-in',
+      consentPage: '/consent',
+      silenceWarnings: { oauthAuthServerConfig: true },
+    }),
+    openAPI(),
+  ],
+  emailAndPassword: {
+    enabled: true,
+  },
+  trustedOrigins: [
+    process.env.FRONTEND_URL || 'http://localhost:3000',
+    process.env.BACKEND_URL || 'http://localhost:4000',
+  ],
+  socialProviders: {
+    discord: {
+      clientId: process.env.DISCORD_CLIENT_ID!,
+      clientSecret: process.env.DISCORD_CLIENT_SECRET!,
     },
-    plugins: [
-      jwt(),
-      twoFactor(),
-      passkey(),
-      apiKey(),
-      oauthProvider({
-        loginPage: '/sign-in',
-        consentPage: '/consent',
-        silenceWarnings: { oauthAuthServerConfig: true },
-      }),
-      openAPI(),
-    ],
-    emailAndPassword: {
-      enabled: true,
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     },
-    trustedOrigins: [
-      process.env.FRONTEND_URL || 'http://localhost:3000',
-      process.env.BACKEND_URL || 'http://localhost:4000',
-    ],
-    socialProviders: {
-      discord: {
-        clientId: process.env.DISCORD_CLIENT_ID!,
-        clientSecret: process.env.DISCORD_CLIENT_SECRET!,
-      },
-      google: {
-        clientId: process.env.GOOGLE_CLIENT_ID!,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      },
-    },
-    hooks: {},
-  });
+  },
+  hooks: {},
+});
 
 export type Auth = ReturnType<typeof createAuth>;
 
