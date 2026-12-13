@@ -2,12 +2,14 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { DrizzleModule } from '@nestjs/drizzle';
 import { ResilienceModule } from '@nestjs/resilience';
 import { createPostgresBackend } from 'bullmq';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { LoggerModule } from 'nestjs-pino';
 import { z } from 'zod';
 
-import config from '../mikro-orm.config.js';
+import { relations } from '../db/relations.js';
 
 @Module({
   imports: [
@@ -15,12 +17,8 @@ import config from '../mikro-orm.config.js';
       validationSchema: z.object({
         NODE_ENV: z.enum(['development', 'production', 'test', 'provision']).default('development'),
         PORT: z.coerce.number().default(4000),
-        POSTGRES_HOST: z.string(),
-        POSTGRES_USER: z.string(),
-        POSTGRES_PASSWORD: z.string(),
-        POSTGRES_PORT: z.coerce.number(),
-        POSTGRES_DB_MAIN: z.string(),
-        POSTGRES_DB_QUEUE: z.string(),
+        DATABASE_URL: z.string(),
+        QUEUE_DATABASE_URL: z.string(),
         BETTER_AUTH_SECRET: z.string(),
       }),
     }),
@@ -40,17 +38,21 @@ import config from '../mikro-orm.config.js';
         timeout: '5s',
       },
     }),
-    MikroOrmModule.forRoot(config),
+    DrizzleModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        drizzle,
+        connection: configService.getOrThrow<string>('DATABASE_URL'),
+        relations,
+      }),
+      inject: [ConfigService],
+    }),
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         backendFactory: createPostgresBackend,
         connection: {
-          host: configService.get('POSTGRES_HOST'),
-          port: configService.get('POSTGRES_PORT'),
-          user: configService.get('POSTGRES_USER'),
-          password: configService.get('POSTGRES_PASSWORD'),
-          database: configService.get('POSTGRES_DB_QUEUE'),
+          url: configService.getOrThrow<string>('QUEUE_DATABASE_URL'),
           migrate: true,
         },
         defaultJobOptions: {

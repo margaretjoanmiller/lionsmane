@@ -1,9 +1,14 @@
-import { EntityManager, EntityRepository, wrap } from '@mikro-orm/core';
-import { InjectRepository } from '@mikro-orm/nestjs';
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, eq, inArray } from 'drizzle-orm';
 
-import { Folders } from '../entities/Folders.js';
-import { Subscriptions } from '../entities/Subscriptions.js';
+import type { Database } from '../db/index.js';
+import { folders, subscriptions } from '../db/schema.js';
 import { serializeFeed } from '../feeds/feeds.utils.js';
 import { FolderOut } from './dto/folderOut.zod.js';
 import { NewFolder } from './dto/newFolder.zod.js';
@@ -11,70 +16,93 @@ import { NewFolder } from './dto/newFolder.zod.js';
 @Injectable()
 export class FoldersService {
   constructor(
-    @InjectRepository(Subscriptions)
-    private readonly subscriptionRepo: EntityRepository<Subscriptions>,
-    @InjectRepository(Folders)
-    private readonly folderRepo: EntityRepository<Folders>,
-    private readonly em: EntityManager,
+    @InjectDrizzle()
+    private readonly db: Database,
   ) {}
 
   async getFolders(userId: string): Promise<Array<FolderOut>> {
-    const folders = await this.folderRepo.findAll({
+    const folders = await this.db.query.folders.findMany({
       where: {
-        user: userId,
+        userId,
+      },
+      columns: {
+        userId: false,
       },
     });
 
-    return folders.map((f) => wrap(f).toObject());
+    return folders;
   }
 
   async getFolder(id: string, userId: string): Promise<FolderOut> {
-    const folder = await this.folderRepo.findOneOrFail({
-      id,
-      user: userId,
+    const folder = await this.db.query.folders.findFirst({
+      where: {
+        id,
+        userId,
+      },
+      columns: {
+        userId: false,
+      },
     });
+
+    if (!folder) {
+      throw new NotFoundException('Folder not found');
+    }
 
     return folder;
   }
 
   async createFolder(userId: string, body: NewFolder): Promise<FolderOut> {
-    const subs = await this.subscriptionRepo.find(
-      {
-        feed: {
-          $in: body.feedIds,
-        },
-        user: userId,
+    const existingFolder = await this.db.query.folders.findFirst({
+      where: {
+        userId,
+        name: body.name,
       },
-      {
-        populate: ['feed'],
-      },
-    );
-    const newFolder = this.folderRepo.create({
-      name: body.name,
-      user: userId,
-      subscriptionsCollection: subs,
     });
 
-    await this.em.flush();
+    if (existingFolder) {
+      throw new BadRequestException('Folder already exists with that name');
+    }
 
-    return {
-      ...newFolder,
-      feeds: subs.map(serializeFeed),
-    };
+    const [folder] = await this.db
+      .insert(folders)
+      .values({
+        userId,
+        name: body.name,
+      })
+      .returning()
+      .onConflictDoNothing();
+
+    if (!folder) {
+      throw new InternalServerErrorException('Could not create folder');
+    }
+
+    await this.db
+      .update(subscriptions)
+      .set({
+        folderId: folder.id,
+      })
+      .where(and(inArray(subscriptions.feedId, body.feedIds)));
+
+    return folder;
   }
 
   async deleteFolder(id: string, userId: string) {
-    const folder = await this.folderRepo.findOneOrFail({
-      id,
-      user: userId,
+    const folder = await this.db.query.folders.findFirst({
+      where: {
+        id,
+        userId,
+      },
     });
 
-    folder.subscriptionsCollection.removeAll();
-    await this.em.flush();
+    if (!folder) {
+      throw new BadRequestException('Folder does not exist');
+    }
 
-    await this.folderRepo.nativeDelete({
-      id,
-      user: userId,
-    });
+    await this.db
+      .update(subscriptions)
+      .set({
+        folderId: null,
+      })
+      .where(and(eq(subscriptions.userId, userId), eq(subscriptions.folderId, id)));
   }
 }
