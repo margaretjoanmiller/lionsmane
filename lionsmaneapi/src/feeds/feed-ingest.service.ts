@@ -40,7 +40,7 @@ export interface FeedMetadata {
   categories?: Array<string>;
   itunes?: ItunesNs.Feed | null;
   youtube?: YtNs.Feed | null;
-  favicon?: string;
+  icon?: string;
 }
 
 @Injectable()
@@ -166,7 +166,7 @@ function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL): FeedMetadata {
     categories: feed.categories?.map((c) => c.label).filter(isDefined) || [],
     itunes: feed.itunes,
     youtube: feed.yt,
-    favicon: feed.icon,
+    icon: feed.icon,
   };
 }
 
@@ -187,7 +187,7 @@ function parseJsonFeed(feed: JsonFeed.Feed<Date>, url: URL): FeedMetadata {
     url: url.toString(),
     siteUrl: feed.home_page_url || url.origin,
     categories: [],
-    favicon: feed.icon,
+    icon: feed.icon,
     itunes: null,
     youtube: null,
   };

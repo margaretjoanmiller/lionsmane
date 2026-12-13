@@ -1,14 +1,10 @@
-import { EntityManager, EntityRepository, FilterQuery } from '@mikro-orm/core';
-import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
 import { pickBy } from 'remeda';
 import { isDefined } from 'ts-extras';
 import { PartialDeep } from 'type-fest';
 
-import { Folders } from '../entities/Folders.js';
-import { Subscriptions } from '../entities/Subscriptions.js';
-import { UserArticles } from '../entities/UserArticles.js';
-import { UserArticleStates } from '../entities/UserArticleStates.js';
+import type { Database } from '../db/index.js';
 import {
   ArticleList,
   ArticleListResponse,
@@ -42,34 +38,31 @@ const ARTICLE_LIST_EXCLUDE = [
 @Injectable()
 export class ArticlesService {
   constructor(
-    @InjectRepository(Subscriptions)
-    private readonly subscriptionRepo: EntityRepository<Subscriptions>,
-    @InjectRepository(UserArticles)
-    private readonly userArticleRepo: EntityRepository<UserArticles>,
-    private readonly em: EntityManager,
+    @InjectDrizzle()
+    private readonly db: Database,
   ) {}
 
   private async getFeedsForUser(userId: string) {
-    const subscriptions = await this.subscriptionRepo.findAll({
+    return this.db.query.subscriptions.findMany({
       where: {
-        user: userId,
+        userId,
       },
-      populate: ['feed'],
-      exclude: ['description'],
+      with: {
+        feed: {
+          columns: {
+            id: true,
+          },
+        },
+      },
     });
-
-    return subscriptions.map((s) => s.feed.id);
   }
 
   private async getFoldersForUser(userId: string) {
-    const folders = await this.em.findAll(Folders, {
+    return this.db.query.folders.findMany({
       where: {
-        user: userId,
+        userId,
       },
-      fields: ['id'],
     });
-
-    return folders.map((f) => f.id);
   }
 
   private stateFilter(status?: ArticleStatusFilter): FilterQuery<UserArticles> {

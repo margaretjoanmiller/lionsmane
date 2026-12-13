@@ -16,6 +16,7 @@ import {
   unique,
   pgView,
 } from 'drizzle-orm/pg-core';
+import { ItunesNs, MediaNs, YtNs } from 'feedsmith';
 
 export const filterAction = pgEnum('filterAction', ['blur', 'hide', 'mark_read']);
 
@@ -138,9 +139,9 @@ export const articles = pgTable(
     authors: text().array(),
     image: text(),
     imageAlt: text('image_alt'),
-    media: jsonb(),
-    itunes: jsonb(),
-    youtube: jsonb(),
+    media: jsonb().$type<MediaNs.ItemOrFeed>(),
+    itunes: jsonb().$type<ItunesNs.Item>(),
+    youtube: jsonb().$type<YtNs.Item>(),
     feedId: uuid('feed_id').notNull(),
   },
   (table) => [
@@ -212,9 +213,8 @@ export const feeds = pgTable(
     lastChecked: timestamp('last_checked', { precision: 6 }).notNull(),
     updated: timestamp({ withTimezone: true }),
     categories: varchar().array().notNull(),
-    itunes: jsonb(),
-    youtube: jsonb(),
-    favicon: text(),
+    itunes: jsonb().$type<ItunesNs.Feed>(),
+    youtube: jsonb().$type<YtNs.Feed>(),
     icon: varchar({ length: 255 }),
     fetchIntervalMinutes: integer('fetch_interval_minutes').default(45).notNull(),
     nextFetchAt: timestamp('next_fetch_at', { precision: 6 })
