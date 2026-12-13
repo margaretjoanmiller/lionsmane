@@ -9,7 +9,6 @@ import { and, eq, inArray } from 'drizzle-orm';
 
 import type { Database } from '../db/index.js';
 import { folders, subscriptions } from '../db/schema.js';
-import { serializeFeed } from '../feeds/feeds.utils.js';
 import { FolderOut } from './dto/folderOut.zod.js';
 import { NewFolder } from './dto/newFolder.zod.js';
 
@@ -81,7 +80,7 @@ export class FoldersService {
       .set({
         folderId: folder.id,
       })
-      .where(and(inArray(subscriptions.feedId, body.feedIds)));
+      .where(and(inArray(subscriptions.feedId, body.feedIds), eq(subscriptions.userId, userId)));
 
     return folder;
   }
