@@ -1,6 +1,5 @@
+import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
-
-import { BadRequest } from '@/lib/errors/badrequest';
 
 function safeParseBase64Json(cursor: string) {
   const cursorSchema = z.object({
@@ -11,7 +10,7 @@ function safeParseBase64Json(cursor: string) {
     JSON.parse(Buffer.from(cursor, 'base64url').toString('ascii')),
   );
   if (!parsedCursor.success) {
-    throw new BadRequest('Invalid cursor format');
+    throw new BadRequestException('Invalid cursor format');
   }
   return parsedCursor.data;
 }
@@ -23,12 +22,12 @@ export function parseCursor(cursor: string): {
   try {
     const decoded = safeParseBase64Json(cursor);
     if (!decoded.published || !decoded.id) {
-      throw new BadRequest('Invalid cursor format');
+      throw new BadRequestException('Invalid cursor format');
     }
     return { ...decoded, published: new Date(decoded.published) };
   } catch (error) {
-    if (error instanceof BadRequest) throw error;
-    throw new BadRequest('Invalid cursor provided', { cause: error });
+    if (error instanceof BadRequestException) throw error;
+    throw new BadRequestException('Invalid cursor provided', { cause: error });
   }
 }
 
