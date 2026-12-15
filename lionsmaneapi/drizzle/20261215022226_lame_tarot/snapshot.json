@@ -1,0 +1,40 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "42074115-ed48-483c-98ae-5abaeee16867",
+  "prevIds": ["e79bb63e-251f-4bea-9c08-20ef931f07a1"],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": ["index", "public", "articles", "articles_readable_text_index"],
+      "writes": [
+        "s|idx|public.articles_readable_text_index",
+        "n|idx|public.articles_readable_text_index",
+        "e|idx|public.articles_readable_text_index",
+        "n|rel|public.articles_readable_text_index"
+      ],
+      "reads": ["n|tbl|public.articles", "n|sch|public", "n|col|public.articles.readable_text"],
+      "sharedWrites": [],
+      "sqlHash": "3e42e9e18ee59dcf"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"articles_readable_text_index\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "readable_text",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "method": "pgroonga"
+      }
+    }
+  ]
+}

@@ -127,7 +127,7 @@ export class ArticlesService {
     userId: string,
     cursor: string | undefined,
   ): Promise<ArticleList> {
-    const matches = sql`to_tsvector('simple', ${userArticles.readableText}) @@ plainto_tsquery('simple', ${query})`;
+    const matches = sql`${userArticles.readableText}) &@~ ${query}`; // pgroonga
 
     return this.paginatedArticles(and(eq(userArticles.userId, userId), matches), cursor);
   }

@@ -166,10 +166,7 @@ export const articles = pgTable(
       table.published.asc().nullsLast(),
       table.id.asc().nullsLast(),
     ),
-    index('articles_readable_text_index').using(
-      'gin',
-      sql`to_tsvector('simple'::regconfig, readable_text)`,
-    ),
+    index('articles_readable_text_index').using('pgroonga', table.readableText),
     unique('articles_hash_feed_id_unique').on(table.hash, table.feedId),
   ],
 );
