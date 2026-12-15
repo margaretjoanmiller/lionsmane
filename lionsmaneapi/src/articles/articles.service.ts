@@ -6,7 +6,7 @@ import { isDefined } from 'ts-extras';
 import { PartialDeep } from 'type-fest';
 
 import type { Database } from '../db/index.js';
-import { articles, userArticles, userArticleStates } from '../db/schema.js';
+import { userArticles, userArticleStates } from '../db/schema.js';
 import { createCursor, parseCursor } from '../lib/paging.js';
 import {
   ArticleList,
@@ -69,8 +69,8 @@ export class ArticlesService {
     if (cursor) {
       const { id, published } = parseCursor(cursor);
       return or(
-        lt(articles.published, published),
-        and(eq(articles.published, published), lt(articles.id, id)),
+        lt(userArticles.published, published),
+        and(eq(userArticles.published, published), lt(userArticles.id, id)),
       );
     }
     return undefined;
@@ -127,7 +127,7 @@ export class ArticlesService {
     userId: string,
     cursor: string | undefined,
   ): Promise<ArticleList> {
-    const matches = sql`${userArticles.readableText}) &@~ ${query}`; // pgroonga
+    const matches = sql`${userArticles.readableText} &@~ ${query}`; // pgroonga
 
     return this.paginatedArticles(and(eq(userArticles.userId, userId), matches), cursor);
   }
