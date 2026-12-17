@@ -27,23 +27,23 @@ export const articleSchema = z.object({
   media: z
     .array(
       z.object({
-        url: z.string().nullish(),
-        fileSize: z.number().nullish(),
-        type: z.string().nullish(),
-        medium: z.string().nullish(),
-        isDefault: z.boolean().nullish(),
-        expression: z.string().nullish(),
-        bitrate: z.number().nullish(),
-        framerate: z.number().nullish(),
-        samplingrate: z.number().nullish(),
-        channels: z.number().nullish(),
-        duration: z.number().nullish(),
-        height: z.number().nullish(),
-        width: z.number().nullish(),
-        lang: z.string().nullish(),
+        url: z.string().optional(),
+        fileSize: z.number().optional(),
+        type: z.string().optional(),
+        medium: z.string().optional(),
+        isDefault: z.boolean().optional(),
+        expression: z.string().optional(),
+        bitrate: z.number().optional(),
+        framerate: z.number().optional(),
+        samplingrate: z.number().optional(),
+        channels: z.number().optional(),
+        duration: z.number().optional(),
+        height: z.number().optional(),
+        width: z.number().optional(),
+        lang: z.string().optional(),
       }),
     )
-    .nullish(),
+    .optional(),
   enclosuresCollection: z.array(
     z.object({
       url: z.string(),

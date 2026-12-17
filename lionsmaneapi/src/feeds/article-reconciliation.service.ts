@@ -1,27 +1,26 @@
-import { EntityRepository, type RequiredEntityData } from '@mikro-orm/core';
-import { InjectRepository } from '@mikro-orm/nestjs';
-import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
 import { chunk, pickBy } from 'remeda';
 import { isPresent } from 'ts-extras';
 
-import { Articles } from '../entities/Articles.js';
-import { Enclosures } from '../entities/Enclosures.js';
+import type { Database, DbTx } from '../db/index.js';
+import { articles, enclosures } from '../db/schema.js';
 import { cleanRaw, type ParsedEnclosure, type ParsedItem } from './feeds.utils.js';
 
 const ARTICLE_INSERT_BATCH_SIZE = 500;
 
+type ArticleToInsert = typeof articles.$inferInsert;
+
 export interface PendingArticle {
-  row: RequiredEntityData<Articles>;
+  row: ArticleToInsert;
   enclosures: Array<ParsedEnclosure>;
 }
 
 @Injectable()
 export class ArticleReconciliationService {
   constructor(
-    @InjectRepository(Articles)
-    private readonly articleRepo: EntityRepository<Articles>,
-    private readonly em: EntityManager,
+    @InjectDrizzle()
+    private readonly db: Database,
   ) {}
 
   async persist(articles: Array<ParsedItem>, feedId: string): Promise<void> {
@@ -31,13 +30,22 @@ export class ArticleReconciliationService {
     const existing =
       hashes.length === 0 && urls.length === 0
         ? []
-        : await this.articleRepo.find({
-            feed: feedId,
-            $or: [
-              ...(hashes.length > 0 ? [{ hash: { $in: hashes } }] : []),
-              ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
-            ],
+        : await this.db.query.articles.findMany({
+            where: {
+              feedId,
+              OR: [
+                ...(hashes.length > 0 ? [{ hash: { inArray: hashes } }] : []),
+                ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
+              ],
+            },
           });
+    // : await this.articleRepo.find({
+    //     feed: feedId,
+    //     $or: [
+    //       ...(hashes.length > 0 ? [{ hash: { $in: hashes } }] : []),
+    //       ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
+    //     ],
+    //   });
 
     const byHash = new Map(existing.map((a) => [a.hash, a]));
     const byUrl = new Map(existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]));
@@ -80,8 +88,8 @@ export class ArticleReconciliationService {
       }
 
       const cleaned = cleanRaw(incoming);
-      const row: RequiredEntityData<Articles> = {
-        feed: feedId,
+      const row: ArticleToInsert = {
+        feedId: feedId,
         hash: incoming.hash,
         title: incoming.title ?? null,
         url: incoming.url ?? null,
@@ -97,7 +105,7 @@ export class ArticleReconciliationService {
         authors: incoming.authors ?? null,
         image: incoming.image ?? null,
         imageAlt: incoming.imageAlt ?? null,
-        media: incoming.media ?? null,
+        media: { contents: incoming.media ?? undefined },
         itunes: incoming.itunes ?? null,
         youtube: incoming.youtube ?? null,
       };
@@ -117,44 +125,39 @@ export class ArticleReconciliationService {
 
   private async insertNewArticles(articles: Array<PendingArticle>): Promise<void> {
     if (articles.some((a) => a.enclosures.length > 0)) {
-      await this.em.transactional((em) => this.insertArticles(em, articles));
+      await this.db.transaction((tx) => this.insertArticles(tx, articles));
       return;
     }
 
-    await this.insertArticles(this.em, articles);
+    await this.insertArticles(this.db, articles);
   }
 
-  private async insertArticles(em: EntityManager, articles: Array<PendingArticle>): Promise<void> {
-    const inserted = await em
-      .createQueryBuilder(Articles)
-      .insert(articles.map((a) => a.row))
-      .onConflict(['hash', 'feed'])
-      .ignore()
-      .returning(['id', 'hash'])
-      .execute('run');
+  private async insertArticles(db: DbTx, arts: Array<PendingArticle>): Promise<void> {
+    const inserted = await db
+      .insert(articles)
+      .values(arts.map((a) => a.row))
+      .onConflictDoNothing({ target: [articles.hash, articles.feedId] })
+      .returning();
 
     const idByHash = new Map<string, string>();
-    for (const row of inserted.rows ?? []) {
+    for (const row of inserted ?? []) {
       idByHash.set(row.hash as string, row.id as string);
     }
 
-    const enclosures: Array<RequiredEntityData<Enclosures>> = articles.flatMap(
+    const encs: Array<typeof enclosures.$inferInsert> = arts.flatMap(
       ({ row, enclosures: items }) => {
         const articleId = idByHash.get(row.hash as string);
         if (!articleId) return [];
 
         return items.map((enclosure) => ({
-          article: articleId,
+          articleId: articleId,
           url: enclosure.url,
           size: enclosure.size ?? null,
           mimeType: enclosure.mimeType ?? null,
         }));
       },
     );
-
-    if (enclosures.length > 0) {
-      await em.insertMany(Enclosures, enclosures);
-    }
+    await this.db.insert(enclosures).values(encs);
   }
 }
 
@@ -187,10 +190,7 @@ function articleChanges(incoming: ParsedItem['article']) {
   );
 }
 
-function pendingArticleChanged(
-  row: RequiredEntityData<Articles>,
-  incoming: ParsedItem['article'],
-): boolean {
+function pendingArticleChanged(row: ArticleToInsert, incoming: ParsedItem['article']): boolean {
   return (
     row.title !== (incoming.title ?? null) ||
     row.url !== (incoming.url ?? null) ||
