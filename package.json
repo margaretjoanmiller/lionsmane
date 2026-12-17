@@ -11,9 +11,9 @@
     "test": "pnpm -F lionsmaneapi run test"
   },
   "devDependencies": {
-    "lefthook": "^2.3.2",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "lefthook": "^2.3.3",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "6.0.3"
   },
   "devEngines": {
