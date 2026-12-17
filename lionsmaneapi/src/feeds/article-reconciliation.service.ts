@@ -1,19 +1,51 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { chunk, pickBy } from 'remeda';
-import { isPresent } from 'ts-extras';
+import { getColumns, inArray, sql } from 'drizzle-orm';
+import { chunk } from 'remeda';
 
 import type { Database, DbTx } from '../db/index.js';
 import { articles, enclosures } from '../db/schema.js';
-import { cleanRaw, type ParsedEnclosure, type ParsedItem } from './feeds.utils.js';
+import { cleanRaw, type ParsedItem } from './feeds.utils.js';
 
-const ARTICLE_INSERT_BATCH_SIZE = 500;
+const BATCH_SIZE = 1000;
 
 type ArticleToInsert = typeof articles.$inferInsert;
 
-export interface PendingArticle {
+const FEED_OWNED_COLUMNS = [
+  'title',
+  'url',
+  'description',
+  'rawContent',
+  'readableHtml',
+  'readableText',
+  'published',
+  'updated',
+  'categories',
+  'authors',
+  'image',
+  'imageAlt',
+  'media',
+  'itunes',
+  'youtube',
+] as const satisfies ReadonlyArray<keyof ArticleToInsert>;
+
+const articleColumns = getColumns(articles);
+
+const overwriteSet = Object.fromEntries(
+  FEED_OWNED_COLUMNS.map((key) => [key, sql`excluded.${sql.identifier(articleColumns[key].name)}`]),
+);
+
+const changedWhere = sql`(${sql.join(
+  FEED_OWNED_COLUMNS.map((key) => sql`${articleColumns[key]}`),
+  sql`, `,
+)}) is distinct from (${sql.join(
+  FEED_OWNED_COLUMNS.map((key) => sql`excluded.${sql.identifier(articleColumns[key].name)}`),
+  sql`, `,
+)})`;
+
+interface PendingArticle {
   row: ArticleToInsert;
-  enclosures: Array<ParsedEnclosure>;
+  enclosures: ParsedItem['enclosures'];
 }
 
 @Injectable()
@@ -23,73 +55,64 @@ export class ArticleReconciliationService {
     private readonly db: Database,
   ) {}
 
-  async persist(articles: Array<ParsedItem>, feedId: string): Promise<void> {
-    const hashes = articles.map((a) => a.article.hash).filter(isPresent);
-    const urls = articles.map((a) => a.article.url).filter(isPresent);
+  async persist(items: Array<ParsedItem>, feedId: string): Promise<void> {
+    const pending = dedupeByHash(items, feedId);
+    if (pending.length === 0) return;
 
-    const existing =
-      hashes.length === 0 && urls.length === 0
-        ? []
-        : await this.db.query.articles.findMany({
-            where: {
-              feedId,
-              OR: [
-                ...(hashes.length > 0 ? [{ hash: { inArray: hashes } }] : []),
-                ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
-              ],
-            },
-          });
-    // : await this.articleRepo.find({
-    //     feed: feedId,
-    //     $or: [
-    //       ...(hashes.length > 0 ? [{ hash: { $in: hashes } }] : []),
-    //       ...(urls.length > 0 ? [{ url: { $in: urls } }] : []),
-    //     ],
-    //   });
-
-    const byHash = new Map(existing.map((a) => [a.hash, a]));
-    const byUrl = new Map(existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]));
-
-    const pending: Array<PendingArticle> = [];
-    const pendingByHash = new Map<string, PendingArticle>();
-    const pendingByUrl = new Map<string, PendingArticle>();
-
-    for (const item of articles) {
-      const incoming = item.article;
-      const existingArticle =
-        byHash.get(incoming.hash) ?? (incoming.url ? byUrl.get(incoming.url) : undefined);
-
-      if (existingArticle) {
-        if (articleChanged(existingArticle, incoming)) {
-          this.articleRepo.assign(existingArticle, articleChanges(incoming));
-        }
-
-        if (existingArticle.hash !== incoming.hash) {
-          existingArticle.hash = incoming.hash;
-          byHash.set(incoming.hash, existingArticle);
-        }
-        continue;
+    await this.db.transaction(async (tx) => {
+      for (const batch of chunk(pending, BATCH_SIZE)) {
+        await this.upsertBatch(tx, batch);
       }
+    });
+  }
 
-      const pendingArticle =
-        pendingByHash.get(incoming.hash) ??
-        (incoming.url ? pendingByUrl.get(incoming.url) : undefined);
+  private async upsertBatch(tx: DbTx, batch: Array<PendingArticle>): Promise<void> {
+    const written = await tx
+      .insert(articles)
+      .values(batch.map((a) => a.row))
+      .onConflictDoUpdate({
+        target: [articles.hash, articles.feedId],
+        set: overwriteSet,
+        setWhere: changedWhere,
+      })
+      .returning({ id: articles.id, hash: articles.hash });
 
-      if (pendingArticle) {
-        if (pendingArticleChanged(pendingArticle.row, incoming)) {
-          Object.assign(pendingArticle.row, articleChanges(incoming));
-        }
+    if (written.length === 0) return;
 
-        if (pendingArticle.row.hash !== incoming.hash) {
-          pendingArticle.row.hash = incoming.hash;
-          pendingByHash.set(incoming.hash, pendingArticle);
-        }
-        continue;
-      }
+    const enclosuresByHash = new Map(batch.map((a) => [a.row.hash, a.enclosures]));
 
-      const cleaned = cleanRaw(incoming);
-      const row: ArticleToInsert = {
-        feedId: feedId,
+    await tx.delete(enclosures).where(
+      inArray(
+        enclosures.articleId,
+        written.map((w) => w.id),
+      ),
+    );
+
+    const rows = written.flatMap(({ id, hash }) =>
+      (enclosuresByHash.get(hash) ?? []).map((e) => ({
+        articleId: id,
+        url: e.url,
+        size: e.size ?? null,
+        mimeType: e.mimeType ?? null,
+      })),
+    );
+
+    for (const encBatch of chunk(rows, BATCH_SIZE)) {
+      await tx.insert(enclosures).values(encBatch);
+    }
+  }
+}
+
+function dedupeByHash(items: Array<ParsedItem>, feedId: string): Array<PendingArticle> {
+  const byHash = new Map<string, PendingArticle>();
+
+  for (const { article: incoming, enclosures: encs } of items) {
+    const cleaned = cleanRaw(incoming);
+
+    byHash.set(incoming.hash, {
+      enclosures: encs,
+      row: {
+        feedId,
         hash: incoming.hash,
         title: incoming.title ?? null,
         url: incoming.url ?? null,
@@ -108,102 +131,9 @@ export class ArticleReconciliationService {
         media: { contents: incoming.media ?? undefined },
         itunes: incoming.itunes ?? null,
         youtube: incoming.youtube ?? null,
-      };
-
-      const entry: PendingArticle = { row, enclosures: item.enclosures };
-      pending.push(entry);
-      pendingByHash.set(incoming.hash, entry);
-      if (incoming.url) pendingByUrl.set(incoming.url, entry);
-    }
-
-    for (const batch of chunk(pending, ARTICLE_INSERT_BATCH_SIZE)) {
-      await this.insertNewArticles(batch);
-    }
-
-    await this.em.flush();
-  }
-
-  private async insertNewArticles(articles: Array<PendingArticle>): Promise<void> {
-    if (articles.some((a) => a.enclosures.length > 0)) {
-      await this.db.transaction((tx) => this.insertArticles(tx, articles));
-      return;
-    }
-
-    await this.insertArticles(this.db, articles);
-  }
-
-  private async insertArticles(db: DbTx, arts: Array<PendingArticle>): Promise<void> {
-    const inserted = await db
-      .insert(articles)
-      .values(arts.map((a) => a.row))
-      .onConflictDoNothing({ target: [articles.hash, articles.feedId] })
-      .returning();
-
-    const idByHash = new Map<string, string>();
-    for (const row of inserted ?? []) {
-      idByHash.set(row.hash as string, row.id as string);
-    }
-
-    const encs: Array<typeof enclosures.$inferInsert> = arts.flatMap(
-      ({ row, enclosures: items }) => {
-        const articleId = idByHash.get(row.hash as string);
-        if (!articleId) return [];
-
-        return items.map((enclosure) => ({
-          articleId: articleId,
-          url: enclosure.url,
-          size: enclosure.size ?? null,
-          mimeType: enclosure.mimeType ?? null,
-        }));
       },
-    );
-    await this.db.insert(enclosures).values(encs);
+    });
   }
-}
 
-function sameDate(a: Date | null | undefined, b: Date | null | undefined): boolean {
-  return (a?.getTime() ?? null) === (b?.getTime() ?? null);
-}
-
-function articleChanges(incoming: ParsedItem['article']) {
-  const cleaned = cleanRaw(incoming);
-
-  return pickBy(
-    {
-      title: incoming.title,
-      url: incoming.url,
-      rawContent: cleaned.rawContent,
-      readableHtml: cleaned.htmlContent,
-      readableText: cleaned.textContent,
-      description: cleaned.cleanDescription,
-      published: incoming.published,
-      updated: incoming.updated,
-      categories: incoming.categories ?? null,
-      authors: incoming.authors ?? null,
-      image: incoming.image,
-      imageAlt: incoming.imageAlt,
-      media: incoming.media ?? null,
-      itunes: incoming.itunes ?? null,
-      youtube: incoming.youtube ?? null,
-    },
-    (value) => value !== undefined,
-  );
-}
-
-function pendingArticleChanged(row: ArticleToInsert, incoming: ParsedItem['article']): boolean {
-  return (
-    row.title !== (incoming.title ?? null) ||
-    row.url !== (incoming.url ?? null) ||
-    !sameDate(row.published as Date | null | undefined, incoming.published) ||
-    !sameDate(row.updated as Date | null | undefined, incoming.updated)
-  );
-}
-
-function articleChanged(existing: Articles, incoming: ParsedItem['article']): boolean {
-  return (
-    existing.title !== (incoming.title ?? null) ||
-    existing.url !== (incoming.url ?? null) ||
-    !sameDate(existing.published, incoming.published) ||
-    !sameDate(existing.updated, incoming.updated)
-  );
+  return [...byHash.values()];
 }
