@@ -5,15 +5,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import { subMonths } from 'date-fns';
-import {
-  AtomFeed,
-  type ItunesNs,
-  JsonFeed,
-  parseFeed,
-  RdfFeed,
-  RssFeed,
-  type YtNs,
-} from 'feedsmith';
+import { AtomFeed, type ItunesNs, JsonFeed, RdfFeed, RssFeed, type YtNs } from 'feedsmith';
 import { isDefined } from 'ts-extras';
 import { match, P } from 'ts-pattern';
 
@@ -21,7 +13,7 @@ import { Feeds } from '../entities/Feeds.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { ArticleReconciliationService } from './article-reconciliation.service.js';
 import { calculateNextFetchAt, permanentFailureFetchAt } from './feed-cadence.js';
-import { parseArticlesFromXml } from './feeds.utils.js';
+import { parseArticlesFromXml, parseCleanFeed } from './feeds.utils.js';
 
 const IMPORT_CUTOFF_MONTHS = 3;
 
@@ -59,9 +51,7 @@ export class FeedIngestionService {
 
     const resp = await this.fetcher.safeFetch(urlObj.toString(), signal);
 
-    const parsedFeed = parseFeed(resp.text, {
-      parseDateFn: (raw) => new Date(raw),
-    });
+    const parsedFeed = parseCleanFeed(resp.text);
 
     const feed = match(parsedFeed)
       .with({ format: 'atom', feed: P.select() }, (f) => parseAtomFeed(f, urlObj))

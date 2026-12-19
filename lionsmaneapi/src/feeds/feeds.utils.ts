@@ -44,8 +44,32 @@ export interface ParsedItem {
     youtube?: YtNs.Item | null;
   };
   enclosures: Array<ParsedEnclosure>;
-  /** The publisher supplied an ID (guid/id/rdf:about), so `hash` identifies the item by itself. */
   hasSourceId: boolean;
+}
+
+const MAX_ENCLOSURE_SIZE = 2_147_483_647; // enclosures.size is a Postgres int
+
+function storableSize(size: number | undefined): number | undefined {
+  return Number.isInteger(size) && size! >= 0 && size! <= MAX_ENCLOSURE_SIZE ? size : undefined;
+}
+
+function cleanStrings<T>(value: T): T {
+  if (typeof value === 'string')
+    return value.replaceAll('\0', '').replace(/\p{Surrogate}/gu, '\ufffd') as T;
+  if (Array.isArray(value)) return value.map(cleanStrings) as T;
+  if (value === null || typeof value !== 'object' || value instanceof Date) return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cleanStrings(v)])) as T;
+}
+
+export function parseCleanFeed(raw: string) {
+  return cleanStrings(
+    parseFeed(raw, {
+      parseDateFn: (value) => {
+        const date = new Date(value);
+        return (Number.isNaN(date.getTime()) ? undefined : date) as Date;
+      },
+    }),
+  );
 }
 
 export function isUsableDate(date: Date | null | undefined, cutoff: Date | null): boolean {
@@ -261,11 +285,7 @@ export function parseArticlesFromXml(
   cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
-  const parsedFeed = parseFeed(feedXml, {
-    parseDateFn: (raw) => new Date(raw),
-  });
-
-  return match(parsedFeed)
+  const items = match(parseCleanFeed(feedXml))
     .with({ format: 'atom', feed: P.select() }, (f) =>
       f.entries ? parseArticlesAtom(f.entries, cutoff, feedId) : [],
     )
@@ -279,6 +299,11 @@ export function parseArticlesFromXml(
       f.items ? parseArticlesRdf(f.items, cutoff, feedId) : [],
     )
     .exhaustive();
+
+  return items.map((item) => ({
+    ...item,
+    enclosures: item.enclosures.map((e) => ({ ...e, size: storableSize(e.size) })),
+  }));
 }
 
 export function cleanRaw(newArt: NewArticle) {
