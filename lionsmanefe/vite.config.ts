@@ -7,6 +7,8 @@ import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react';
 import Icons from 'unplugin-icons/vite';
 import { defineConfig } from 'vite';
 
+import openApiConfig from './openapi-ts.config.js';
+
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
@@ -14,22 +16,7 @@ const config = defineConfig({
     tailwindcss(),
     Icons({ compiler: 'jsx', jsx: 'react' }),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
-    heyApiPlugin({
-      config: {
-        input: {
-          path: './api-1.json',
-        },
-        output: 'src/client',
-        plugins: [
-          {
-            name: '@hey-api/client-fetch',
-            runtimeConfigPath: './src/lib/client.ts',
-          },
-          { name: '@tanstack/react-query', queryKeys: true },
-          'zod',
-        ],
-      },
-    }),
+    heyApiPlugin({ config: openApiConfig }),
     viteReact(),
     babel({
       presets: [reactCompilerPreset()],

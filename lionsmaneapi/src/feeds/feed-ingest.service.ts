@@ -3,6 +3,7 @@ import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
+import * as cheerio from 'cheerio';
 import { subMonths } from 'date-fns';
 import {
   AtomFeed,
@@ -40,7 +41,7 @@ export interface FeedMetadata {
   categories?: Array<string>;
   itunes?: ItunesNs.Feed | null;
   youtube?: YtNs.Feed | null;
-  favicon?: string;
+  icon?: string;
 }
 
 @Injectable()
@@ -69,6 +70,9 @@ export class FeedIngestionService {
       .with({ format: 'rdf', feed: P.select() }, (f) => parseRdfFeed(f, urlObj))
       .exhaustive();
 
+    if (!feed.icon) {
+      feed.icon = await this.getFavicon(new URL(feed.siteUrl, urlObj), signal);
+    }
     return {
       feed,
       xml: resp.text,
@@ -154,6 +158,49 @@ export class FeedIngestionService {
     feed.parsingErrorMessage = null;
     feed.parsingErrorCount = 0;
   }
+
+  private async getFavicon(siteUrl: URL, signal: AbortSignal): Promise<string | undefined> {
+    try {
+      const page = await this.fetcher.safeFetch(siteUrl.toString(), signal);
+      const $ = cheerio.load(page.text);
+
+      const candidates = $('link[rel~="icon" i], link[rel~="apple-touch-icon" i]')
+        .toArray()
+        .map((el) => ({
+          href: $(el).attr('href')?.trim(),
+          size: largestIconSize($(el).attr('sizes')),
+        }))
+        .filter((c): c is { href: string; size: number } => !!c.href);
+
+      let best: { href: string; size: number } | undefined;
+      for (const c of candidates) {
+        if (!best || c.size > best.size) best = c;
+      }
+
+      if (best) {
+        return new URL(best.href, siteUrl).toString();
+      }
+    } catch {}
+
+    try {
+      const fallback = new URL('/favicon.ico', siteUrl).toString();
+      await this.fetcher.safeFetch(fallback, signal);
+      return fallback;
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+function largestIconSize(sizes: string | undefined): number {
+  if (!sizes) return 0;
+  let max = 0;
+  for (const token of sizes.toLowerCase().split(/\s+/)) {
+    if (token === 'any') return Number.POSITIVE_INFINITY;
+    const m = /^(\d+)x(\d+)$/.exec(token);
+    if (m) max = Math.max(max, Number(m[1]), Number(m[2]));
+  }
+  return max;
 }
 
 function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL): FeedMetadata {
@@ -166,7 +213,7 @@ function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL): FeedMetadata {
     categories: feed.categories?.map((c) => c.label).filter(isDefined) || [],
     itunes: feed.itunes,
     youtube: feed.yt,
-    favicon: feed.icon,
+    icon: feed.icon,
   };
 }
 
@@ -187,7 +234,7 @@ function parseJsonFeed(feed: JsonFeed.Feed<Date>, url: URL): FeedMetadata {
     url: url.toString(),
     siteUrl: feed.home_page_url || url.origin,
     categories: [],
-    favicon: feed.icon,
+    icon: feed.icon,
     itunes: null,
     youtube: null,
   };

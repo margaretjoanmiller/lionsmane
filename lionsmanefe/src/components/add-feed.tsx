@@ -159,12 +159,15 @@ export function AddFeed() {
                     }}
                   />
                   {discoverFeeds.isPending ? (
-                    <Button isDisabled>
+                    <Button type="submit" variant="secondary" isDisabled>
                       <Spinner data-icon="inline-start" />
                       Search for feeds
                     </Button>
                   ) : (
-                    <Button type="submit"> Search for feeds </Button>
+                    <Button type="submit" variant="secondary">
+                      {' '}
+                      Search for feeds{' '}
+                    </Button>
                   )}
                 </form>
               </>
@@ -174,7 +177,7 @@ export function AddFeed() {
         {step === 1 ? (
           <form.FormGroup
             name="step2"
-            children={(group) => (
+            children={(_group) => (
               // Then, use `form.handleSubmit()` to submit the entire form
               <>
                 <DialogHeader>
@@ -200,6 +203,7 @@ export function AddFeed() {
                             value={field.state.value}
                             onBlur={field.handleBlur}
                             onChange={(e) => field.handleChange(e.target.value)}
+                            aria-invalid={isInvalid}
                           >
                             {discovered.map((d) => (
                               <NativeSelectOption key={d.url} value={d.url}>
@@ -253,12 +257,14 @@ export function AddFeed() {
                     )}
                   ></form.Field>
                   {createFeed.isPending ? (
-                    <Button isDisabled>
+                    <Button type="submit" variant="secondary" isDisabled>
                       <Spinner data-icon="inline-start" />
                       Subscribe to feed
                     </Button>
                   ) : (
-                    <Button type="submit">Subscribe to feed</Button>
+                    <Button type="submit" variant="secondary">
+                      Subscribe to feed
+                    </Button>
                   )}
                 </form>
               </>

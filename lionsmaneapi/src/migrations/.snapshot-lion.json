@@ -1506,23 +1506,6 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "favicon": {
-          "name": "favicon",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
         "fetch_interval_minutes": {
           "name": "fetch_interval_minutes",
           "type": "int",

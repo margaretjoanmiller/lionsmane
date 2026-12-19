@@ -4,7 +4,6 @@ import { Injectable } from '@nestjs/common';
 
 import { Folders } from '../entities/Folders.js';
 import { Subscriptions } from '../entities/Subscriptions.js';
-import { serializeFeed } from '../feeds/feeds.utils.js';
 import { FolderOut } from './dto/folderOut.zod.js';
 import { NewFolder } from './dto/newFolder.zod.js';
 
@@ -38,17 +37,12 @@ export class FoldersService {
   }
 
   async createFolder(userId: string, body: NewFolder): Promise<FolderOut> {
-    const subs = await this.subscriptionRepo.find(
-      {
-        feed: {
-          $in: body.feedIds,
-        },
-        user: userId,
+    const subs = await this.subscriptionRepo.find({
+      feed: {
+        $in: body.feedIds,
       },
-      {
-        populate: ['feed'],
-      },
-    );
+      user: userId,
+    });
     const newFolder = this.folderRepo.create({
       name: body.name,
       user: userId,
@@ -57,10 +51,7 @@ export class FoldersService {
 
     await this.em.flush();
 
-    return {
-      ...newFolder,
-      feeds: subs.map(serializeFeed),
-    };
+    return newFolder;
   }
 
   async deleteFolder(id: string, userId: string) {

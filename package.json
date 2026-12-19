@@ -8,18 +8,19 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "gen:api": "pnpm -F lionsmaneapi run openapi:emit && pnpm exec oxfmt lionsmanefe/api-1.json && pnpm -F lionsmanefe run generate-client && pnpm exec oxfmt lionsmanefe/src/client",
     "test": "pnpm -F lionsmaneapi run test"
   },
   "devDependencies": {
-    "lefthook": "^2.2.4",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "lefthook": "^2.3.3",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "6.0.3"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.26.0",
+      "version": "12.30.1",
       "onFail": "download"
     }
   }
