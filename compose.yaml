@@ -10,17 +10,35 @@ services:
       POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_DB_QUEUE:-queue}
     volumes:
       - db:/var/lib/postgresql
-      - "./deploy/pg:/docker-entrypoint-initdb.d"
+      - './deploy/pg:/docker-entrypoint-initdb.d'
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - '${POSTGRES_PORT:-5432}:5432'
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d postgres"]
+      test: ['CMD-SHELL', 'pg_isready -d postgres']
       interval: 30s
       timeout: 10s
       retries: 5
+  migrate:
+    build:
+      context: .
+      dockerfile: Containerfile
+    command: ['node', '/prod/api/dist/migrate.js']
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_USER: ${POSTGRES_USER:?error}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?error}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB_MAIN: ${POSTGRES_DB_MAIN:-lion}
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
   api:
-    build: ./
+    build:
+      context: .
+      dockerfile: Containerfile
     ports:
       - 4000:4000
     environment:
@@ -31,13 +49,19 @@ services:
       POSTGRES_DB_MAIN: ${POSTGRES_DB_MAIN:-lion}
       POSTGRES_DB_QUEUE: ${POSTGRES_DB_QUEUE:-queue}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?error}
+      NODE_ENV: production
+      TRUST_PROXY: ${TRUST_PROXY:-}
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
   worker:
-    build: ./
-    command: [ "node", "/prod/api/dist/worker.js" ]
+    build:
+      context: .
+      dockerfile: Containerfile
+    command: ['node', '/prod/api/dist/worker.js']
     stop_grace_period: 30s
     environment:
       POSTGRES_HOST: db
@@ -47,9 +71,12 @@ services:
       POSTGRES_DB_MAIN: ${POSTGRES_DB_MAIN:-lion}
       POSTGRES_DB_QUEUE: ${POSTGRES_DB_QUEUE:-queue}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?error}
+      NODE_ENV: production
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 volumes:
   db:

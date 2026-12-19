@@ -5,6 +5,7 @@ export default (defaults) => ({
   entry: {
     main: './src/main.ts',
     worker: './src/worker.ts',
+    migrate: './src/migrate.ts',
     'emit-openapi': './scripts/emit-openapi.ts',
   },
   output: { ...defaults.output, filename: '[name].js' },

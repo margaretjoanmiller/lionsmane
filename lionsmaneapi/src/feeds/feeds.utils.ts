@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 
 import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
-import * as cheerio from 'cheerio';
 import { isAfter } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
 import {
@@ -45,6 +44,30 @@ export interface ParsedItem {
     youtube?: YtNs.Item | null;
   };
   enclosures: Array<ParsedEnclosure>;
+  hasSourceId: boolean;
+}
+
+function storableSize(size: number | undefined): number | undefined {
+  return Number.isSafeInteger(size) && size! >= 0 ? size : undefined;
+}
+
+function cleanStrings<T>(value: T): T {
+  if (typeof value === 'string')
+    return value.replaceAll('\0', '').replace(/\p{Surrogate}/gu, '\ufffd') as T;
+  if (Array.isArray(value)) return value.map(cleanStrings) as T;
+  if (value === null || typeof value !== 'object' || value instanceof Date) return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cleanStrings(v)])) as T;
+}
+
+export function parseCleanFeed(raw: string) {
+  return cleanStrings(
+    parseFeed(raw, {
+      parseDateFn: (value) => {
+        const date = new Date(value);
+        return (Number.isNaN(date.getTime()) ? undefined : date) as Date;
+      },
+    }),
+  );
 }
 
 export function isUsableDate(date: Date | null | undefined, cutoff: Date | null): boolean {
@@ -82,6 +105,7 @@ export function parseArticlesAtom(
       }
 
       return {
+        hasSourceId: hasText(i.id),
         article: {
           title: i.title?.value || undefined,
           url: i.links?.at(0)?.href,
@@ -129,6 +153,7 @@ export function parseArticlesRss(
       if (!hash) return null;
 
       return {
+        hasSourceId: hasText(i.guid?.value),
         article: {
           title: i.title || undefined,
           url: i.link,
@@ -184,6 +209,7 @@ export function parseArticlesJson(
       if (!hash) return null;
 
       return {
+        hasSourceId: hasText(i.id),
         article: {
           title: i.title || undefined,
           url: i.url,
@@ -230,6 +256,7 @@ export function parseArticlesRdf(
         if (!hash) return null;
 
         return {
+          hasSourceId: hasText(i.atom?.id, i.rdf?.about),
           article: {
             title: i.title || undefined,
             url: i.link,
@@ -256,11 +283,7 @@ export function parseArticlesFromXml(
   cutoff: Date | null,
   feedId: string,
 ): Array<ParsedItem> {
-  const parsedFeed = parseFeed(feedXml, {
-    parseDateFn: (raw) => new Date(raw),
-  });
-
-  return match(parsedFeed)
+  const items = match(parseCleanFeed(feedXml))
     .with({ format: 'atom', feed: P.select() }, (f) =>
       f.entries ? parseArticlesAtom(f.entries, cutoff, feedId) : [],
     )
@@ -274,6 +297,11 @@ export function parseArticlesFromXml(
       f.items ? parseArticlesRdf(f.items, cutoff, feedId) : [],
     )
     .exhaustive();
+
+  return items.map((item) => ({
+    ...item,
+    enclosures: item.enclosures.map((e) => ({ ...e, size: storableSize(e.size) })),
+  }));
 }
 
 export function cleanRaw(newArt: NewArticle) {
@@ -294,7 +322,7 @@ export function cleanRaw(newArt: NewArticle) {
     rawContent: cleanContent,
     textContent: readableText || null,
     htmlContent: readableHtml || null,
-    cleanDescription: cheerio.load(cleanDescription).text(),
+    cleanDescription: cleanDescription,
   };
 }
 
@@ -306,6 +334,10 @@ export function joined(a: string | null | undefined, b: string | null | undefine
   const left = a?.trim(); // handles " " case
   const right = b?.trim();
   return left && right ? `${left}/${right}` : null;
+}
+
+function hasText(...candidates: Array<string | null | undefined>): boolean {
+  return candidates.some((c) => !!c?.trim());
 }
 
 export function resolveHash(...candidates: Array<string | null | undefined>): string | null {

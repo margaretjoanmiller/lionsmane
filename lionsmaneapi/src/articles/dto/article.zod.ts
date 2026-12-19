@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const articleSchema = z.object({
   id: z.uuidv7(),
   title: z.string().nullish(),
-  url: z.url().nullish(),
+  url: z.string().nullish(),
   feedTitle: z.string(),
   isRead: z.boolean().nullish(),
   isStarred: z.boolean().nullish(),
@@ -54,7 +54,7 @@ export const articleSchema = z.object({
   itunes: z
     .object({
       duration: z.number().nullish(),
-      image: z.url().nullish(),
+      image: z.string().nullish(),
       explicit: z.boolean().nullish(),
       author: z.string().nullish(),
       title: z.string().nullish(),

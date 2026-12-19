@@ -5,7 +5,7 @@ import {
   type FilterQuery,
   UniqueConstraintViolationException,
 } from '@mikro-orm/core';
-import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
+import { EnsureRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -40,7 +40,7 @@ export class FeedSubscriptionService {
 
   private readonly logger = new Logger(FeedSubscriptionService.name);
 
-  @CreateRequestContext()
+  @EnsureRequestContext()
   async subscribe(
     nf: NewFeed,
     userId: string,
@@ -273,7 +273,7 @@ export class FeedSubscriptionService {
     return serializeFeed(sub);
   }
 
-  @CreateRequestContext()
+  @EnsureRequestContext()
   async removeOrphanFeeds() {
     const orphanFeeds = await this.feedRepo.find(
       {

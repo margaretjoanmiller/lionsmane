@@ -7,11 +7,16 @@ import { UserSession } from '@thallesp/nestjs-better-auth';
 import { betterAuth } from 'better-auth';
 import { jwt, openAPI, twoFactor } from 'better-auth/plugins';
 
+export const CLIENT_IP_HEADER = 'x-lionsmane-client-ip';
+
 export const createAuth = (orm: MikroORM) =>
   betterAuth({
     database: mikroOrmAdapter(orm),
     baseURL: process.env.HOST_URL || 'http://localhost:4000',
     disabledPaths: ['/token'],
+    advanced: {
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+    },
     account: {
       encryptOAuthTokens: true,
     },

@@ -48,8 +48,9 @@ export class ArticleReconciliationService {
 
     for (const item of articles) {
       const incoming = item.article;
+      const fallbackUrl = item.hasSourceId ? undefined : incoming.url;
       const existingArticle =
-        byHash.get(incoming.hash) ?? (incoming.url ? byUrl.get(incoming.url) : undefined);
+        byHash.get(incoming.hash) ?? (fallbackUrl ? byUrl.get(fallbackUrl) : undefined);
 
       if (existingArticle) {
         if (articleChanged(existingArticle, incoming)) {
@@ -65,7 +66,7 @@ export class ArticleReconciliationService {
 
       const pendingArticle =
         pendingByHash.get(incoming.hash) ??
-        (incoming.url ? pendingByUrl.get(incoming.url) : undefined);
+        (fallbackUrl ? pendingByUrl.get(fallbackUrl) : undefined);
 
       if (pendingArticle) {
         if (pendingArticleChanged(pendingArticle.row, incoming)) {

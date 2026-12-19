@@ -3,7 +3,6 @@ import { isIP } from 'node:net';
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ResiliencePolicy, ResilienceService } from '@nestjs/resilience';
 import ky, { HTTPError } from 'ky';
-import normalizeUrl from 'normalize-url';
 import { Agent, buildConnector } from 'undici';
 
 import { assertFetchableUrl, isTransientFeedError, safeLookup } from './fetcher.utils.js';
@@ -79,11 +78,7 @@ export class FetcherService implements OnApplicationShutdown {
     etag?: string | null;
     lastModified?: string | null;
   }> {
-    const target = assertFetchableUrl(
-      normalizeUrl(url, {
-        sortQueryParameters: false,
-      }),
-    );
+    const target = assertFetchableUrl(url);
     return this.policyFor(target).execute(
       async ({ signal: attemptSignal }) => {
         try {
