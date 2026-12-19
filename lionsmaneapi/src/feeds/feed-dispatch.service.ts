@@ -1,5 +1,5 @@
 import { LockMode } from '@mikro-orm/core';
-import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
+import { EnsureRequestContext } from '@mikro-orm/decorators/legacy';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
@@ -43,7 +43,7 @@ export class FeedDispatchService implements OnModuleInit {
     });
   }
 
-  @CreateRequestContext()
+  @EnsureRequestContext()
   async dispatchDueFeeds(now = new Date()): Promise<number> {
     const claimUntil = new Date(now.getTime() + FEED_CLAIM_LEASE_MS);
     let dispatched = 0;

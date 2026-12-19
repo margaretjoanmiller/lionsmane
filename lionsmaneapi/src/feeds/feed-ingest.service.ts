@@ -1,5 +1,5 @@
 import { EntityRepository } from '@mikro-orm/core';
-import { CreateRequestContext } from '@mikro-orm/decorators/legacy';
+import { EnsureRequestContext } from '@mikro-orm/decorators/legacy';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
@@ -88,7 +88,7 @@ export class FeedIngestionService {
     await this.articleReconciliation.persist(articles, feedId);
   }
 
-  @CreateRequestContext()
+  @EnsureRequestContext()
   async refreshFeed(feedId: string, signal: AbortSignal): Promise<void> {
     const feed = await this.feedRepo.findOneOrFail({
       id: feedId,
@@ -124,7 +124,7 @@ export class FeedIngestionService {
     await this.em.flush();
   }
 
-  @CreateRequestContext()
+  @EnsureRequestContext()
   async addFeedError(
     feedId: string,
     parsingError: string,
