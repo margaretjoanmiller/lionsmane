@@ -47,10 +47,8 @@ export interface ParsedItem {
   hasSourceId: boolean;
 }
 
-const MAX_ENCLOSURE_SIZE = 2_147_483_647; // enclosures.size is a Postgres int
-
 function storableSize(size: number | undefined): number | undefined {
-  return Number.isInteger(size) && size! >= 0 && size! <= MAX_ENCLOSURE_SIZE ? size : undefined;
+  return Number.isSafeInteger(size) && size! >= 0 ? size : undefined;
 }
 
 function cleanStrings<T>(value: T): T {

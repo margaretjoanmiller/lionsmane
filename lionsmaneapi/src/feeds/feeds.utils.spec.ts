@@ -35,8 +35,9 @@ describe('parseArticlesFromXml', () => {
 
   it.each([
     [0, 0],
-    [2_147_483_647, 2_147_483_647],
-    [2_147_483_648, undefined],
+    [3_000_000_000, 3_000_000_000],
+    [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+    [Number.MAX_SAFE_INTEGER + 1, undefined],
     [-1, undefined],
     [1.5, undefined],
   ])('reads an enclosure size of %s as %s', (size_in_bytes, expected) => {

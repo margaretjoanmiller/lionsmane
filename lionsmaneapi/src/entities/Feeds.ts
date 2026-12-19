@@ -26,7 +26,7 @@ export const FeedsSchema = defineEntity({
     categories: p.text().array().columnType('varchar[]'),
     itunes: p.json<ItunesNs.Feed>().nullable(),
     youtube: p.json<YtNs.Feed>().nullable(),
-    icon: p.string().nullable(),
+    icon: p.text().nullable(),
     articlesCollection: () =>
       p.oneToMany(Articles).mappedBy('feed').cascade(Cascade.ALL).orphanRemoval(true),
     subscriptions: () => p.oneToMany(Subscriptions).mappedBy('feed').cascade(Cascade.ALL),
