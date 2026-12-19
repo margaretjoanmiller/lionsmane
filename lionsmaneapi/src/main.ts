@@ -13,10 +13,14 @@ import { AppModule } from './app.module.js';
 import { createOpenApiDocument } from './openapi.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), {
-    bodyParser: false,
-    bufferLogs: true,
-  });
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FastifyAdapter({ trustProxy: process.env.TRUST_PROXY || false }),
+    {
+      bodyParser: false,
+      bufferLogs: true,
+    },
+  );
 
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({

@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 
 import { Loaded, wrap } from '@mikro-orm/core';
 import { Readability } from '@mozilla/readability';
-import * as cheerio from 'cheerio';
 import { isAfter } from 'date-fns';
 import createDomPurify, { type WindowLike } from 'dompurify';
 import {
@@ -294,7 +293,7 @@ export function cleanRaw(newArt: NewArticle) {
     rawContent: cleanContent,
     textContent: readableText || null,
     htmlContent: readableHtml || null,
-    cleanDescription: cheerio.load(cleanDescription).text(),
+    cleanDescription: cleanDescription,
   };
 }
 

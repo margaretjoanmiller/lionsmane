@@ -12,6 +12,7 @@ RUN pnpm run --filter=lionsmaneapi build
 RUN pnpm deploy --filter=lionsmaneapi --prod /prod/api
 
 FROM base AS api
+ENV NODE_ENV=production
 COPY --from=build /prod/api /prod/api
 WORKDIR /prod/api
 EXPOSE 4000

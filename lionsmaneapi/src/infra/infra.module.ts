@@ -21,7 +21,8 @@ import config from '../mikro-orm.config.js';
         POSTGRES_PORT: z.coerce.number(),
         POSTGRES_DB_MAIN: z.string(),
         POSTGRES_DB_QUEUE: z.string(),
-        BETTER_AUTH_SECRET: z.string(),
+        BETTER_AUTH_SECRET: z.string().min(1),
+        TRUST_PROXY: z.string().optional(),
       }),
     }),
     LoggerModule.forRootAsync({
@@ -29,6 +30,12 @@ import config from '../mikro-orm.config.js';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         pinoHttp: {
+          redact: [
+            'req.headers.cookie',
+            'req.headers.authorization',
+            'req.headers["x-api-key"]',
+            'res.headers["set-cookie"]',
+          ],
           level: configService.get('NODE_ENV') === 'production' ? 'error' : 'debug',
           transport:
             configService.get('NODE_ENV') === 'production' ? undefined : { target: 'pino-pretty' },
