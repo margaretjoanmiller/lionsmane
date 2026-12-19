@@ -44,6 +44,8 @@ export interface ParsedItem {
     youtube?: YtNs.Item | null;
   };
   enclosures: Array<ParsedEnclosure>;
+  /** The publisher supplied an ID (guid/id/rdf:about), so `hash` identifies the item by itself. */
+  hasSourceId: boolean;
 }
 
 export function isUsableDate(date: Date | null | undefined, cutoff: Date | null): boolean {
@@ -81,6 +83,7 @@ export function parseArticlesAtom(
       }
 
       return {
+        hasSourceId: hasText(i.id),
         article: {
           title: i.title?.value || undefined,
           url: i.links?.at(0)?.href,
@@ -128,6 +131,7 @@ export function parseArticlesRss(
       if (!hash) return null;
 
       return {
+        hasSourceId: hasText(i.guid?.value),
         article: {
           title: i.title || undefined,
           url: i.link,
@@ -183,6 +187,7 @@ export function parseArticlesJson(
       if (!hash) return null;
 
       return {
+        hasSourceId: hasText(i.id),
         article: {
           title: i.title || undefined,
           url: i.url,
@@ -229,6 +234,7 @@ export function parseArticlesRdf(
         if (!hash) return null;
 
         return {
+          hasSourceId: hasText(i.atom?.id, i.rdf?.about),
           article: {
             title: i.title || undefined,
             url: i.link,
@@ -305,6 +311,10 @@ export function joined(a: string | null | undefined, b: string | null | undefine
   const left = a?.trim(); // handles " " case
   const right = b?.trim();
   return left && right ? `${left}/${right}` : null;
+}
+
+function hasText(...candidates: Array<string | null | undefined>): boolean {
+  return candidates.some((c) => !!c?.trim());
 }
 
 export function resolveHash(...candidates: Array<string | null | undefined>): string | null {
