@@ -19,8 +19,26 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+  migrate:
+    build:
+      context: .
+      dockerfile: Containerfile
+    command: ['node', '/prod/api/dist/migrate.js']
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_USER: ${POSTGRES_USER:?error}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?error}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB_MAIN: ${POSTGRES_DB_MAIN:-lion}
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
   api:
-    build: ./
+    build:
+      context: .
+      dockerfile: Containerfile
     ports:
       - 4000:4000
     environment:
@@ -36,9 +54,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
   worker:
-    build: ./
+    build:
+      context: .
+      dockerfile: Containerfile
     command: ['node', '/prod/api/dist/worker.js']
     stop_grace_period: 30s
     environment:
@@ -53,6 +75,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 volumes:
   db:
