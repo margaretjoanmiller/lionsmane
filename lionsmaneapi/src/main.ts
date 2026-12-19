@@ -11,6 +11,7 @@ import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module.js';
 import { createOpenApiDocument } from './openapi.js';
+import { OrmExceptionFilter } from './orm-exception.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -29,7 +30,8 @@ async function bootstrap() {
     }),
   );
 
-  app.useGlobalFilters(new HttpExceptionFilter(app.get(HttpAdapterHost)));
+  const adapterHost = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new HttpExceptionFilter(adapterHost), new OrmExceptionFilter(adapterHost));
 
   app.useGlobalInterceptors(new StandardSchemaSerializerInterceptor(app.get(Reflector)));
 
