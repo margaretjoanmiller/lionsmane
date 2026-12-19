@@ -50,7 +50,7 @@ export const UserArticlesSchema = defineEntity({
   expression: USER_ARTICLES_VIEW,
   properties: {
     id: p.uuid().primary().name('id'),
-    user: p.string().name('user_id'),
+    user: p.string().primary().name('user_id'),
     feed: p.uuid().name('feed_id'),
     folder: p.uuid().name('folder_id').nullable(),
     feedTitle: p.text().name('feed_title'),
@@ -80,6 +80,7 @@ export const UserArticlesSchema = defineEntity({
     contentWarning: p.string().array().columnType('varchar[]').name('content_warning').nullable(),
     enclosures: p.json<EnclosureJson[]>().name('enclosures'),
   },
+  primaryKeys: ['id', 'user'],
 });
 
 export class UserArticles extends UserArticlesSchema.class {}
