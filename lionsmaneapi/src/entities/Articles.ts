@@ -28,6 +28,7 @@ export const ArticlesSchema = defineEntity({
     media: p.json<MediaNs.Content[]>().nullable(),
     itunes: p.json<ItunesNs.Item>().nullable(),
     youtube: p.json<YtNs.Item>().nullable(),
+    contentHash: p.text().nullable(),
     feed: () => p.manyToOne(Feeds).deleteRule('cascade'),
     enclosuresCollection: () =>
       p.oneToMany(Enclosures).mappedBy('article').cascade(Cascade.ALL).orphanRemoval(true),
