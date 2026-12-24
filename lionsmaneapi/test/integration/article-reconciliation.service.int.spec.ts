@@ -93,8 +93,8 @@ describe('ArticleReconciliationService', () => {
         feed.id,
       ),
     );
-    const arts = await em.findAll(Articles, {});
-    expect(arts).lengthOf(1);
-    expect(arts).toHaveProperty('article.rawContent', 'Hiiiii!');
+    const arts = await em.findAll(Articles, { populate: ['rawContent'] });
+    expect(arts).toHaveLength(1);
+    expect(arts.at(0)?.rawContent).toBe('Hiiiii!');
   });
 });
