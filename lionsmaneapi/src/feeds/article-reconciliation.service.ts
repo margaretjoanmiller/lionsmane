@@ -2,6 +2,7 @@ import { EntityRepository, type RequiredEntityData } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
+import pAll from 'p-all';
 import { chunk, pickBy } from 'remeda';
 import { isPresent } from 'ts-extras';
 
@@ -109,9 +110,13 @@ export class ArticleReconciliationService {
       if (incoming.url) pendingByUrl.set(incoming.url, entry);
     }
 
+    let jobs: Array<() => Promise<void>> = [];
     for (const batch of chunk(pending, ARTICLE_INSERT_BATCH_SIZE)) {
-      await this.insertNewArticles(batch);
+      jobs.push(() => this.insertNewArticles(batch));
     }
+    await pAll(jobs, {
+      concurrency: 5,
+    });
 
     await this.em.flush();
   }
