@@ -70,7 +70,7 @@ export const zFeedsControllerGetFeedsResponse = z.array(
 
 export const zFeedsControllerNewFeedBody = z.object({
   url: z.url(),
-  folderName: z.string().min(2).nullish(),
+  folderName: z.string().min(2).max(100).nullish(),
 });
 
 /**
@@ -232,7 +232,7 @@ export const zFeedsControllerGetFeedResponse = z.object({
 });
 
 export const zFeedsControllerUpdateFeedBody = z.object({
-  folderName: z.string().min(2).nullable(),
+  folderName: z.string().min(2).max(100).nullable(),
 });
 
 export const zFeedsControllerUpdateFeedPath = z.object({
@@ -280,7 +280,7 @@ export const zArticlesControllerGetArticlesResponse = z.object({
           /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
         ),
       title: z.string().nullish(),
-      url: z.url().nullish(),
+      url: z.string().nullish(),
       feedTitle: z.string(),
       isRead: z.boolean().nullish(),
       isStarred: z.boolean().nullish(),
@@ -341,7 +341,7 @@ export const zArticlesControllerGetArticlesResponse = z.object({
       itunes: z
         .object({
           duration: z.number().nullish(),
-          image: z.url().nullish(),
+          image: z.string().nullish(),
           explicit: z.boolean().nullish(),
           author: z.string().nullish(),
           title: z.string().nullish(),
@@ -385,7 +385,7 @@ export const zArticlesControllerSearchArticlesResponse = z.object({
           /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
         ),
       title: z.string().nullish(),
-      url: z.url().nullish(),
+      url: z.string().nullish(),
       feedTitle: z.string(),
       isRead: z.boolean().nullish(),
       isStarred: z.boolean().nullish(),
@@ -446,7 +446,7 @@ export const zArticlesControllerSearchArticlesResponse = z.object({
       itunes: z
         .object({
           duration: z.number().nullish(),
-          image: z.url().nullish(),
+          image: z.string().nullish(),
           explicit: z.boolean().nullish(),
           author: z.string().nullish(),
           title: z.string().nullish(),
@@ -488,7 +488,7 @@ export const zArticlesControllerGetArticleResponse = z.object({
       /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
     ),
   title: z.string().nullish(),
-  url: z.url().nullish(),
+  url: z.string().nullish(),
   feedTitle: z.string(),
   isRead: z.boolean().nullish(),
   isStarred: z.boolean().nullish(),
@@ -549,7 +549,7 @@ export const zArticlesControllerGetArticleResponse = z.object({
   itunes: z
     .object({
       duration: z.number().nullish(),
-      image: z.url().nullish(),
+      image: z.string().nullish(),
       explicit: z.boolean().nullish(),
       author: z.string().nullish(),
       title: z.string().nullish(),
@@ -593,12 +593,12 @@ export const zFoldersControllerGetFoldersResponse = z.array(
       .regex(
         /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
       ),
-    name: z.string().min(2),
+    name: z.string(),
   }),
 );
 
 export const zFoldersControllerNewFolderBody = z.object({
-  name: z.string().min(2),
+  name: z.string().min(2).max(100),
   feedIds: z.array(
     z
       .uuid()
@@ -635,5 +635,5 @@ export const zFoldersControllerGetFolderResponse = z.object({
     .regex(
       /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
     ),
-  name: z.string().min(2),
+  name: z.string(),
 });

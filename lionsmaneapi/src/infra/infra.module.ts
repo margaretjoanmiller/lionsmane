@@ -60,10 +60,6 @@ import config from '../mikro-orm.config.js';
           database: configService.get('POSTGRES_DB_QUEUE'),
           migrate: true,
         },
-        defaultJobOptions: {
-          removeOnComplete: true,
-          removeOnFail: true,
-        },
       }),
       inject: [ConfigService],
     }),

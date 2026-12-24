@@ -13,7 +13,7 @@ export const SubscriptionsSchema = defineEntity({
     folder: () => p.manyToOne(Folders).nullable(),
   },
   primaryKeys: ['user', 'feed'],
-  indexes: [{ properties: ['feed'] }, { properties: ['user'] }],
+  indexes: [{ properties: ['feed'] }],
 });
 
 export class Subscriptions extends SubscriptionsSchema.class {}

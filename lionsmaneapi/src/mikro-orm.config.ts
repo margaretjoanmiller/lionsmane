@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig, InferKyselyDB } from '@mikro-orm/postgresql';
+import { SeedManager } from '@mikro-orm/seeder';
 
 import { AppliedRules, AppliedRulesSchema } from './entities/AppliedRules.js';
 import { Articles, ArticlesSchema } from './entities/Articles.js';
@@ -30,7 +31,7 @@ import { UserFilters, UserFiltersSchema } from './entities/UserFilters.js';
 
 export default defineConfig({
   multipleStatements: true,
-  extensions: [Migrator],
+  extensions: [Migrator, SeedManager],
   entities: [
     User,
     Session,

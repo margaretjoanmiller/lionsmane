@@ -30,15 +30,6 @@ export interface GetArticlesOptions {
   cursor: string | undefined;
 }
 
-// Large text blobs are loaded for a single article but left out of list pages.
-const ARTICLE_LIST_EXCLUDE = [
-  'rawContent',
-  'readableHtml',
-  'readableText',
-  'fullArticleHtml',
-  'fullArticleText',
-] as const;
-
 @Injectable()
 export class ArticlesService {
   constructor(
@@ -48,18 +39,6 @@ export class ArticlesService {
     private readonly userArticleRepo: EntityRepository<UserArticles>,
     private readonly em: EntityManager,
   ) {}
-
-  private async getFeedsForUser(userId: string) {
-    const subscriptions = await this.subscriptionRepo.findAll({
-      where: {
-        user: userId,
-      },
-      populate: ['feed'],
-      exclude: ['description'],
-    });
-
-    return subscriptions.map((s) => s.feed.id);
-  }
 
   private async getFoldersForUser(userId: string) {
     const folders = await this.em.findAll(Folders, {
@@ -144,7 +123,7 @@ export class ArticlesService {
       first: 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
-      exclude: ARTICLE_LIST_EXCLUDE,
+      includeCount: false,
     });
     return {
       articles: search.items.map((a) => this.toArticleOut(a as UserArticles)),
@@ -161,7 +140,7 @@ export class ArticlesService {
       first: 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
-      exclude: ARTICLE_LIST_EXCLUDE,
+      includeCount: false,
     });
 
     return {
@@ -178,10 +157,11 @@ export class ArticlesService {
 
     let scope: FilterQuery<UserArticles> = { user: userId };
     if (feedId) {
-      const feedIds = await this.getFeedsForUser(userId);
-      if (!feedIds.includes(feedId)) {
-        throw new NotFoundException('Feed not found or subscribed to');
-      }
+      await this.subscriptionRepo.findOneOrFail({
+        user: userId,
+        feed: feedId,
+      });
+
       scope = { user: userId, feed: feedId };
     } else if (folderId) {
       const folderIds = await this.getFoldersForUser(userId);
@@ -195,10 +175,15 @@ export class ArticlesService {
   }
 
   async getArticle(articleId: string, userId: string): Promise<ArticleOut> {
-    const article = await this.userArticleRepo.findOneOrFail({
-      id: articleId,
-      user: userId,
-    });
+    const article = await this.userArticleRepo.findOneOrFail(
+      {
+        id: articleId,
+        user: userId,
+      },
+      {
+        populate: ['readableHtml', 'fullArticleHtml'],
+      },
+    );
 
     return this.toArticleFull(article);
   }

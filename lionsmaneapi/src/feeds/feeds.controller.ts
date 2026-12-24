@@ -12,7 +12,6 @@ import {
   Post,
   Query,
   SerializeOptions,
-  StandardSchemaSerializerInterceptor,
   StreamableFile,
   UploadedFile,
   UseInterceptors,
@@ -21,7 +20,7 @@ import { FileInterceptor, type UploadedMultipartFile } from '@nestjs/platform-fa
 import { Signal } from '@nestjs/resilience';
 import { ApiBadRequestResponse, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
-import z from 'zod';
+import { z } from 'zod';
 
 import { type SessionObject } from '../lib/auth.js';
 import { type DiscoverFeed, discoverFeed, discoverOut } from './dto/discover.zod.js';
@@ -33,7 +32,6 @@ import { FeedDiscoverService } from './feed-discover.service.js';
 import { FeedSubscriptionService } from './feed-subscription.service.js';
 import { MAX_OPML_BYTES } from './feeds.utils.js';
 
-@UseInterceptors(StandardSchemaSerializerInterceptor)
 @Controller('feeds')
 export class FeedsController {
   constructor(
@@ -119,6 +117,7 @@ export class FeedsController {
     description: 'New feed',
     standardSchema: feedSchema,
   })
+  @SerializeOptions({ schema: feedSchema })
   async newFeed(
     @Body({ schema: newFeedSchema }) body: NewFeed,
     @Session() session: SessionObject,

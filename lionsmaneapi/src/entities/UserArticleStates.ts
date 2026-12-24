@@ -30,9 +30,6 @@ export const UserArticleStatesSchema = defineEntity({
   primaryKeys: ['article', 'user'],
   indexes: [
     {
-      properties: ['article', 'user'],
-    },
-    {
       properties: ['user', 'article'],
       where: { isStarred: true },
     },

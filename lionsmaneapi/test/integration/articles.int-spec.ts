@@ -1,0 +1,105 @@
+import { NotFoundError } from '@mikro-orm/core';
+
+import { ArticlesModule } from '../../src/articles/articles.module.js';
+import { ArticlesService } from '../../src/articles/articles.service.js';
+import { Subscriptions } from '../../src/entities/Subscriptions.js';
+import { ArticlesFactory } from '../factories/articles.factory.js';
+import { FeedsFactory } from '../factories/feeds.factory.js';
+import { UserFactory } from '../factories/user.factory.js';
+import { createTestModule } from './create-test-module.js';
+
+describe('ArticlesService', () => {
+  let ctx: Awaited<ReturnType<typeof createTestModule>>;
+  let service: ArticlesService;
+
+  beforeEach(async () => {
+    ctx = await createTestModule({ imports: [ArticlesModule] });
+    service = ctx.moduleRef.get(ArticlesService);
+  });
+
+  afterEach(async () => {
+    await ctx?.close();
+  });
+
+  it('gets the right number of articles', async () => {
+    const em = ctx.orm.em.fork();
+    const u1 = await new UserFactory(em).createOne();
+
+    const feed = await new FeedsFactory(em).createOne();
+
+    await new ArticlesFactory(em).each((art) => (art.feed = feed)).create(15);
+
+    await em.insert(Subscriptions, {
+      user: u1,
+      feed,
+    });
+
+    const page1 = await ctx.inRequest(() => service.getArticles(u1.id, {}));
+    expect(page1.articles).toHaveLength(10);
+    expect(page1.cursor).toBeTruthy();
+
+    const page2 = await ctx.inRequest(() =>
+      service.getArticles(u1.id, { cursor: page1.cursor ?? undefined }),
+    );
+    expect(page2.articles).toHaveLength(5);
+    expect(page2.cursor).toBeNull();
+  });
+
+  it("doesn't allow a user to read someone else's feed's posts", async () => {
+    const em = ctx.orm.em.fork();
+    const u1 = await new UserFactory(em).createOne();
+    const u2 = await new UserFactory(em).createOne();
+
+    const feed = await new FeedsFactory(em).createOne();
+
+    const arts = await new ArticlesFactory(em).each((a) => (a.feed = feed)).create(5);
+
+    await em.insert(Subscriptions, {
+      user: u1,
+      feed,
+    });
+
+    await expect(() =>
+      ctx.inRequest(() => service.getArticle(arts.at(0)!.id, u2.id)),
+    ).rejects.toThrow(NotFoundError);
+
+    const au1 = await ctx.inRequest(() => service.getArticle(arts.at(0)!.id, u1.id));
+    expect(au1.id).toBe(arts.at(0)!.id);
+
+    await expect(() =>
+      ctx.inRequest(() => service.getArticles(u2.id, { feedId: feed.id })),
+    ).rejects.toThrow(NotFoundError);
+
+    const artsu1 = await ctx.inRequest(() => service.getArticles(u1.id, { feedId: feed.id }));
+    expect(artsu1.articles).toHaveLength(5);
+  });
+
+  it('finds an article based on full text search', async () => {
+    const em = ctx.orm.em.fork();
+    const u1 = await new UserFactory(em).createOne();
+
+    const feed = await new FeedsFactory(em).createOne();
+
+    await new ArticlesFactory(em)
+      .each((art) => {
+        art.feed = feed;
+        art.readableText = 'Blah blah blah';
+      })
+      .create(15);
+    await new ArticlesFactory(em)
+      .each((art) => {
+        art.feed = feed;
+        art.readableText = 'Gandalf should be nicer to Pippin';
+      })
+      .createOne();
+
+    await em.insert(Subscriptions, {
+      user: u1,
+      feed,
+    });
+
+    const pages = await ctx.inRequest(() => service.searchArticles('Gandalf', u1.id, undefined));
+
+    expect(pages.articles).toHaveLength(1);
+  });
+});

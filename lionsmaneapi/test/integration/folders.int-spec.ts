@@ -53,9 +53,8 @@ describe('FoldersService', () => {
     expect(saved.folder?.id).toBe(folder.id);
   });
 
-  it('deleteFolder', async () => {
+  it('deletes a folder but keeps its subscriptions', async () => {
     const { feedId: bFeed, userId: bUser } = await seedSubscription('bob');
-    const { feedId: aFeed, userId: aUser } = await seedSubscription('alice');
 
     const folder = await ctx.inRequest(() =>
       service.createFolder('bob', { name: 'News', feedIds: [bFeed] }),
@@ -67,8 +66,8 @@ describe('FoldersService', () => {
       NotFoundError,
     );
 
-    const feed = await ctx.orm.em.fork().findOneOrFail(Subscriptions, { feed: aFeed, user: aUser });
+    const sub = await ctx.orm.em.fork().findOneOrFail(Subscriptions, { feed: bFeed, user: bUser });
 
-    expect(feed).toBeDefined();
+    expect(sub.folder).toBeNull();
   });
 });

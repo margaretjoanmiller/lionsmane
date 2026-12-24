@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Query, SerializeOptions } from '@nestjs/common';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
-import z from 'zod';
+import { z } from 'zod';
 
 import type { SessionObject } from '../lib/auth.js';
 import { ArticleStatusFilter, ArticlesService } from './articles.service.js';
@@ -32,7 +32,9 @@ export class ArticlesController {
     @Query('cursor', { schema: z.base64url().optional() }) cursor: string | undefined,
     @Query('feedId', { schema: z.uuidv7().optional() }) feedId: string | undefined,
     @Query('folderId', { schema: z.uuidv7().optional() }) folderId: string | undefined,
-    @Query('status') status: ArticleStatusFilter | undefined,
+    @Query('status', { schema: z.enum(ArticleStatusFilter).optional() }) status:
+      | ArticleStatusFilter
+      | undefined,
   ) {
     return this.articlesService.getArticles(session.user.id, {
       cursor,

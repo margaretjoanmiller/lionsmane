@@ -1,0 +1,57 @@
+import { faker } from '@faker-js/faker';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+
+import { Articles } from '../../src/entities/Articles.js';
+import { Subscriptions } from '../../src/entities/Subscriptions.js';
+import { ArticleReconciliationService } from '../../src/feeds/article-reconciliation.service.js';
+import { hashSource, ParsedItem } from '../../src/feeds/feeds.utils.js';
+import { FeedsFactory } from '../factories/feeds.factory.js';
+import { UserFactory } from '../factories/user.factory.js';
+import { createTestModule } from './create-test-module.js';
+
+describe('ArticleReconciliationService', () => {
+  let ctx: Awaited<ReturnType<typeof createTestModule>>;
+  let service: ArticleReconciliationService;
+
+  beforeEach(async () => {
+    ctx = await createTestModule({
+      imports: [MikroOrmModule.forFeature([Articles])],
+      providers: [ArticleReconciliationService],
+    });
+    service = ctx.moduleRef.get(ArticleReconciliationService);
+  });
+
+  afterEach(async () => {
+    await ctx?.close();
+  });
+
+  it('perisits an article', async () => {
+    const em = ctx.orm.em.fork();
+    const user = await new UserFactory(em).createOne();
+
+    const feed = await new FeedsFactory(em).createOne();
+
+    await em.create(Subscriptions, {
+      feed,
+      user,
+    });
+
+    const art: ParsedItem = {
+      article: {
+        title: faker.lorem.sentence(),
+        feedId: feed.id,
+        published: faker.date.recent(),
+        hash: hashSource(faker.lorem.paragraph()),
+      },
+      enclosures: [],
+      hasSourceId: false,
+    };
+
+    await ctx.inRequest(() => service.persist([art], feed.id));
+    await ctx.inRequest(() => service.persist([art], feed.id));
+
+    const arts = await em.findAll(Articles, {});
+
+    expect(arts).lengthOf(1);
+  });
+});

@@ -70,8 +70,6 @@ export class FeedSubscriptionService {
       ...snapshot.feed,
       lastChecked: checkedAt,
       categories: snapshot.feed.categories ?? [],
-      etagHeader: snapshot.etag,
-      lastModifiedHeader: snapshot.lastModified,
       nextFetchAt: calculateNextFetchAt(DEFAULT_FETCH_INTERVAL_MINUTES, 0, checkedAt),
     });
 
@@ -96,6 +94,9 @@ export class FeedSubscriptionService {
 
     try {
       await this.ingestion.importInitialArticles(newFeed.id, snapshot);
+      newFeed.etagHeader = snapshot.etag;
+      newFeed.lastModifiedHeader = snapshot.lastModified;
+      await this.em.flush();
       return withInitialImport(newSub, 'completed');
     } catch (error) {
       this.logger.error(`Failed to import articles for feed ${newFeed.id}`, error);
@@ -275,17 +276,7 @@ export class FeedSubscriptionService {
 
   @EnsureRequestContext()
   async removeOrphanFeeds() {
-    const orphanFeeds = await this.feedRepo.find(
-      {
-        subscriptions: { $none: {} },
-      },
-      {
-        fields: ['id'],
-      },
-    );
-
-    this.em.remove(orphanFeeds);
-    await this.em.flush();
+    await this.em.nativeDelete(Feeds, { subscriptions: { $none: {} } });
   }
 
   async importOpml(userId: string, opml: string) {

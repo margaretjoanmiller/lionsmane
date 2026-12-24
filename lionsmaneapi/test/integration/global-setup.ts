@@ -15,6 +15,7 @@ declare module 'vitest' {
 export default async function setup(project: TestProject) {
   const container = await new PostgreSqlContainer('docker.io/postgres:18-alpine')
     .withDatabase(TEMPLATE_DB)
+    .withTmpFs({ '/var/lib/postgresql': 'rw' })
     .start();
 
   const connection = {

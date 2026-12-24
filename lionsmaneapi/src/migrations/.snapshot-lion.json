@@ -1807,14 +1807,6 @@
         {
           "columnNames": ["url"],
           "composite": false,
-          "constraint": false,
-          "keyName": "feeds_url_index",
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": ["url"],
-          "composite": false,
           "constraint": true,
           "keyName": "feeds_url_unique",
           "primary": false,
@@ -4647,14 +4639,6 @@
           "keyName": "subscriptions_pkey",
           "primary": true,
           "unique": true
-        },
-        {
-          "columnNames": ["user_id"],
-          "composite": false,
-          "constraint": false,
-          "keyName": "subscriptions_user_id_index",
-          "primary": false,
-          "unique": false
         }
       ],
       "checks": [],
@@ -5142,14 +5126,6 @@
         }
       },
       "indexes": [
-        {
-          "columnNames": ["articleId", "userId"],
-          "composite": true,
-          "constraint": false,
-          "keyName": "user_article_states_articleId_userId_index",
-          "primary": false,
-          "unique": false
-        },
         {
           "columnNames": ["userId", "articleId"],
           "composite": true,

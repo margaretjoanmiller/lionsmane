@@ -50,7 +50,7 @@ export const UserArticlesSchema = defineEntity({
   expression: USER_ARTICLES_VIEW,
   properties: {
     id: p.uuid().primary().name('id'),
-    user: p.string().name('user_id'),
+    user: p.string().primary().name('user_id'),
     feed: p.uuid().name('feed_id'),
     folder: p.uuid().name('folder_id').nullable(),
     feedTitle: p.text().name('feed_title'),
@@ -58,11 +58,11 @@ export const UserArticlesSchema = defineEntity({
     url: p.text().name('url').nullable(),
     hash: p.string().length(64).name('hash'),
     description: p.text().name('description').nullable(),
-    rawContent: p.text().name('raw_content').nullable(),
-    readableHtml: p.text().name('readable_html').nullable(),
-    readableText: p.text().name('readable_text').nullable(),
-    fullArticleHtml: p.text().name('full_article_html').nullable(),
-    fullArticleText: p.text().name('full_article_text').nullable(),
+    rawContent: p.text().name('raw_content').nullable().lazy(),
+    readableHtml: p.text().name('readable_html').nullable().lazy(),
+    readableText: p.text().name('readable_text').nullable().lazy(),
+    fullArticleHtml: p.text().name('full_article_html').nullable().lazy(),
+    fullArticleText: p.text().name('full_article_text').nullable().lazy(),
     keywords: p.text().array().columnType('varchar[]').name('keywords').nullable(),
     published: p.datetime().name('published').nullable(),
     updated: p.datetime().name('updated').nullable(),
@@ -80,6 +80,7 @@ export const UserArticlesSchema = defineEntity({
     contentWarning: p.string().array().columnType('varchar[]').name('content_warning').nullable(),
     enclosures: p.json<EnclosureJson[]>().name('enclosures'),
   },
+  primaryKeys: ['id', 'user'],
 });
 
 export class UserArticles extends UserArticlesSchema.class {}

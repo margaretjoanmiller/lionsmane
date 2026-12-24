@@ -55,14 +55,6 @@ export class FoldersService {
   }
 
   async deleteFolder(id: string, userId: string) {
-    const folder = await this.folderRepo.findOneOrFail({
-      id,
-      user: userId,
-    });
-
-    folder.subscriptionsCollection.removeAll();
-    await this.em.flush();
-
     await this.folderRepo.nativeDelete({
       id,
       user: userId,
