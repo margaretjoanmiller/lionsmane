@@ -71,14 +71,19 @@ function ArticlePage() {
           <h1 className="scroll-m-20 text-center text-4xl font-extrabold tracking-tight text-balance">
             {data.title}
           </h1>
-          <h2 className="scroll-m-20 text-center text-3xl font-semibold tracking-tight first:mt-0">
+          <div className="flex scroll-m-20 items-center justify-center text-center text-3xl font-semibold tracking-tight first:mt-0">
             {data.isRead ? (
-              <Button className="ml-2" onClick={markUnread} size="sm" variant="ghost">
-                <Badge variant="outline">Read</Badge>
+              <Button
+                className="ml-2 rounded-full"
+                onClick={markUnread}
+                size="sm"
+                variant="secondary"
+              >
+                Read
               </Button>
             ) : (
-              <Button className="ml-2" onClick={markRead} size="sm">
-                <Badge>Unread</Badge>
+              <Button className="ml-2 rounded-full" onClick={markRead} size="sm">
+                Unread
               </Button>
             )}
             {data.isStarred && (
@@ -119,18 +124,18 @@ function ArticlePage() {
                 <SolarStarLinear />
               </Button>
             )}
-          </h2>
-          <h3 className="scroll-m-20 py-1 text-center font-semibold tracking-tight">
+          </div>
+          <div className="flex scroll-m-20 items-center justify-center py-1 text-center font-semibold tracking-tight">
             {data.authors?.join(', ')}
             <Badge className="ml-2" variant="outline">
               {articleFeed}
             </Badge>
-          </h3>
-          <h4 className="flex scroll-m-20 flex-col py-1 text-center font-medium tracking-tight">
+          </div>
+          <div className="flex scroll-m-20 flex-col py-1 text-center font-medium tracking-tight">
             <time dateTime={data.published!}>
               {format(new Date(data.published!), 'MMM d, yyyy HH:mm')}
             </time>
-          </h4>
+          </div>
         </header>
         <div className="prose dark:prose-invert prose-lg prose-headings:underline">
           {
