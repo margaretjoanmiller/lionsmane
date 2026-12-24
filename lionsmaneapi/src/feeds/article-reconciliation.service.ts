@@ -7,7 +7,7 @@ import { isPresent } from 'ts-extras';
 
 import { Articles } from '../entities/Articles.js';
 import { Enclosures } from '../entities/Enclosures.js';
-import { cleanRaw, type ParsedEnclosure, type ParsedItem } from './feeds.utils.js';
+import { cleanRaw, hashSource, type ParsedEnclosure, type ParsedItem } from './feeds.utils.js';
 
 const ARTICLE_INSERT_BATCH_SIZE = 500;
 
@@ -98,6 +98,7 @@ export class ArticleReconciliationService {
         authors: incoming.authors ?? null,
         image: incoming.image ?? null,
         imageAlt: incoming.imageAlt ?? null,
+        contentHash: contentHashOf(incoming),
         media: incoming.media ?? null,
         itunes: incoming.itunes ?? null,
         youtube: incoming.youtube ?? null,
@@ -164,6 +165,10 @@ function sameDate(a: Date | null | undefined, b: Date | null | undefined): boole
   return (a?.getTime() ?? null) === (b?.getTime() ?? null);
 }
 
+function contentHashOf(incoming: ParsedItem['article']): string {
+  return hashSource(JSON.stringify([incoming.rawContent ?? null, incoming.description ?? null]));
+}
+
 function articleChanges(incoming: ParsedItem['article']) {
   const cleaned = cleanRaw(incoming);
 
@@ -181,6 +186,7 @@ function articleChanges(incoming: ParsedItem['article']) {
       authors: incoming.authors ?? null,
       image: incoming.image,
       imageAlt: incoming.imageAlt,
+      contentHash: contentHashOf(incoming),
       media: incoming.media ?? null,
       itunes: incoming.itunes ?? null,
       youtube: incoming.youtube ?? null,
@@ -196,6 +202,7 @@ function pendingArticleChanged(
   return (
     row.title !== (incoming.title ?? null) ||
     row.url !== (incoming.url ?? null) ||
+    row.contentHash !== contentHashOf(incoming) ||
     !sameDate(row.published as Date | null | undefined, incoming.published) ||
     !sameDate(row.updated as Date | null | undefined, incoming.updated)
   );
@@ -205,6 +212,7 @@ function articleChanged(existing: Articles, incoming: ParsedItem['article']): bo
   return (
     existing.title !== (incoming.title ?? null) ||
     existing.url !== (incoming.url ?? null) ||
+    existing.contentHash !== contentHashOf(incoming) ||
     !sameDate(existing.published, incoming.published) ||
     !sameDate(existing.updated, incoming.updated)
   );

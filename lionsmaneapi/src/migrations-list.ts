@@ -4,6 +4,7 @@ import { Migration20261130224338 } from './migrations/Migration20261130224338.js
 import { Migration20261219024459 } from './migrations/Migration20261219024459.js';
 import { Migration20261219071430 } from './migrations/Migration20261219071430.js';
 import { Migration20261219200750 } from './migrations/Migration20261219200750.js';
+import { Migration20261224185155 } from './migrations/Migration20261224185155.js';
 
 // The production build is bundled, so migrations cannot be discovered from disk.
 export const migrationsList = [
@@ -13,4 +14,5 @@ export const migrationsList = [
   { name: 'Migration20261219024459', class: Migration20261219024459 },
   { name: 'Migration20261219071430', class: Migration20261219071430 },
   { name: 'Migration20261219200750', class: Migration20261219200750 },
+  { name: 'Migration20261224185155', class: Migration20261224185155 },
 ];

@@ -97,4 +97,30 @@ describe('ArticleReconciliationService', () => {
     expect(arts).toHaveLength(1);
     expect(arts.at(0)?.rawContent).toBe('Hiiiii!');
   });
+
+  it('leaves an unchanged article alone', async () => {
+    const em = ctx.orm.em.fork();
+    const feed = await new FeedsFactory(em).createOne();
+
+    const art: ParsedItem = {
+      article: {
+        title: 'Title',
+        feedId: feed.id,
+        published: new Date('2026-12-01T00:00:00Z'),
+        hash: hashSource('article-1'),
+        rawContent: 'Body',
+      },
+      enclosures: [],
+      hasSourceId: true,
+    };
+
+    await ctx.inRequest(() => service.persist([art], feed.id));
+    // Any rewrite by the second persist would replace this marker.
+    await em.nativeUpdate(Articles, { feed: feed.id }, { rawContent: 'untouched' });
+    await ctx.inRequest(() => service.persist([art], feed.id));
+
+    const arts = await em.findAll(Articles, { populate: ['rawContent'] });
+    expect(arts).toHaveLength(1);
+    expect(arts.at(0)?.rawContent).toBe('untouched');
+  });
 });
