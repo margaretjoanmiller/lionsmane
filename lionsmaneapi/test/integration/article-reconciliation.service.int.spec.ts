@@ -54,4 +54,47 @@ describe('ArticleReconciliationService', () => {
 
     expect(arts).lengthOf(1);
   });
+
+  it('expects new body from a change to rawContent', async () => {
+    const em = ctx.orm.em.fork();
+    const user = await new UserFactory(em).createOne();
+
+    const feed = await new FeedsFactory(em).createOne();
+
+    await em.create(Subscriptions, {
+      feed,
+      user,
+    });
+
+    const art: ParsedItem = {
+      article: {
+        title: faker.lorem.sentence(),
+        feedId: feed.id,
+        published: faker.date.recent(),
+        hash: hashSource(faker.lorem.paragraph()),
+      },
+      enclosures: [],
+      hasSourceId: false,
+    };
+
+    await ctx.inRequest(() => service.persist([art], feed.id));
+    await ctx.inRequest(() =>
+      service.persist(
+        [
+          {
+            article: {
+              ...art.article,
+              rawContent: 'Hiiiii!',
+            },
+            enclosures: [],
+            hasSourceId: false,
+          },
+        ],
+        feed.id,
+      ),
+    );
+    const arts = await em.findAll(Articles, {});
+    expect(arts).lengthOf(1);
+    expect(arts).toHaveProperty('article.rawContent', 'Hiiiii!');
+  });
 });
