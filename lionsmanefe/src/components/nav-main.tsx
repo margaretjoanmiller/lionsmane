@@ -70,7 +70,7 @@ export function NavMain({ items }: { items: Array<TreeFeedFolder> }) {
               <RowTrailing item={item} />
               {item.type === 'feed' ? (
                 <DropdownMenuTrigger>
-                  <Button aria-label={`Actions for ${item.title}`}>
+                  <Button variant="ghost" size="icon" aria-label={`Actions for ${item.title}`}>
                     <EllipsisIcon />
                   </Button>
                   <DropdownMenu>
