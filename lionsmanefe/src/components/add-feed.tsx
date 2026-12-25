@@ -99,8 +99,9 @@ export function AddFeed() {
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
-      <SidebarMenuButton variant="outline" onClick={() => setOpen(true)}>
-        Add feed <AddOutlineIcon />
+      <SidebarMenuButton variant="outline" tooltip="Add feed" onClick={() => setOpen(true)}>
+        <span className="group-data-[collapsible=icon]:sr-only">Add feed</span>
+        <AddOutlineIcon />
       </SidebarMenuButton>
       <Dialog>
         {step === 0 ? (

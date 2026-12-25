@@ -23,7 +23,8 @@ const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = '16rem';
 const SIDEBAR_WIDTH_MOBILE = '18rem';
-const SIDEBAR_WIDTH_ICON = '3rem';
+// A size-8 button plus p-2 on each side and the 1px border; tracks the theme's --spacing.
+const SIDEBAR_WIDTH_ICON = 'calc(var(--spacing) * 12 + 1px)';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 type SidebarContextProps = {

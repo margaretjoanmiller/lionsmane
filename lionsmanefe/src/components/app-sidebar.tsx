@@ -84,7 +84,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarIcon />
         <SidebarContent>
           <NavMain items={items} />
-          <SidebarMenu>
+          <SidebarMenu className="group-data-[collapsible=icon]:p-2">
             <SidebarMenuItem>
               <AddFeed />
             </SidebarMenuItem>

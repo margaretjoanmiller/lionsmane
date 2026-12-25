@@ -19,6 +19,8 @@ const navTreeItemStyles = tv({
     'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
     'data-[focus-visible]:ring-2',
     'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+    // `!` is needed to beat the inline indentation set in NavTreeItem.
+    'group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0!',
   ].join(' '),
   variants: {
     isCurrent: {
