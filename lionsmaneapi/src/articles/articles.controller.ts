@@ -26,12 +26,16 @@ export class ArticlesController {
   @ApiQuery({ name: 'cursor', required: false })
   @ApiQuery({ name: 'feedId', required: false })
   @ApiQuery({ name: 'folderId', required: false })
+  @ApiQuery({ name: 'length', required: false })
   @SerializeOptions({ schema: articleList })
   async getArticles(
     @Session() session: SessionObject,
     @Query('cursor', { schema: z.base64url().optional() }) cursor: string | undefined,
     @Query('feedId', { schema: z.uuidv7().optional() }) feedId: string | undefined,
     @Query('folderId', { schema: z.uuidv7().optional() }) folderId: string | undefined,
+    @Query('length', { schema: z.coerce.number().int().min(1).max(50).optional() }) length:
+      | number
+      | undefined,
     @Query('status', { schema: z.enum(ArticleStatusFilter).optional() }) status:
       | ArticleStatusFilter
       | undefined,
@@ -41,6 +45,7 @@ export class ArticlesController {
       feedId,
       folderId,
       status,
+      length,
     });
   }
 
@@ -52,13 +57,17 @@ export class ArticlesController {
   })
   @ApiQuery({ name: 'q' })
   @ApiQuery({ name: 'cursor', required: false })
+  @ApiQuery({ name: 'length', required: false })
   @SerializeOptions({ schema: articleList })
   async searchArticles(
     @Session() session: SessionObject,
     @Query('q', { schema: z.string().min(2) }) query: string,
     @Query('cursor', { schema: z.base64url().optional() }) cursor: string | undefined,
+    @Query('length', { schema: z.coerce.number().int().min(1).max(50).optional() }) length:
+      | number
+      | undefined,
   ) {
-    return this.articlesService.searchArticles(query, session.user.id, cursor);
+    return this.articlesService.searchArticles(query, session.user.id, cursor, length);
   }
 
   @Get(':id')

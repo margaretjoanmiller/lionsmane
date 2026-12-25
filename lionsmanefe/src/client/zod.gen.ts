@@ -265,6 +265,7 @@ export const zArticlesControllerGetArticlesQuery = z.object({
       /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
     )
     .optional(),
+  length: z.int().gte(1).lte(50).optional(),
   status: z.enum(['read', 'unread', 'starred']).optional(),
 });
 
@@ -371,6 +372,7 @@ export const zArticlesControllerSearchArticlesQuery = z.object({
     .string()
     .regex(/^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/)
     .optional(),
+  length: z.int().gte(1).lte(50).optional(),
 });
 
 /**

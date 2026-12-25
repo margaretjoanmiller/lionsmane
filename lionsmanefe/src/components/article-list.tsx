@@ -43,6 +43,7 @@ export default function ArticleList({ feedId, folderId, status }: ArticleListPro
         ...(folderId ? { folderId } : {}),
         ...(feedId ? { feedId } : {}),
         ...(status && status !== 'all' ? { status } : {}),
+        length: 12,
       },
     }),
     initialPageParam: {},

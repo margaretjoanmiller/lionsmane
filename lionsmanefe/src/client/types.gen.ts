@@ -393,6 +393,7 @@ export type ArticlesControllerGetArticlesData = {
     cursor?: string;
     feedId?: string;
     folderId?: string;
+    length?: number;
     status?: 'read' | 'unread' | 'starred';
   };
   url: '/articles';
@@ -491,6 +492,7 @@ export type ArticlesControllerSearchArticlesData = {
   query: {
     q: string;
     cursor?: string;
+    length?: number;
   };
   url: '/articles/search';
 };

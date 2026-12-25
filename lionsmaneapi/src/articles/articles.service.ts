@@ -1,6 +1,6 @@
 import { EntityManager, EntityRepository, FilterQuery } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { pickBy } from 'remeda';
 import { isDefined } from 'ts-extras';
 import { PartialDeep } from 'type-fest';
@@ -28,6 +28,7 @@ export interface GetArticlesOptions {
   folderId: string | undefined;
   status: ArticleStatusFilter | undefined;
   cursor: string | undefined;
+  length: number | undefined;
 }
 
 @Injectable()
@@ -113,14 +114,19 @@ export class ArticlesService {
   async searchArticles(
     query: string,
     userId: string,
-    cursor: string | undefined,
+    cursor?: string,
+    length?: number,
   ): Promise<ArticleList> {
+    if (length && length > 50) {
+      throw new BadRequestException('You may only request 50 articles max');
+    }
+
     const search = await this.userArticleRepo.findByCursor({
       where: {
         user: userId,
         readableText: { $fulltext: query },
       },
-      first: 10,
+      first: length ?? 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
       includeCount: false,
@@ -134,10 +140,15 @@ export class ArticlesService {
   private async paginatedArticles(
     where: FilterQuery<UserArticles>,
     cursor?: string,
+    length?: number,
   ): Promise<ArticleList> {
+    if (length && length > 50) {
+      throw new BadRequestException('You may only request 50 articles max');
+    }
+
     const result = await this.userArticleRepo.findByCursor({
       where,
-      first: 10,
+      first: length ?? 10,
       ...(cursor ? { after: cursor } : {}),
       orderBy: { published: 'desc', id: 'desc' },
       includeCount: false,
@@ -153,7 +164,7 @@ export class ArticlesService {
     userId: string,
     opts: PartialDeep<GetArticlesOptions>,
   ): Promise<ArticleListResponse> {
-    const { feedId, folderId, status, cursor } = opts;
+    const { feedId, folderId, status, cursor, length } = opts;
 
     let scope: FilterQuery<UserArticles> = { user: userId };
     if (feedId) {
@@ -171,7 +182,7 @@ export class ArticlesService {
       scope = { user: userId, folder: folderId };
     }
 
-    return this.paginatedArticles({ $and: [scope, this.stateFilter(status)] }, cursor);
+    return this.paginatedArticles({ $and: [scope, this.stateFilter(status)] }, cursor, length);
   }
 
   async getArticle(articleId: string, userId: string): Promise<ArticleOut> {
