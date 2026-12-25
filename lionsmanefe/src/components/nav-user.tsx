@@ -1,6 +1,7 @@
 'use client';
 
-import { redirect } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { BadgeCheckIcon, ChevronsUpDownIcon, LogOutIcon } from 'lucide-react';
 
 import { authClient } from '#/lib/auth-client';
@@ -30,6 +31,8 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -74,7 +77,10 @@ export function NavUser({
             <DropdownMenuItem
               onClick={async () => {
                 await authClient.signOut();
-                redirect({ to: '/login' });
+                queryClient.clear();
+                await navigate({
+                  to: '/login',
+                });
               }}
             >
               <LogOutIcon />

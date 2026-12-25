@@ -6,21 +6,12 @@ import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 
 export const Route = createFileRoute('/dash')({
-  beforeLoad: async ({ context, location }) => {
-    if (!context?.auth?.session) {
-      const { data: session, error } = await authClient.getSession();
-
-      if (!session || error) {
-        throw redirect({
-          search: {
-            redirect: location.href,
-          },
-          to: '/login',
-        });
-      }
+  beforeLoad: async ({ location }) => {
+    const { data: session } = await authClient.getSession();
+    if (!session) {
+      throw redirect({ to: '/login', search: { redirect: location.href } });
     }
   },
-
   component: DashLayout,
 });
 
