@@ -46,6 +46,9 @@ export function AddFeed() {
 
   const discoverFeeds = useMutation({
     ...feedsControllerDiscoverFeedMutation(),
+    onError: () => {
+      toast.error('No feeds found', { description: 'Check the URL and try again.' });
+    },
   });
   const createFeed = useMutation({
     ...feedsControllerNewFeedMutation(),
