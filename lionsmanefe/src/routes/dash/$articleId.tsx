@@ -14,6 +14,19 @@ export const Route = createFileRoute('/dash/$articleId')({
   component: ArticlePage,
 });
 
+function MediaItem({ url, type }: { url: string; type: string }) {
+  if (type.startsWith('video/')) {
+    return <video aria-label="Attached video" src={url} controls />;
+  }
+  if (type.startsWith('audio/')) {
+    return <audio aria-label="Attached audio" src={url} controls />;
+  }
+  if (type.startsWith('image/')) {
+    return <img alt="" src={url} />;
+  }
+  return <a href={url}>Download attachment</a>;
+}
+
 function ArticlePage() {
   const articleId = Route.useParams().articleId;
   const { data } = useSuspenseQuery({
@@ -117,55 +130,16 @@ function ArticlePage() {
           )}
 
           {data.image ? <img src={data.image!} /> : null}
-
-          {data.enclosuresCollection?.map((e) => {
-            if (e.mimeType && e.mimeType !== 'application/octet-stream')
-              if (e.mimeType.startsWith('video/')) {
-                return (
-                  <video
-                    aria-label="enclosure video did not include alt text"
-                    src={e.url}
-                    controls
-                  />
-                );
-              } else if (e.mimeType.startsWith('audio/')) {
-                return (
-                  <audio
-                    aria-label="enclosure audio did not include alt text"
-                    src={e.url}
-                    controls
-                  />
-                );
-              } else if (e.mimeType.startsWith('image/')) {
-                return <img aria-label="enclosure image did not include alt text" src={e.url} />;
-              } else {
-                return <img aria-label="enclosure image did not include alt text" src={e.url} />;
-              }
-          })}
-          {data.media?.map((e) => {
-            if (e.type && e.type !== 'application/octet-stream')
-              if (e.type.startsWith('video/')) {
-                return (
-                  <video
-                    aria-label="enclosure video did not include alt text"
-                    src={e.url!}
-                    controls
-                  />
-                );
-              } else if (e.type.startsWith('audio/')) {
-                return (
-                  <audio
-                    aria-label="enclosure audio did not include alt text"
-                    src={e.url!}
-                    controls
-                  />
-                );
-              } else if (e.type.startsWith('image/')) {
-                return <img aria-label="enclosure image did not include alt text" src={e.url!} />;
-              } else {
-                return <img aria-label="enclosure image did not include alt text" src={e.url!} />;
-              }
-          })}
+          {data.enclosuresCollection.map((e) =>
+            e.mimeType && e.mimeType !== 'application/octet-stream' ? (
+              <MediaItem key={e.url} url={e.url} type={e.mimeType} />
+            ) : null,
+          )}
+          {data.media?.map((m) =>
+            m.url && m.type && m.type !== 'application/octet-stream' ? (
+              <MediaItem key={m.url} url={m.url} type={m.type} />
+            ) : null,
+          )}
         </div>
         <footer className="flex flex-col items-center pt-8">
           <a className="text-primary font-bold hover:underline" href={data.url!}>
