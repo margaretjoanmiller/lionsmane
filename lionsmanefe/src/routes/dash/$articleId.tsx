@@ -1,14 +1,11 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import SolarStarBold from '~icons/solar/star-bold';
 import SolarStarLinear from '~icons/solar/star-linear';
 
-import {
-  articlesControllerGetArticleOptions,
-  articlesControllerGetArticleQueryKey,
-  articlesControllerUpdateArticleMutation,
-} from '#/client/@tanstack/react-query.gen.ts';
+import { articlesControllerGetArticleOptions } from '#/client/@tanstack/react-query.gen.ts';
+import { useUpdateArticle } from '#/hooks/use-update-article';
 import { BadgeOverflow } from '@/components/badge-overflow';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +16,6 @@ export const Route = createFileRoute('/dash/$articleId')({
 
 function ArticlePage() {
   const articleId = Route.useParams().articleId;
-  const queryClient = useQueryClient();
   const { data } = useSuspenseQuery({
     ...articlesControllerGetArticleOptions({
       path: {
@@ -28,36 +24,7 @@ function ArticlePage() {
     }),
   });
 
-  const { mutate } = useMutation({
-    ...articlesControllerUpdateArticleMutation(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: articlesControllerGetArticleQueryKey({
-          path: {
-            id: articleId,
-          },
-        }),
-      });
-    },
-  });
-
-  function markUnread() {
-    mutate({
-      path: { id: data.id },
-      body: {
-        isRead: false,
-      },
-    });
-  }
-
-  function markRead() {
-    mutate({
-      path: { id: data.id },
-      body: {
-        isRead: true,
-      },
-    });
-  }
+  const updateArticle = useUpdateArticle(articleId);
 
   const articleFeed =
     data.feedTitle && data.feedTitle.length > 20
@@ -75,30 +42,24 @@ function ArticlePage() {
             {data.isRead ? (
               <Button
                 className="ml-2 rounded-full"
-                onClick={markUnread}
+                onClick={() => updateArticle({ isRead: false })}
                 size="sm"
                 variant="secondary"
               >
                 Read
               </Button>
             ) : (
-              <Button className="ml-2 rounded-full" onClick={markRead} size="sm">
+              <Button
+                className="ml-2 rounded-full"
+                onClick={() => updateArticle({ isRead: true })}
+                size="sm"
+              >
                 Unread
               </Button>
             )}
             {data.isStarred && (
               <Button
-                onClick={() =>
-                  mutate({
-                    path: {
-                      id: data.id,
-                    },
-                    body: {
-                      isRead: data.isRead || false,
-                      isStarred: false,
-                    },
-                  })
-                }
+                onClick={() => updateArticle({ isStarred: false })}
                 size="icon"
                 variant="ghost"
               >
@@ -107,17 +68,7 @@ function ArticlePage() {
             )}
             {!data.isStarred && (
               <Button
-                onClick={() =>
-                  mutate({
-                    path: {
-                      id: data.id,
-                    },
-                    body: {
-                      isRead: data.isRead || false,
-                      isStarred: true,
-                    },
-                  })
-                }
+                onClick={() => updateArticle({ isStarred: true })}
                 size="icon"
                 variant="ghost"
               >

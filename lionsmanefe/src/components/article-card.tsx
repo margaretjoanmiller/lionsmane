@@ -1,16 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import React from 'react';
-import { toast } from 'sonner';
 import SolarStarBold from '~icons/solar/star-bold';
 import SolarStarLinear from '~icons/solar/star-linear';
 
-import {
-  articlesControllerGetArticlesInfiniteQueryKey,
-  articlesControllerUpdateArticleMutation,
-  feedsControllerFeedCountsQueryKey,
-} from '#/client/@tanstack/react-query.gen.ts';
+import { useUpdateArticle } from '#/hooks/use-update-article';
 import type { ArticleDetail } from '#/zod/article.zod.ts';
 import { Badge } from '@/components/ui/badge';
 
@@ -35,69 +29,19 @@ function ReadBadge({ read }: { read: boolean }) {
 export function ArticleCard({ article }: { article: ArticleDetail }) {
   const [dismissBlur, setDismissBlur] = React.useState(false);
 
-  const queryClient = useQueryClient();
-
-  const { mutate, error } = useMutation({
-    ...articlesControllerUpdateArticleMutation(),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: articlesControllerGetArticlesInfiniteQueryKey(),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: feedsControllerFeedCountsQueryKey(),
-        }),
-      ]);
-    },
-  });
-
-  if (error) {
-    toast.error('Error marking article as read', {
-      description: error.message,
-    });
-  }
+  const updateArticle = useUpdateArticle(article.id);
 
   const articleFeed =
     article.feedTitle && article.feedTitle.length > 20
       ? article.feedTitle.slice(0, 20) + '...'
       : article.feedTitle;
 
-  function markStarred() {
-    mutate({
-      path: {
-        id: article.id,
-      },
-      body: {
-        isStarred: true,
-      },
-    });
-  }
-  function markUnstarred() {
-    mutate({
-      path: {
-        id: article.id,
-      },
-      body: {
-        isStarred: false,
-      },
-    });
-  }
-
   const card = (
     <>
       <CardHeader>
         <CardTitle>
           <Link
-            onClick={() =>
-              mutate({
-                path: {
-                  id: article.id,
-                },
-                body: {
-                  isRead: true,
-                },
-              })
-            }
+            onClick={() => updateArticle({ isRead: true })}
             params={{ articleId: article.id }}
             to="/dash/$articleId"
           >
@@ -111,7 +55,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
               </Badge>
               {!article.isStarred && (
                 <Button
-                  onClick={markStarred}
+                  onClick={() => updateArticle({ isStarred: true })}
                   size="icon"
                   variant="ghost"
                   aria-label="Mark as starred"
@@ -121,7 +65,7 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
               )}
               {article.isStarred && (
                 <Button
-                  onClick={markUnstarred}
+                  onClick={() => updateArticle({ isStarred: false })}
                   size="icon"
                   variant="ghost"
                   aria-label="Mark as unstarred"
