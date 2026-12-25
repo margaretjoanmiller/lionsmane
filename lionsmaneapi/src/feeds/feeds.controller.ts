@@ -19,6 +19,7 @@ import {
 import { FileInterceptor, type UploadedMultipartFile } from '@nestjs/platform-fastify/multipart';
 import { Signal } from '@nestjs/resilience';
 import { ApiBadRequestResponse, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Session } from '@thallesp/nestjs-better-auth';
 import { z } from 'zod';
 
@@ -97,6 +98,7 @@ export class FeedsController {
     return this.subscriptionService.unreadsOut(session.user.id);
   }
 
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('discover')
   @ApiResponse({
     status: 200,
