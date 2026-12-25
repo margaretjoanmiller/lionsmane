@@ -17,7 +17,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor, type UploadedMultipartFile } from '@nestjs/platform-fastify/multipart';
-import { Signal } from '@nestjs/resilience';
+import { Signal, Timeout } from '@nestjs/resilience';
 import { ApiBadRequestResponse, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Session } from '@thallesp/nestjs-better-auth';
@@ -41,6 +41,7 @@ export class FeedsController {
   ) {}
 
   // OPML
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('opml')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_OPML_BYTES } }))
   uploadOpml(
@@ -99,6 +100,7 @@ export class FeedsController {
   }
 
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Timeout('30s')
   @Post('discover')
   @ApiResponse({
     status: 200,
@@ -113,6 +115,8 @@ export class FeedsController {
     return this.discoverService.discover(body.url, signal);
   }
 
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Timeout('30s')
   @Post('')
   @ApiResponse({
     status: 201,
