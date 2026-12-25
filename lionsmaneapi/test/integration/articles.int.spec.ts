@@ -74,6 +74,25 @@ describe('ArticlesService', () => {
     expect(artsu1.articles).toHaveLength(5);
   });
 
+  it('lists a truncated excerpt instead of the full text', async () => {
+    const em = ctx.orm.em.fork();
+    const u1 = await new UserFactory(em).createOne();
+    const feed = await new FeedsFactory(em).createOne();
+
+    await new ArticlesFactory(em)
+      .each((art) => {
+        art.feed = feed;
+        art.readableText = `\n  ${'a'.repeat(1000)}`;
+      })
+      .createOne();
+    await em.insert(Subscriptions, { user: u1, feed });
+
+    const { articles } = await ctx.inRequest(() => service.getArticles(u1.id, {}));
+
+    expect(articles.at(0)?.excerpt).toMatch(/^a{290,300}$/);
+    expect(articles.at(0)?.readableText).toBeUndefined();
+  });
+
   it('finds an article based on full text search', async () => {
     const em = ctx.orm.em.fork();
     const u1 = await new UserFactory(em).createOne();

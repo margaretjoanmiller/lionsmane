@@ -148,12 +148,10 @@ export function ArticleCard({ article }: { article: ArticleDetail }) {
                 src={article.image}
               />
             </div>
-            <div className="text-muted-foreground mt-1 line-clamp-3 text-sm">
-              {article.readableText}
-            </div>
+            <div className="text-muted-foreground mt-1 line-clamp-3 text-sm">{article.excerpt}</div>
           </>
         ) : (
-          <div className="text-muted-foreground line-clamp-5 text-sm">{article.readableText}</div>
+          <div className="text-muted-foreground line-clamp-5 text-sm">{article.excerpt}</div>
         )}
       </CardContent>
     </>

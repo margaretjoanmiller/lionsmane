@@ -315,8 +315,15 @@ export function cleanRaw(newArt: NewArticle) {
   doc.close();
 
   const readableRaw = new Readability(doc).parse();
-  const readableText = readableRaw?.textContent;
   const readableHtml = readableRaw?.content;
+
+  const descriptionEl = doc.createElement('div');
+  descriptionEl.innerHTML = cleanDescription;
+
+  const readableText = find(
+    [readableRaw?.textContent, descriptionEl.textContent],
+    (text) => !!text?.trim(),
+  );
 
   return {
     rawContent: cleanContent,

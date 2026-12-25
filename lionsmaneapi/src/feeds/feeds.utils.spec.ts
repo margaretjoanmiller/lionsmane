@@ -1,4 +1,4 @@
-import { parseArticlesFromXml, parseCleanFeed } from './feeds.utils.js';
+import { cleanRaw, parseArticlesFromXml, parseCleanFeed } from './feeds.utils.js';
 
 const DATE = '2026-12-01T00:00:00Z';
 
@@ -65,5 +65,17 @@ describe('parseCleanFeed', () => {
     const { feed } = parseCleanFeed(atom(''));
 
     expect('updated' in feed && feed.updated).toBeFalsy();
+  });
+});
+
+describe('cleanRaw', () => {
+  it.each([
+    ['uses the content when there is some', '<p>Content</p>', 'Content'],
+    ['falls back to the description without content', undefined, 'Summary text'],
+    ['falls back to the description when content is blank', '<p> \n </p>', 'Summary text'],
+  ])('%s', (_name, rawContent, expected) => {
+    const { textContent } = cleanRaw({ rawContent, description: '<p>Summary <b>text</b></p>' });
+
+    expect(textContent?.trim()).toBe(expected);
   });
 });

@@ -15,6 +15,7 @@ export const articleSchema = z.object({
   rawContent: z.string().nullish(),
   readableHtml: z.string().nullish(),
   readableText: z.string().nullish(),
+  excerpt: z.string().nullish(),
   fullArticleHtml: z.string().nullish(),
   fullArticleText: z.string().nullish(),
   keywords: z.array(z.string()).nullish(),
@@ -90,6 +91,7 @@ export type ArticleMinimal = z.infer<typeof articleMinimal>;
 export const newArticleSchema = articleSchema
   .omit({
     id: true,
+    excerpt: true,
     itunes: true,
     youtube: true,
     keywords: true,

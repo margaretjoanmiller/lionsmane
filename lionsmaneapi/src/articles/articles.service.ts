@@ -72,6 +72,7 @@ export class ArticlesService {
       url: article.url,
       hash: article.hash,
       description: article.description,
+      excerpt: article.excerpt,
       feedTitle: article.feedTitle,
       isRead: article.isRead,
       isStarred: article.isStarred,

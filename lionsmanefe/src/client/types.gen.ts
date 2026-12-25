@@ -430,6 +430,7 @@ export type ArticlesControllerGetArticlesResponses = {
       rawContent?: string | null;
       readableHtml?: string | null;
       readableText?: string | null;
+      excerpt?: string | null;
       fullArticleHtml?: string | null;
       fullArticleText?: string | null;
       keywords?: Array<string> | null;
@@ -528,6 +529,7 @@ export type ArticlesControllerSearchArticlesResponses = {
       rawContent?: string | null;
       readableHtml?: string | null;
       readableText?: string | null;
+      excerpt?: string | null;
       fullArticleHtml?: string | null;
       fullArticleText?: string | null;
       keywords?: Array<string> | null;
@@ -623,6 +625,7 @@ export type ArticlesControllerGetArticleResponses = {
     rawContent?: string | null;
     readableHtml?: string | null;
     readableText?: string | null;
+    excerpt?: string | null;
     fullArticleHtml?: string | null;
     fullArticleText?: string | null;
     keywords?: Array<string> | null;

@@ -990,6 +990,9 @@
                           "readableText": {
                             "type": ["string", "null"]
                           },
+                          "excerpt": {
+                            "type": ["string", "null"]
+                          },
                           "fullArticleHtml": {
                             "type": ["string", "null"]
                           },
@@ -1356,6 +1359,9 @@
                           "readableText": {
                             "type": ["string", "null"]
                           },
+                          "excerpt": {
+                            "type": ["string", "null"]
+                          },
                           "fullArticleHtml": {
                             "type": ["string", "null"]
                           },
@@ -1695,6 +1701,9 @@
                       "type": ["string", "null"]
                     },
                     "readableText": {
+                      "type": ["string", "null"]
+                    },
+                    "excerpt": {
                       "type": ["string", "null"]
                     },
                     "fullArticleHtml": {
