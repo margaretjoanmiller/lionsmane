@@ -1,5 +1,5 @@
 import { useForm } from '@tanstack/react-form';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -7,12 +7,10 @@ import AddOutlineIcon from '~icons/basil/add-outline';
 
 import {
   feedsControllerDiscoverFeedMutation,
-  feedsControllerFeedCountsQueryKey,
-  feedsControllerGetFeedsQueryKey,
   feedsControllerNewFeedMutation,
   foldersControllerGetFoldersOptions,
-  foldersControllerGetFoldersQueryKey,
 } from '#/client/@tanstack/react-query.gen.ts';
+import { useInvalidateFeeds } from '#/hooks/use-invalidate-feeds.ts';
 
 import { Button } from './ui/button';
 import {
@@ -42,7 +40,7 @@ export function AddFeed() {
 
   const [isOpen, setOpen] = useState(false);
 
-  const queryClient = useQueryClient();
+  const invalidateFeeds = useInvalidateFeeds();
 
   const discoverFeeds = useMutation({
     ...feedsControllerDiscoverFeedMutation(),
@@ -54,17 +52,7 @@ export function AddFeed() {
     ...feedsControllerNewFeedMutation(),
     onSuccess: async () => {
       setOpen(false);
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: feedsControllerGetFeedsQueryKey(),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: feedsControllerFeedCountsQueryKey(),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: foldersControllerGetFoldersQueryKey(),
-        }),
-      ]);
+      await invalidateFeeds();
       toast.success('Added feed');
       form.reset();
       setStep(0);

@@ -1,16 +1,14 @@
 import { useForm } from '@tanstack/react-form';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import {
-  articlesControllerGetArticlesInfiniteQueryKey,
   feedsControllerGetFeedsOptions,
-  feedsControllerGetFeedsQueryKey,
   feedsControllerUpdateFeedMutation,
   foldersControllerGetFoldersOptions,
-  foldersControllerGetFoldersQueryKey,
 } from '#/client/@tanstack/react-query.gen.ts';
 import { zFeedsControllerUpdateFeedBody } from '#/client/zod.gen.ts';
+import { useInvalidateFeeds } from '#/hooks/use-invalidate-feeds.ts';
 
 import { Button } from './ui/button';
 import {
@@ -26,7 +24,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from './ui/field';
 import { Spinner } from './ui/spinner';
 
 export default function EditFeed({ feedId, onClose }: { feedId: string; onClose: () => void }) {
-  const queryClient = useQueryClient();
+  const invalidateFeeds = useInvalidateFeeds();
 
   // The sidebar has already loaded both of these, so they come from the cache.
   const feeds = useQuery(feedsControllerGetFeedsOptions());
@@ -40,14 +38,7 @@ export default function EditFeed({ feedId, onClose }: { feedId: string; onClose:
     onSuccess: async () => {
       onClose();
       toast.success('Feed updated');
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: feedsControllerGetFeedsQueryKey() }),
-        queryClient.invalidateQueries({ queryKey: foldersControllerGetFoldersQueryKey() }),
-        // Folder pages list articles by folder, so moving a feed changes them too.
-        queryClient.invalidateQueries({
-          queryKey: articlesControllerGetArticlesInfiniteQueryKey(),
-        }),
-      ]);
+      await invalidateFeeds();
     },
     onError: () => {
       toast.error('Failed to update feed');

@@ -1,11 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+import { useMatchRoute, useNavigate } from '@tanstack/react-router';
 import TrashIcon from '~icons/lucide/trash';
 
-import {
-  feedsControllerDeleteFeedMutation,
-  feedsControllerGetFeedsQueryKey,
-  foldersControllerGetFoldersQueryKey,
-} from '#/client/@tanstack/react-query.gen.ts';
+import { feedsControllerDeleteFeedMutation } from '#/client/@tanstack/react-query.gen.ts';
+import { useInvalidateFeeds } from '#/hooks/use-invalidate-feeds.ts';
 
 import {
   AlertDialog,
@@ -19,14 +17,23 @@ import {
 } from './ui/alert-dialog';
 
 export default function DeleteFeed({ feedId, onClose }: { feedId: string; onClose: () => void }) {
-  const queryClient = useQueryClient();
+  const invalidateFeeds = useInvalidateFeeds();
+  const navigate = useNavigate();
+  const matchRoute = useMatchRoute();
   const deleteFeed = useMutation({
     ...feedsControllerDeleteFeedMutation(),
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: feedsControllerGetFeedsQueryKey() }),
-        queryClient.invalidateQueries({ queryKey: foldersControllerGetFoldersQueryKey() }),
-      ]);
+      if (
+        matchRoute({
+          to: '/dash/feed/$id',
+          params: {
+            id: feedId,
+          },
+        })
+      ) {
+        await navigate({ to: '/dash' });
+      }
+      await invalidateFeeds();
     },
   });
 
