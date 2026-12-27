@@ -1,5 +1,4 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { isDefined } from 'ts-extras';
 import DesertIslandIcon from '~icons/noto/desert-island';
 
 import { articlesControllerGetArticlesInfiniteOptions } from '#/client/@tanstack/react-query.gen.ts';
@@ -69,7 +68,10 @@ export default function ArticleList({ feedId, folderId, status }: ArticleListPro
   if (allArticles.length === 0) {
     return (
       <>
-        <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
+        <div className="flex items-center justify-between">
+          <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
+          <MarkAllRead feedId={feedId} folderId={folderId} />
+        </div>
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -84,11 +86,10 @@ export default function ArticleList({ feedId, folderId, status }: ArticleListPro
 
   return (
     <>
-      <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
-      <MarkAllRead
-        isFolder={isDefined(folderId) ? true : isDefined(feedId) ? false : undefined}
-        entityId={folderId || feedId}
-      />
+      <div className="flex items-center justify-between">
+        <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
+        <MarkAllRead feedId={feedId} folderId={folderId} />
+      </div>
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
         {allArticles.map((article) => (
           <ArticleCard article={article} key={article.id} />

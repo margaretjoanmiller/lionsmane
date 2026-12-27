@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { isDefined } from 'ts-extras';
+import { toast } from 'sonner';
 import TwotoneAllInboxIcon from '~icons/ic/twotone-all-inbox';
 
 import { articlesControllerMarkAllAsReadMutation } from '#/client/@tanstack/react-query.gen.ts';
@@ -8,46 +8,25 @@ import { useInvalidateFeeds } from '#/hooks/use-invalidate-feeds.ts';
 import { Button } from './ui/button';
 import { Tooltip, TooltipTrigger } from './ui/tooltip';
 
-export function MarkAllRead({ isFolder, entityId }: { isFolder?: boolean; entityId?: string }) {
+export function MarkAllRead({ feedId, folderId }: { feedId?: string; folderId?: string }) {
   const invalidateFeeds = useInvalidateFeeds();
 
   const { mutate } = useMutation({
     ...articlesControllerMarkAllAsReadMutation(),
+    onSuccess: () => invalidateFeeds(),
+    onError: () => toast.error('Could not mark articles as read'),
   });
 
-  let message: string;
-
-  if (!isDefined(isFolder)) {
-    message = 'Mark all articles as read';
-  } else if (isFolder === true) {
-    message = 'Mark all articles in folder as read';
-  } else {
-    message = 'Mark all articles in feed as read';
-  }
+  const scope = folderId ? ' in folder' : feedId ? ' in feed' : '';
+  const message = `Mark all articles${scope} as read`;
 
   return (
     <TooltipTrigger>
       <Button
-        className="justify-end"
         size="icon"
         variant="outline"
-        onClick={async () => {
-          if (!isDefined(isFolder)) {
-            mutate({});
-          } else if (isFolder === true) {
-            mutate({
-              query: {
-                folderId: entityId,
-              },
-            });
-          } else {
-            mutate({
-              query: {
-                feedId: entityId,
-              },
-            });
-          }
-          await invalidateFeeds();
+        onClick={() => {
+          mutate({ query: { feedId, folderId } });
         }}
       >
         <TwotoneAllInboxIcon />
