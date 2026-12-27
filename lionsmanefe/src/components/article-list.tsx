@@ -1,10 +1,12 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { isDefined } from 'ts-extras';
 import DesertIslandIcon from '~icons/noto/desert-island';
 
 import { articlesControllerGetArticlesInfiniteOptions } from '#/client/@tanstack/react-query.gen.ts';
 
 import { ArticleCard } from './article-card';
 import { ArticleFilterBar } from './article-filter-bar';
+import { MarkAllRead } from './mark-all-read';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from './ui/empty';
@@ -37,7 +39,7 @@ function ArticleCardSkeleton() {
 }
 
 export default function ArticleList({ feedId, folderId, status }: ArticleListProps) {
-  const { data, isLoading, isFetching, fetchNextPage, hasNextPage } = useInfiniteQuery({
+  const { data, isLoading, isFetching, fetchNextPage, hasNextPage, isSuccess } = useInfiniteQuery({
     ...articlesControllerGetArticlesInfiniteOptions({
       query: {
         ...(folderId ? { folderId } : {}),
@@ -60,7 +62,7 @@ export default function ArticleList({ feedId, folderId, status }: ArticleListPro
     );
   }
 
-  if (!data) return null;
+  if (!isSuccess) return null;
 
   const allArticles = data.pages.flatMap(({ articles }) => articles);
 
@@ -83,6 +85,10 @@ export default function ArticleList({ feedId, folderId, status }: ArticleListPro
   return (
     <>
       <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
+      <MarkAllRead
+        isFolder={isDefined(folderId) ? true : isDefined(feedId) ? false : undefined}
+        entityId={folderId || feedId}
+      />
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
         {allArticles.map((article) => (
           <ArticleCard article={article} key={article.id} />
