@@ -180,6 +180,14 @@ describe('ArticlesService', () => {
         }),
       );
       expect(articles).toHaveLength(25);
+      const { articles: readArts } = await ctx.inRequest(() =>
+        service.getArticles(u1.id, {
+          feedId: f1.id,
+          status: ArticleStatusFilter.Read,
+          length: 25,
+        }),
+      );
+      expect(readArts).toHaveLength(25);
     });
 
     it('throws NotFoundError for an existing feed the user is not subscribed to', async () => {
@@ -249,8 +257,54 @@ describe('ArticlesService', () => {
         }),
       );
       expect(articles).toHaveLength(25);
+      const { articles: readArts } = await ctx.inRequest(() =>
+        service.getArticles(u1.id, {
+          folderId: folder.id,
+          status: ArticleStatusFilter.Read,
+          length: 25,
+        }),
+      );
+      expect(readArts).toHaveLength(25);
     });
 
-    it("throws NotFoundError for another user's folder and leaves their articles unread");
+    it("throws NotFoundError for another user's folder and leaves their articles unread", async () => {
+      const em = ctx.orm.em.fork();
+      const u1 = await new UserFactory(em).createOne();
+      const u2 = await new UserFactory(em).createOne();
+      const f1 = await new FeedsFactory(em).createOne();
+
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f1;
+        })
+        .create(25);
+
+      const sub1 = await new SubscriptionsFactory(em).createOne({
+        user: u1,
+        feed: f1,
+      });
+      await new SubscriptionsFactory(em).createOne({
+        user: u2,
+        feed: f1,
+      });
+
+      const folder = await new FoldersFactory(em).createOne({
+        user: u1,
+        sub: sub1,
+      });
+
+      await expect(() =>
+        ctx.inRequest(() => service.markAllAsRead(u2.id, undefined, folder.id)),
+      ).rejects.toThrow(NotFoundError);
+
+      const { articles } = await ctx.inRequest(() =>
+        service.getArticles(u1.id, {
+          feedId: f1.id,
+          status: ArticleStatusFilter.Unread,
+          length: 25,
+        }),
+      );
+      expect(articles).toHaveLength(25);
+    });
   });
 });
