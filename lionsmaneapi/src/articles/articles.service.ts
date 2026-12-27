@@ -1,5 +1,6 @@
-import { EntityManager, EntityRepository, FilterQuery } from '@mikro-orm/core';
+import { EntityRepository, FilterQuery } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
+import { EntityManager, raw } from '@mikro-orm/postgresql';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { pickBy } from 'remeda';
 import { isDefined } from 'ts-extras';
@@ -217,5 +218,38 @@ export class ArticlesService {
         onConflictAction: 'merge',
       },
     );
+  }
+
+  async markAllAsRead(userId: string, feedId?: string, folderId?: string) {
+    if (feedId) {
+      await this.subscriptionRepo.findOneOrFail({
+        user: userId,
+        feed: feedId,
+      }); // throws 404 if feed not found
+    }
+
+    if (folderId) {
+      await this.em.findOneOrFail(Folders, {
+        id: folderId,
+        user: userId,
+      }); // throws 404 if folder not found
+    }
+
+    const unread = this.em
+      .createQueryBuilder(UserArticles, 'ua')
+      .select(['ua.user', 'ua.id', raw('true')])
+      .where({
+        user: userId,
+        isRead: false,
+        ...(feedId ? { feed: feedId } : {}),
+        ...(folderId ? { folder: folderId } : {}),
+      });
+
+    await this.em
+      .createQueryBuilder(UserArticleStates)
+      .insertFrom(unread, { columns: ['user', 'article', 'isRead'] })
+      .onConflict(['user', 'article'])
+      .merge(['isRead'])
+      .execute('run');
   }
 }

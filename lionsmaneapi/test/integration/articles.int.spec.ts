@@ -1,7 +1,7 @@
 import { NotFoundError } from '@mikro-orm/core';
 
 import { ArticlesModule } from '../../src/articles/articles.module.js';
-import { ArticlesService } from '../../src/articles/articles.service.js';
+import { ArticlesService, ArticleStatusFilter } from '../../src/articles/articles.service.js';
 import { Subscriptions } from '../../src/entities/Subscriptions.js';
 import { ArticlesFactory } from '../factories/articles.factory.js';
 import { FeedsFactory } from '../factories/feeds.factory.js';
@@ -120,5 +120,34 @@ describe('ArticlesService', () => {
     const pages = await ctx.inRequest(() => service.searchArticles('Gandalf', u1.id, undefined));
 
     expect(pages.articles).toHaveLength(1);
+  });
+
+  it('marks all user articles as read', async () => {
+    const em = ctx.orm.em.fork();
+    const u1 = await new UserFactory(em).createOne();
+    const u2 = await new UserFactory(em).createOne();
+    const feed = await new FeedsFactory(em).createOne();
+
+    await new ArticlesFactory(em)
+      .each((art) => {
+        art.feed = feed;
+      })
+      .create(25);
+    await em.insert(Subscriptions, { user: u1, feed });
+    await em.insert(Subscriptions, { user: u2, feed });
+
+    await ctx.inRequest(() => service.markAllAsRead(u1.id));
+
+    const { articles: u1Arts } = await ctx.inRequest(() =>
+      service.getArticles(u1.id, { status: ArticleStatusFilter.Read, length: 25 }),
+    );
+
+    expect(u1Arts).toHaveLength(25);
+
+    const { articles: u2Arts } = await ctx.inRequest(() =>
+      service.getArticles(u2.id, { status: ArticleStatusFilter.Unread, length: 25 }),
+    );
+
+    expect(u2Arts).toHaveLength(25);
   });
 });
