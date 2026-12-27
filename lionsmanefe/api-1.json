@@ -2007,6 +2007,45 @@
         "tags": ["Articles"]
       }
     },
+    "/articles/mark-all-read": {
+      "post": {
+        "operationId": "ArticlesController_markAllAsRead",
+        "parameters": [
+          {
+            "name": "feedId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+            }
+          },
+          {
+            "name": "folderId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized error"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": ["Articles"]
+      }
+    },
     "/folders": {
       "get": {
         "operationId": "FoldersController_getFolders",

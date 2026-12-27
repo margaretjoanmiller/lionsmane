@@ -13,6 +13,7 @@ import {
   appControllerGetHello,
   articlesControllerGetArticle,
   articlesControllerGetArticles,
+  articlesControllerMarkAllAsRead,
   articlesControllerSearchArticles,
   articlesControllerUpdateArticle,
   feedsControllerDeleteFeed,
@@ -36,6 +37,8 @@ import type {
   ArticlesControllerGetArticleResponse,
   ArticlesControllerGetArticlesData,
   ArticlesControllerGetArticlesResponse,
+  ArticlesControllerMarkAllAsReadData,
+  ArticlesControllerMarkAllAsReadResponse,
   ArticlesControllerSearchArticlesData,
   ArticlesControllerSearchArticlesResponse,
   ArticlesControllerUpdateArticleData,
@@ -542,6 +545,30 @@ export const articlesControllerUpdateArticleMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await articlesControllerUpdateArticle({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const articlesControllerMarkAllAsReadMutation = (
+  options?: Partial<Options<ArticlesControllerMarkAllAsReadData>>,
+): UseMutationOptions<
+  ArticlesControllerMarkAllAsReadResponse,
+  DefaultError,
+  Options<ArticlesControllerMarkAllAsReadData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ArticlesControllerMarkAllAsReadResponse,
+    DefaultError,
+    Options<ArticlesControllerMarkAllAsReadData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await articlesControllerMarkAllAsRead({
         ...options,
         ...fnOptions,
         throwOnError: true,

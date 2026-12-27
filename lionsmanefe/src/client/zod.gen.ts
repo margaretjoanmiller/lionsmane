@@ -588,6 +588,23 @@ export const zArticlesControllerUpdateArticlePath = z.object({
     ),
 });
 
+export const zArticlesControllerMarkAllAsReadQuery = z.object({
+  feedId: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    )
+    .optional(),
+  folderId: z
+    .uuid()
+    .regex(
+      /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$/,
+    )
+    .optional(),
+});
+
+export const zArticlesControllerMarkAllAsReadResponse = z.void();
+
 /**
  * Folder list
  */

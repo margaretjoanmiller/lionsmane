@@ -707,6 +707,34 @@ export type ArticlesControllerUpdateArticleResponses = {
   200: unknown;
 };
 
+export type ArticlesControllerMarkAllAsReadData = {
+  body?: never;
+  path?: never;
+  query?: {
+    feedId?: string;
+    folderId?: string;
+  };
+  url: '/articles/mark-all-read';
+};
+
+export type ArticlesControllerMarkAllAsReadErrors = {
+  /**
+   * Unauthorized error
+   */
+  401: unknown;
+  /**
+   * Internal server error
+   */
+  500: unknown;
+};
+
+export type ArticlesControllerMarkAllAsReadResponses = {
+  204: void;
+};
+
+export type ArticlesControllerMarkAllAsReadResponse =
+  ArticlesControllerMarkAllAsReadResponses[keyof ArticlesControllerMarkAllAsReadResponses];
+
 export type FoldersControllerGetFoldersData = {
   body?: never;
   path?: never;

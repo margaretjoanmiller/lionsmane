@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Query, SerializeOptions } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  SerializeOptions,
+} from '@nestjs/common';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 import { z } from 'zod';
@@ -91,5 +101,20 @@ export class ArticlesController {
     @Body({ schema: updateArticleSchema }) body: UpdateArticle,
   ) {
     return this.articlesService.changeArticleState(id, session.user.id, body);
+  }
+
+  @Post('mark-all-read')
+  @ApiResponse({
+    status: 204,
+  })
+  @HttpCode(204)
+  @ApiQuery({ name: 'feedId', required: false })
+  @ApiQuery({ name: 'folderId', required: false })
+  async markAllAsRead(
+    @Session() session: SessionObject,
+    @Query('feedId', { schema: z.uuidv7().optional() }) feedId: string | undefined,
+    @Query('folderId', { schema: z.uuidv7().optional() }) folderId: string | undefined,
+  ) {
+    return this.articlesService.markAllAsRead(session.user.id, feedId, folderId);
   }
 }

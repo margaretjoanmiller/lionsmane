@@ -12,6 +12,9 @@ import type {
   ArticlesControllerGetArticlesData,
   ArticlesControllerGetArticlesErrors,
   ArticlesControllerGetArticlesResponses,
+  ArticlesControllerMarkAllAsReadData,
+  ArticlesControllerMarkAllAsReadErrors,
+  ArticlesControllerMarkAllAsReadResponses,
   ArticlesControllerSearchArticlesData,
   ArticlesControllerSearchArticlesErrors,
   ArticlesControllerSearchArticlesResponses,
@@ -270,6 +273,19 @@ export const articlesControllerUpdateArticle = <ThrowOnError extends boolean = f
       ...options.headers,
     },
   });
+
+export const articlesControllerMarkAllAsRead = <ThrowOnError extends boolean = false>(
+  options?: Options<ArticlesControllerMarkAllAsReadData, ThrowOnError>,
+): RequestResult<
+  ArticlesControllerMarkAllAsReadResponses,
+  ArticlesControllerMarkAllAsReadErrors,
+  ThrowOnError
+> =>
+  (options?.client ?? client).post<
+    ArticlesControllerMarkAllAsReadResponses,
+    ArticlesControllerMarkAllAsReadErrors,
+    ThrowOnError
+  >({ url: '/articles/mark-all-read', ...options });
 
 export const foldersControllerGetFolders = <ThrowOnError extends boolean = false>(
   options?: Options<FoldersControllerGetFoldersData, ThrowOnError>,
