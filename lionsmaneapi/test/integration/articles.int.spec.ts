@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { NotFoundError } from '@mikro-orm/core';
 
 import { ArticlesModule } from '../../src/articles/articles.module.js';
@@ -143,11 +144,17 @@ describe('ArticlesService', () => {
     );
 
     expect(u1Arts).toHaveLength(25);
+    await expect(() =>
+      ctx.inRequest(() => service.markAllAsRead(u1.id, faker.string.alphanumeric())),
+    ).rejects.toThrow();
 
     const { articles: u2Arts } = await ctx.inRequest(() =>
       service.getArticles(u2.id, { status: ArticleStatusFilter.Unread, length: 25 }),
     );
 
     expect(u2Arts).toHaveLength(25);
+    await expect(() =>
+      ctx.inRequest(() => service.markAllAsRead(u2.id, faker.string.alphanumeric())),
+    ).rejects.toThrow();
   });
 });
