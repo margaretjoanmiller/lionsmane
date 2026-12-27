@@ -307,4 +307,38 @@ describe('ArticlesService', () => {
       expect(articles).toHaveLength(25);
     });
   });
+
+  it('marks an unread but starred article as read', async () => {
+    const em = ctx.orm.em.fork();
+    const user = await new UserFactory(em).createOne();
+    const feed = await new FeedsFactory(em).createOne();
+
+    const art = await new ArticlesFactory(em)
+      .each((a) => {
+        a.feed = feed;
+      })
+      .createOne();
+
+    await new SubscriptionsFactory(em).createOne({
+      user: user,
+      feed: feed,
+    });
+
+    await ctx.inRequest(() =>
+      service.changeArticleState(art.id, user.id, {
+        isStarred: true,
+      }),
+    );
+
+    await ctx.inRequest(() => service.markAllAsRead(user.id));
+
+    const { articles } = await ctx.inRequest(() =>
+      service.getArticles(user.id, {
+        feedId: feed.id,
+        status: ArticleStatusFilter.Read,
+      }),
+    );
+
+    expect(articles).toHaveLength(1);
+  });
 });
