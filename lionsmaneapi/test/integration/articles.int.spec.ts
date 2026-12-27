@@ -1,4 +1,3 @@
-import { faker } from '@faker-js/faker';
 import { NotFoundError } from '@mikro-orm/core';
 
 import { ArticlesModule } from '../../src/articles/articles.module.js';
@@ -6,6 +5,8 @@ import { ArticlesService, ArticleStatusFilter } from '../../src/articles/article
 import { Subscriptions } from '../../src/entities/Subscriptions.js';
 import { ArticlesFactory } from '../factories/articles.factory.js';
 import { FeedsFactory } from '../factories/feeds.factory.js';
+import { FoldersFactory } from '../factories/folders.factory.js';
+import { SubscriptionsFactory } from '../factories/subscriptions.factory.js';
 import { UserFactory } from '../factories/user.factory.js';
 import { createTestModule } from './create-test-module.js';
 
@@ -142,19 +143,114 @@ describe('ArticlesService', () => {
     const { articles: u1Arts } = await ctx.inRequest(() =>
       service.getArticles(u1.id, { status: ArticleStatusFilter.Read, length: 25 }),
     );
-
     expect(u1Arts).toHaveLength(25);
-    await expect(() =>
-      ctx.inRequest(() => service.markAllAsRead(u1.id, faker.string.alphanumeric())),
-    ).rejects.toThrow();
 
     const { articles: u2Arts } = await ctx.inRequest(() =>
       service.getArticles(u2.id, { status: ArticleStatusFilter.Unread, length: 25 }),
     );
-
     expect(u2Arts).toHaveLength(25);
-    await expect(() =>
-      ctx.inRequest(() => service.markAllAsRead(u2.id, faker.string.alphanumeric())),
-    ).rejects.toThrow();
+  });
+
+  describe('markAllAsRead scoping', () => {
+    it('marks only the given feed as read and leaves other subscribed feeds unread', async () => {
+      const em = ctx.orm.em.fork();
+      const u1 = await new UserFactory(em).createOne();
+      const f1 = await new FeedsFactory(em).createOne();
+      const f2 = await new FeedsFactory(em).createOne();
+
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f1;
+        })
+        .create(25);
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f2;
+        })
+        .create(25);
+      await em.insert(Subscriptions, { user: u1, feed: f1 });
+      await em.insert(Subscriptions, { user: u1, feed: f2 });
+
+      await ctx.inRequest(() => service.markAllAsRead(u1.id, f1.id));
+      const { articles } = await ctx.inRequest(() =>
+        service.getArticles(u1.id, {
+          feedId: f2.id,
+          status: ArticleStatusFilter.Unread,
+          length: 25,
+        }),
+      );
+      expect(articles).toHaveLength(25);
+    });
+
+    it('throws NotFoundError for an existing feed the user is not subscribed to', async () => {
+      const em = ctx.orm.em.fork();
+      const u1 = await new UserFactory(em).createOne();
+      const f1 = await new FeedsFactory(em).createOne();
+      const f2 = await new FeedsFactory(em).createOne();
+
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f1;
+        })
+        .create(25);
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f2;
+        })
+        .create(25);
+      await em.insert(Subscriptions, { user: u1, feed: f1 });
+
+      await expect(() => ctx.inRequest(() => service.markAllAsRead(u1.id, f2.id))).rejects.toThrow(
+        NotFoundError,
+      );
+    });
+
+    it('marks only feeds in the given folder as read and leaves feeds outside the folder unread', async () => {
+      const em = ctx.orm.em.fork();
+      const u1 = await new UserFactory(em).createOne();
+      const f1 = await new FeedsFactory(em).createOne();
+      const f2 = await new FeedsFactory(em).createOne();
+
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f1;
+        })
+        .create(25);
+      await new ArticlesFactory(em)
+        .each((art) => {
+          art.feed = f2;
+        })
+        .create(25);
+
+      const sub1 = await new SubscriptionsFactory(em).createOne({
+        user: u1,
+        feed: f1,
+      });
+      const sub2 = await new SubscriptionsFactory(em).createOne({
+        user: u1,
+        feed: f2,
+      });
+
+      const folder = await new FoldersFactory(em).createOne({
+        user: u1,
+        sub: sub1,
+      });
+      await new FoldersFactory(em).createOne({
+        user: u1,
+        sub: sub2,
+      });
+
+      await ctx.inRequest(() => service.markAllAsRead(u1.id, undefined, folder.id));
+      const { articles } = await ctx.inRequest(() =>
+        service.getArticles(u1.id, {
+          feedId: f2.id,
+          status: ArticleStatusFilter.Unread,
+          length: 25,
+        }),
+      );
+      expect(articles).toHaveLength(25);
+    });
+
+    it("throws NotFoundError for another user's folder and leaves their articles unread");
   });
 });
