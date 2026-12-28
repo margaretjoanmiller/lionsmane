@@ -1196,6 +1196,23 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "search_vector": {
+          "name": "search_vector",
+          "type": "tsvector",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "generated": "((setweight(to_tsvector('simple'::regconfig, COALESCE(title, ''::text)), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, COALESCE(description, ''::text)), 'B'::\"char\")) || setweight(to_tsvector('simple'::regconfig, COALESCE(readable_text, ''::text)), 'C'::\"char\")) stored"
+        },
         "title": {
           "name": "title",
           "type": "text",
@@ -1307,13 +1324,12 @@
           "unique": false
         },
         {
-          "columnNames": ["to_tsvector(simple::regconfig, readable_text)"],
+          "columnNames": ["search_vector"],
           "composite": false,
           "constraint": false,
-          "keyName": "articles_readable_text_index",
+          "keyName": "articles_search_vector_index",
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX articles_readable_text_index ON public.articles USING gin (to_tsvector('simple'::regconfig, readable_text))",
           "type": "gin"
         }
       ],
@@ -5466,7 +5482,7 @@
     {
       "name": "user_articles",
       "schema": "public",
-      "definition": "SELECT a.id,\n    a.title,\n    a.url,\n    a.hash,\n    a.description,\n    a.raw_content,\n    a.readable_html,\n    a.readable_text,\n    ltrim(\"left\"(a.readable_text, 300), ' \n\r\t'::text) AS excerpt,\n    a.full_article_html,\n    a.full_article_text,\n    a.keywords,\n    a.published,\n    a.updated,\n    a.categories,\n    a.authors,\n    a.image,\n    a.image_alt,\n    a.media,\n    a.itunes,\n    a.youtube,\n    a.feed_id,\n    f.title AS feed_title,\n    s.user_id,\n    s.folder_id,\n    COALESCE(uas.is_read, false) AS is_read,\n    COALESCE(uas.is_starred, false) AS is_starred,\n    COALESCE(uas.is_hidden, false) AS is_hidden,\n    COALESCE(uas.is_blurred, false) AS is_blurred,\n    uas.content_warning,\n    COALESCE(( SELECT jsonb_agg(jsonb_build_object('url', e.url, 'mimeType', e.mime_type, 'size', e.size) ORDER BY e.id) AS jsonb_agg\n           FROM enclosures e\n          WHERE (e.article_id = a.id)), '[]'::jsonb) AS enclosures\n   FROM (((articles a\n     JOIN subscriptions s ON ((s.feed_id = a.feed_id)))\n     JOIN feeds f ON ((f.id = a.feed_id)))\n     LEFT JOIN user_article_states uas ON (((uas.\"articleId\" = a.id) AND ((uas.\"userId\")::text = (s.user_id)::text))))"
+      "definition": "SELECT a.id,\n    a.title,\n    a.url,\n    a.hash,\n    a.description,\n    a.raw_content,\n    a.readable_html,\n    a.readable_text,\n    ltrim(\"left\"(a.readable_text, 300), ' \n\r\t'::text) AS excerpt,\n    a.full_article_html,\n    a.full_article_text,\n    a.keywords,\n    a.published,\n    a.updated,\n    a.categories,\n    a.authors,\n    a.image,\n    a.image_alt,\n    a.media,\n    a.itunes,\n    a.youtube,\n    a.feed_id,\n    f.title AS feed_title,\n    s.user_id,\n    s.folder_id,\n    COALESCE(uas.is_read, false) AS is_read,\n    COALESCE(uas.is_starred, false) AS is_starred,\n    COALESCE(uas.is_hidden, false) AS is_hidden,\n    COALESCE(uas.is_blurred, false) AS is_blurred,\n    uas.content_warning,\n    COALESCE(( SELECT jsonb_agg(jsonb_build_object('url', e.url, 'mimeType', e.mime_type, 'size', e.size) ORDER BY e.id) AS jsonb_agg\n           FROM enclosures e\n          WHERE (e.article_id = a.id)), '[]'::jsonb) AS enclosures,\n    a.search_vector\n   FROM (((articles a\n     JOIN subscriptions s ON ((s.feed_id = a.feed_id)))\n     JOIN feeds f ON ((f.id = a.feed_id)))\n     LEFT JOIN user_article_states uas ON (((uas.\"articleId\" = a.id) AND ((uas.\"userId\")::text = (s.user_id)::text))))"
     }
   ],
   "nativeEnums": {

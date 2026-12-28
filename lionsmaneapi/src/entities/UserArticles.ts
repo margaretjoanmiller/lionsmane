@@ -38,7 +38,8 @@ export const USER_ARTICLES_VIEW = `select
   coalesce(uas."is_hidden", false) as "is_hidden",
   coalesce(uas."is_blurred", false) as "is_blurred",
   uas."content_warning" as "content_warning",
-  coalesce((select jsonb_agg(jsonb_build_object('url', e."url", 'mimeType', e."mime_type", 'size', e."size") order by e."id") from "enclosures" e where e."article_id" = a."id"), '[]'::jsonb) as "enclosures"
+  coalesce((select jsonb_agg(jsonb_build_object('url', e."url", 'mimeType', e."mime_type", 'size', e."size") order by e."id") from "enclosures" e where e."article_id" = a."id"), '[]'::jsonb) as "enclosures",
+  a."search_vector" as "search_vector"
 from "articles" a
 join "subscriptions" s on s."feed_id" = a."feed_id"
 join "feeds" f on f."id" = a."feed_id"
@@ -81,6 +82,7 @@ export const UserArticlesSchema = defineEntity({
     isBlurred: p.boolean().name('is_blurred'),
     contentWarning: p.string().array().columnType('varchar[]').name('content_warning').nullable(),
     enclosures: p.json<EnclosureJson[]>().name('enclosures'),
+    searchVector: p.text().columnType('tsvector').name('search_vector').nullable().lazy(),
   },
   primaryKeys: ['id', 'user'],
 });

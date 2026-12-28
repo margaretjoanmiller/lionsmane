@@ -5,6 +5,18 @@ import { Enclosures } from './Enclosures.js';
 import { Feeds } from './Feeds.js';
 import { UserArticleStates } from './UserArticleStates.js';
 
+// 'simple' does no stemming, so it treats every language the same.
+const SEARCH_VECTOR = `(${[
+  ['title', 'A'],
+  ['description', 'B'],
+  ['readable_text', 'C'],
+]
+  .map(
+    ([column, weight]) =>
+      `setweight(to_tsvector('simple', coalesce("${column}", '')), '${weight}')`,
+  )
+  .join(' || ')}) stored`;
+
 export const ArticlesSchema = defineEntity({
   name: 'Articles',
   properties: {
@@ -29,6 +41,7 @@ export const ArticlesSchema = defineEntity({
     itunes: p.json<ItunesNs.Item>().nullable(),
     youtube: p.json<YtNs.Item>().nullable(),
     contentHash: p.text().nullable(),
+    searchVector: p.text().columnType('tsvector').generated(SEARCH_VECTOR).nullable().lazy(),
     feed: () => p.manyToOne(Feeds).deleteRule('cascade'),
     enclosuresCollection: () =>
       p.oneToMany(Enclosures).mappedBy('article').cascade(Cascade.ALL).orphanRemoval(true),
@@ -46,7 +59,7 @@ export const ArticlesSchema = defineEntity({
     },
     {
       type: 'fulltext',
-      properties: ['readableText'],
+      properties: ['searchVector'],
     },
   ],
   uniques: [{ properties: ['hash', 'feed'] }],

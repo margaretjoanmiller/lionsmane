@@ -126,7 +126,9 @@ export class ArticlesService {
     const search = await this.userArticleRepo.findByCursor({
       where: {
         user: userId,
-        readableText: { $fulltext: query },
+        // $fulltext only supports plainto_tsquery, which has no phrases or exclusions.
+        [raw((alias) => `${alias}.search_vector @@ websearch_to_tsquery('simple', ?)`, [query])]:
+          [],
       },
       first: length ?? 10,
       ...(cursor ? { after: cursor } : {}),
