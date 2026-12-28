@@ -49,6 +49,8 @@ services:
       POSTGRES_DB_MAIN: ${POSTGRES_DB_MAIN:-lion}
       POSTGRES_DB_QUEUE: ${POSTGRES_DB_QUEUE:-queue}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?error}
+      FRONTEND_URL: ${FRONTEND_URL}
+      HOST_URL: ${HOST_URL}
       NODE_ENV: production
       TRUST_PROXY: ${TRUST_PROXY:-}
     depends_on:

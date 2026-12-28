@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import z from 'zod';
+import { z } from 'zod';
 
 import { authClient } from '#/lib/auth-client';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       onSubmit: loginSchema,
     },
     onSubmit: async ({ value }) => {
-      const { data, error } = await authClient.signIn.email({
+      const { error } = await authClient.signIn.email({
         email: value.email,
         password: value.password,
       });
@@ -114,9 +114,6 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
               <Field>
                 <Button type="submit" form="login-form">
                   Login
-                </Button>
-                <Button variant="outline" type="button">
-                  Login with Google
                 </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account? <Link to="/signup">Sign up</Link>
