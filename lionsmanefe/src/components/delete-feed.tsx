@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMatchRoute, useNavigate } from '@tanstack/react-router';
+import { toast } from 'sonner';
 import TrashIcon from '~icons/lucide/trash';
 
 import { feedsControllerDeleteFeedMutation } from '#/client/@tanstack/react-query.gen.ts';
@@ -34,6 +35,9 @@ export default function DeleteFeed({ feedId, onClose }: { feedId: string; onClos
         await navigate({ to: '/dash' });
       }
       await invalidateFeeds();
+    },
+    onError: () => {
+      toast.error('Error deleting feed');
     },
   });
 
