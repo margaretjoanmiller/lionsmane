@@ -9,6 +9,7 @@ import {
   generateOpml,
   ItunesNs,
   JsonFeed,
+  type MediaNs,
   Opml,
   parseFeed,
   parseOpml,
@@ -18,7 +19,7 @@ import {
 } from 'feedsmith';
 import { JSDOM } from 'jsdom';
 import { concat, find, flatMap, map, pipe, uniqueBy } from 'remeda';
-import { isDefined, isPresent, isPropertyDefined } from 'ts-extras';
+import { isDefined, isPresent } from 'ts-extras';
 import { match, P } from 'ts-pattern';
 import { Merge } from 'type-fest';
 
@@ -70,9 +71,34 @@ export function parseCleanFeed(raw: string) {
   );
 }
 
-export function isUsableDate(date: Date | null | undefined, cutoff: Date | null): boolean {
-  if (!date || Number.isNaN(date.getTime())) return false;
-  return cutoff === null || isAfter(date, cutoff);
+/** Undated items always pass; they get a date when they are first stored. */
+function isWithinCutoff(date: Date | undefined, cutoff: Date | null): boolean {
+  return !date || cutoff === null || isAfter(date, cutoff);
+}
+
+function plainTextToHtml(text: string | undefined): string | undefined {
+  return text
+    ?.replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replace(/\r?\n/g, '<br>\n');
+}
+
+function formatAuthor(author: { name?: string; email?: string; link?: string }) {
+  const { name, email, link } = author;
+  return [name, name && email ? `<${email}>` : email, link].filter(Boolean).join(' ') || undefined;
+}
+
+// media:description is plain text unless it says otherwise.
+function mediaDescription(media: MediaNs.ItemOrFeed | undefined): string | undefined {
+  const description =
+    media?.description ?? media?.groups?.map((g) => g.description).find(isPresent);
+  return description?.type === 'html' ? description.value : plainTextToHtml(description?.value);
+}
+
+/** Picks the link to the page an Atom entry or feed describes. */
+export function pickArticleLink(links: Array<AtomFeed.Link<Date>> | undefined): string | undefined {
+  return links?.find((l) => !isPresent(l.rel) || l.rel === 'alternate')?.href;
 }
 
 export function dateKey(date: Date | null | undefined): string | null {
@@ -85,40 +111,35 @@ export function parseArticlesAtom(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter((i) => i.published || i.updated)
-    .filter((i) => {
-      if (i.updated) return isUsableDate(i.updated, cutoff);
-      if (i.published) return isUsableDate(i.published, cutoff);
-      return false;
-    })
+    .filter((i) => isWithinCutoff(i.updated ?? i.published, cutoff))
     .map((i) => {
+      const url = pickArticleLink(i.links);
       const hash = resolveHash(
         i.id,
-        i.links?.at(0)?.href,
+        url,
         joined(i.title?.value, dateKey(i.published ?? i.updated)),
       );
 
       if (!hash) return null;
 
-      if (i.published === undefined && i.updated === undefined) {
-        return null;
-      }
-
       return {
         hasSourceId: hasText(i.id),
         article: {
           title: i.title?.value || undefined,
-          url: i.links?.at(0)?.href,
+          url,
           hash,
-          description: i.summary?.value,
+          description: i.summary?.value ?? mediaDescription(i.media),
           rawContent: i.content?.value,
-          published: (i.published || i.updated)!,
+          published: i.published ?? i.updated,
           updated: i.updated,
           categories: i.categories?.map((c) => c.label).filter(isPresent),
           authors: i.authors
-            ?.map((a) => (a.email ? `${a.name} <${a.email}>` : a.name))
+            ?.map((a) => formatAuthor({ name: a.name, email: a.email }))
             .filter(isDefined),
           image: extractAtomImage(i),
+          media: i.media?.contents,
+          itunes: i.itunes,
+          youtube: i.yt,
           feedId,
         },
         enclosures:
@@ -146,10 +167,13 @@ export function parseArticlesRss(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter(isPropertyDefined('pubDate'))
-    .filter((i) => isUsableDate(i.pubDate, cutoff))
+    .map((i) => ({
+      ...i,
+      published: i.pubDate ?? i.dc?.dates?.find(isPresent) ?? i.atom?.published,
+    }))
+    .filter((i) => isWithinCutoff(i.published, cutoff))
     .map((i) => {
-      const hash = resolveHash(i.guid?.value, i.link, joined(i.title, dateKey(i.pubDate)));
+      const hash = resolveHash(i.guid?.value, i.link, joined(i.title, dateKey(i.published)));
       if (!hash) return null;
 
       return {
@@ -160,14 +184,10 @@ export function parseArticlesRss(
           hash,
           description: i.description,
           rawContent: i.content?.encoded,
-          published: i.pubDate,
+          published: i.published,
           updated: i.atom?.updated,
           categories: i.categories?.map((c) => c.name).filter(isPresent),
-          authors: i.authors
-            ?.map((a) =>
-              a.email ? `${a.name} <${a.email}> ${a.link}` : `${a.name} ${a.link}`.trimEnd(),
-            )
-            .filter(isDefined),
+          authors: i.authors?.map(formatAuthor).filter(isDefined) ?? i.dc?.creators,
           image: extractRssImage(i),
           media: i.media?.contents,
           itunes: i.itunes,
@@ -197,8 +217,7 @@ export function parseArticlesJson(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter(isPropertyDefined('date_published'))
-    .filter((i) => isUsableDate(i.date_published, cutoff))
+    .filter((i) => isWithinCutoff(i.date_published, cutoff))
     .map((i) => {
       const hash = resolveHash(
         i.id,
@@ -215,11 +234,11 @@ export function parseArticlesJson(
           url: i.url,
           hash,
           description: i.summary,
-          rawContent: i.content_text,
+          rawContent: i.content_html || plainTextToHtml(i.content_text),
           published: i.date_published,
           updated: i.date_modified,
           authors: i.authors
-            ?.map((a) => (a.url ? `${a.name} <${a.url}>` : a.name))
+            ?.map((a) => formatAuthor({ name: a.name, email: a.url }))
             .filter(isDefined),
           image: extractJsonImage(i),
           feedId,
@@ -248,32 +267,29 @@ export function parseArticlesRdf(
   feedId: string,
 ): Array<ParsedItem> {
   return items
-    .filter(isPropertyDefined('atom'))
-    .filter((i) => i.atom?.published && isUsableDate(i.atom?.published, cutoff))
+    .map((i) => ({ ...i, published: i.atom?.published ?? i.dc?.dates?.find(isPresent) }))
+    .filter((i) => isWithinCutoff(i.published, cutoff))
     .map((i) => {
-      if (i.atom?.published) {
-        const hash = resolveHash(i.atom?.id, i.rdf?.about, i.link);
-        if (!hash) return null;
+      const hash = resolveHash(i.atom?.id, i.rdf?.about, i.link);
+      if (!hash) return null;
 
-        return {
-          hasSourceId: hasText(i.atom?.id, i.rdf?.about),
-          article: {
-            title: i.title || undefined,
-            url: i.link,
-            hash,
-            image: extractRdfImage(i),
-            media: i.media?.contents,
-            description: i.description,
-            rawContent: i.content?.encoded,
-            published: i.atom?.published,
-            updated: i.atom?.updated,
-            authors: i.atom?.authors?.map((a) => a.name).filter(isDefined),
-            feedId,
-          },
-          enclosures: [],
-        };
-      }
-      return null;
+      return {
+        hasSourceId: hasText(i.atom?.id, i.rdf?.about),
+        article: {
+          title: i.title || undefined,
+          url: i.link,
+          hash,
+          image: extractRdfImage(i),
+          media: i.media?.contents,
+          description: i.description,
+          rawContent: i.content?.encoded,
+          published: i.published,
+          updated: i.atom?.updated,
+          authors: i.atom?.authors?.map((a) => a.name).filter(isDefined) ?? i.dc?.creators,
+          feedId,
+        },
+        enclosures: [],
+      };
     })
     .filter(isPresent);
 }

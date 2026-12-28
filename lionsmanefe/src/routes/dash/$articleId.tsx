@@ -142,9 +142,11 @@ function ArticlePage() {
           )}
         </div>
         <footer className="flex flex-col items-center pt-8">
-          <a className="text-primary font-bold hover:underline" href={data.url!}>
-            Original article
-          </a>
+          {data.url ? (
+            <a className="text-primary font-bold hover:underline" href={data.url}>
+              Original article
+            </a>
+          ) : null}
           <div className="grid-flow-row pt-2">
             {
               //TODO: dynamic width

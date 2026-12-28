@@ -2,7 +2,7 @@ import { EntityRepository, type RequiredEntityData } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
-import { chunk, pickBy } from 'remeda';
+import { chunk, isDeepEqual, pickBy } from 'remeda';
 import { isPresent } from 'ts-extras';
 
 import { Articles } from '../entities/Articles.js';
@@ -42,6 +42,7 @@ export class ArticleReconciliationService {
     const byHash = new Map(existing.map((a) => [a.hash, a]));
     const byUrl = new Map(existing.filter((a) => a.url !== null).map((a) => [a.url as string, a]));
 
+    const firstSeen = Date.now();
     const pending: Array<PendingArticle> = [];
     const pendingByHash = new Map<string, PendingArticle>();
     const pendingByUrl = new Map<string, PendingArticle>();
@@ -92,7 +93,8 @@ export class ArticleReconciliationService {
         readableText: cleaned.textContent,
         fullArticleHtml: incoming.fullArticleHtml ?? null,
         fullArticleText: incoming.fullArticleText ?? null,
-        published: incoming.published ?? null,
+        // Undated articles use the time we first saw them, staggered to keep feed order.
+        published: incoming.published ?? new Date(firstSeen - pending.length),
         updated: incoming.updated ?? null,
         categories: incoming.categories ?? null,
         authors: incoming.authors ?? null,
@@ -165,6 +167,14 @@ function sameDate(a: Date | null | undefined, b: Date | null | undefined): boole
   return (a?.getTime() ?? null) === (b?.getTime() ?? null);
 }
 
+/** An undated item keeps the date it was stored with. */
+function publishedChanged(
+  stored: Date | null | undefined,
+  incoming: Date | null | undefined,
+): boolean {
+  return !!incoming && !sameDate(stored, incoming);
+}
+
 function contentHashOf(incoming: ParsedItem['article']): string {
   return hashSource(JSON.stringify([incoming.rawContent ?? null, incoming.description ?? null]));
 }
@@ -203,7 +213,7 @@ function pendingArticleChanged(
     row.title !== (incoming.title ?? null) ||
     row.url !== (incoming.url ?? null) ||
     row.contentHash !== contentHashOf(incoming) ||
-    !sameDate(row.published as Date | null | undefined, incoming.published) ||
+    publishedChanged(row.published as Date | null | undefined, incoming.published) ||
     !sameDate(row.updated as Date | null | undefined, incoming.updated)
   );
 }
@@ -213,7 +223,8 @@ function articleChanged(existing: Articles, incoming: ParsedItem['article']): bo
     existing.title !== (incoming.title ?? null) ||
     existing.url !== (incoming.url ?? null) ||
     existing.contentHash !== contentHashOf(incoming) ||
-    !sameDate(existing.published, incoming.published) ||
-    !sameDate(existing.updated, incoming.updated)
+    publishedChanged(existing.published, incoming.published) ||
+    !sameDate(existing.updated, incoming.updated) ||
+    !isDeepEqual(existing.authors ?? null, incoming.authors ?? null)
   );
 }

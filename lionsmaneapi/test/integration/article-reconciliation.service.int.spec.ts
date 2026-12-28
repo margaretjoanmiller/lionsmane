@@ -123,4 +123,25 @@ describe('ArticleReconciliationService', () => {
     expect(arts).toHaveLength(1);
     expect(arts.at(0)?.rawContent).toBe('untouched');
   });
+
+  it('keeps the first-seen date and feed order of undated articles', async () => {
+    const em = ctx.orm.em.fork();
+    const feed = await new FeedsFactory(em).createOne();
+    const undated = ['newest', 'oldest'].map((title): ParsedItem => ({
+      article: { title, feedId: feed.id, hash: hashSource(title) },
+      enclosures: [],
+      hasSourceId: true,
+    }));
+    const stored = () =>
+      em.fork().find(Articles, { feed: feed.id }, { orderBy: { published: 'desc' } });
+
+    await ctx.inRequest(() => service.persist(undated, feed.id));
+    const first = await stored();
+    await ctx.inRequest(() => service.persist(undated, feed.id));
+    const second = await stored();
+
+    expect(first.map((a) => a.title)).toEqual(['newest', 'oldest']);
+    expect(first.every((a) => a.published)).toBe(true);
+    expect(second.map((a) => a.published)).toEqual(first.map((a) => a.published));
+  });
 });

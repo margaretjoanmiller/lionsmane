@@ -13,7 +13,7 @@ import { Feeds } from '../entities/Feeds.js';
 import { FetcherService } from '../fetcher/fetcher.service.js';
 import { ArticleReconciliationService } from './article-reconciliation.service.js';
 import { calculateNextFetchAt, permanentFailureFetchAt } from './feed-cadence.js';
-import { parseArticlesFromXml, parseCleanFeed } from './feeds.utils.js';
+import { parseArticlesFromXml, parseCleanFeed, pickArticleLink } from './feeds.utils.js';
 
 const IMPORT_CUTOFF_MONTHS = 3;
 
@@ -198,7 +198,7 @@ function parseAtomFeed(feed: AtomFeed.Feed<Date>, url: URL): FeedMetadata {
     title: feed.title?.value || url.toString(),
     subtitle: feed.subtitle?.value,
     url: url.toString(),
-    siteUrl: feed.links?.at(0)?.href || url.origin,
+    siteUrl: pickArticleLink(feed.links) || url.origin,
     updated: feed.updated,
     categories: feed.categories?.map((c) => c.label).filter(isDefined) || [],
     itunes: feed.itunes,
