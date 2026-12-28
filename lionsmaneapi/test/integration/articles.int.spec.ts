@@ -124,6 +124,60 @@ describe('ArticlesService', () => {
     expect(pages.articles).toHaveLength(1);
   });
 
+  describe('search syntax', () => {
+    const search = async (query: string) => {
+      const em = ctx.orm.em.fork();
+      const user = await new UserFactory(em).createOne();
+      const feed = await new FeedsFactory(em).createOne();
+      const articles = [
+        { title: 'Wizard news', description: null, readableText: 'Gandalf met Pippin' },
+        { title: null, description: '<p class="fancy">Pippin sings</p>', readableText: 'A song' },
+        { title: 'Hobbits', description: null, readableText: 'Pippin met Gandalf' },
+      ];
+      for (const article of articles) {
+        // oxlint-disable-next-line no-await-in-loop
+        await new ArticlesFactory(em).createOne({ ...article, feed });
+      }
+      await em.insert(Subscriptions, { user, feed });
+
+      const found = await ctx.inRequest(() => service.searchArticles(query, user.id));
+      return found.articles.map((a) => a.title ?? 'untitled').toSorted();
+    };
+
+    it.each([
+      ['a title', 'wizard', ['Wizard news']],
+      ['a description, without a title', 'sings', ['untitled']],
+      ['words across fields', 'hobbits gandalf', ['Hobbits']],
+      ['an exact phrase', '"met pippin"', ['Wizard news']],
+      ['either word', 'wizard or hobbits', ['Hobbits', 'Wizard news']],
+      ['an exclusion', 'pippin -gandalf', ['untitled']],
+      ['no html markup', 'fancy', []],
+      ['malformed syntax', '"met pippin & (', ['Wizard news']],
+    ])('matches %s', async (_name, query, expected) => {
+      expect(await search(query)).toEqual(expected);
+    });
+
+    it('pages through results', async () => {
+      const em = ctx.orm.em.fork();
+      const user = await new UserFactory(em).createOne();
+      const feed = await new FeedsFactory(em).createOne();
+      await new ArticlesFactory(em).create(3, { title: 'Wizard', feed });
+      await em.insert(Subscriptions, { user, feed });
+
+      const first = await ctx.inRequest(() =>
+        service.searchArticles('wizard', user.id, undefined, 2),
+      );
+      const second = await ctx.inRequest(() =>
+        service.searchArticles('wizard', user.id, first.cursor!, 2),
+      );
+
+      const ids = [...first.articles, ...second.articles].map((a) => a.id);
+      expect(first.articles).toHaveLength(2);
+      expect(new Set(ids).size).toBe(3);
+      expect(second.cursor).toBeNull();
+    });
+  });
+
   it('marks all user articles as read', async () => {
     const em = ctx.orm.em.fork();
     const u1 = await new UserFactory(em).createOne();
