@@ -1,10 +1,18 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { format } from 'date-fns';
+import TwotoneErrorIcon from '~icons/ic/twotone-error';
 import SolarStarBold from '~icons/solar/star-bold';
 import SolarStarLinear from '~icons/solar/star-linear';
 
 import { articlesControllerGetArticleOptions } from '#/client/@tanstack/react-query.gen.ts';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '#/components/ui/empty.tsx';
 import { useUpdateArticle } from '#/hooks/use-update-article';
 import { BadgeOverflow } from '@/components/badge-overflow';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +37,7 @@ function MediaItem({ url, type }: { url: string; type: string }) {
 
 function ArticlePage() {
   const articleId = Route.useParams().articleId;
-  const { data } = useSuspenseQuery({
+  const { data, isError } = useSuspenseQuery({
     ...articlesControllerGetArticleOptions({
       path: {
         id: articleId,
@@ -43,6 +51,20 @@ function ArticlePage() {
     data.feedTitle && data.feedTitle.length > 20
       ? data.feedTitle.slice(0, 20) + '...'
       : data.feedTitle;
+
+  if (isError) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <TwotoneErrorIcon />
+          </EmptyMedia>
+          <EmptyTitle>No data</EmptyTitle>
+          <EmptyDescription>No data found</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
 
   return (
     <article className="bg-card flex flex-col gap-6 rounded-xl border py-6 shadow-sm">
