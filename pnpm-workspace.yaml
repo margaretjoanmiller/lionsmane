@@ -27,14 +27,13 @@ minimumReleaseAgeExclude:
   - '@better-auth/prisma-adapter@1.7.18'
   - '@better-auth/telemetry@1.7.18'
   - '@shadcn/registry@0.1.4'
-  - '@tanstack/query-core@5.104.3'
-  - '@tanstack/react-query@5.104.3'
+  - '@tanstack/query-core@5.104.3 || 5.109.0'
+  - '@tanstack/react-query@5.104.3 || 5.109.0'
   - '@tanstack/router-cli@1.167.44'
   - '@tanstack/router-generator@1.167.44'
   - '@tanstack/router-plugin@1.168.46'
   - '@tanstack/router-utils@1.162.4'
   - better-auth@1.7.18
-  - '@better-auth/core@1.7.18'
   - dotenv@18.0.8
   - qs@6.16.1
   - react-dom@19.3.1

@@ -17,11 +17,11 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.22",
-    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist": "^6.0.1",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-form": "^1.33.5",
-    "@tanstack/react-query": "^5.108.10",
+    "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "latest",
     "@tanstack/react-router-devtools": "latest",
     "@tanstack/react-table": "^9.3.8",

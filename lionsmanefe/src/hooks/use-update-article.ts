@@ -3,11 +3,11 @@ import { toast } from 'sonner';
 
 import {
   articlesControllerGetArticleQueryKey,
-  articlesControllerGetArticlesInfiniteQueryKey,
   articlesControllerUpdateArticleMutation,
   feedsControllerFeedCountsQueryKey,
 } from '#/client/@tanstack/react-query.gen.ts';
 import type { ArticlesControllerUpdateArticleData } from '#/client/types.gen.ts';
+import { invalidateArticleLists } from '#/lib/invalidate-articles.ts';
 
 type ArticleChanges = ArticlesControllerUpdateArticleData['body'];
 
@@ -22,9 +22,7 @@ export function useUpdateArticle(articleId: string) {
         queryClient.invalidateQueries({
           queryKey: articlesControllerGetArticleQueryKey({ path: { id: articleId } }),
         }),
-        queryClient.invalidateQueries({
-          queryKey: articlesControllerGetArticlesInfiniteQueryKey(),
-        }),
+        invalidateArticleLists(queryClient),
       ];
       if (changes.isRead !== undefined) {
         invalidations.push(
