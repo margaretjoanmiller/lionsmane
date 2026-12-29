@@ -5,6 +5,7 @@ import { articlesControllerGetArticlesInfiniteOptions } from '#/client/@tanstack
 import { ArticleFilterBar } from './article-filter-bar';
 import { ArticleGrid, selectArticlePages } from './article-grid';
 import { MarkAllRead } from './mark-all-read';
+import { SearchBar } from './search-bar';
 
 export type ArticleListProps = {
   feedId?: string;
@@ -31,6 +32,7 @@ export default function ArticleList({ feedId, folderId, status }: ArticleListPro
     <>
       <div className="flex items-center justify-between">
         <ArticleFilterBar feedId={feedId} folderId={folderId} status={status} />
+        <SearchBar />
         <MarkAllRead feedId={feedId} folderId={folderId} />
       </div>
       <ArticleGrid query={articles} emptyMessage="No articles found" />
