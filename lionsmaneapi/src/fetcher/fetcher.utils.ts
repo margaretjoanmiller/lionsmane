@@ -62,10 +62,7 @@ export function safeLookup(hostname: string, options: LookupOptions, callback: L
     const safe = addresses as LookupAddress[];
 
     /* oxlint-disable */
-    options.all
-      ? callback(null, safe)
-      : // biome-ignore lint/style/noNonNullAssertion: we're getting at least one address
-        callback(null, safe.at(0)!.address, safe.at(0)!.family);
+    options.all ? callback(null, safe) : callback(null, safe.at(0)!.address, safe.at(0)!.family);
   });
 }
 
