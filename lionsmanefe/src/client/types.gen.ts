@@ -49,7 +49,9 @@ export type FeedsControllerDownloadOpmlResponses = {
 };
 
 export type FeedsControllerUploadOpmlData = {
-  body?: never;
+  body: {
+    file: Blob | File;
+  };
   path?: never;
   query?: never;
   url: '/feeds/opml';

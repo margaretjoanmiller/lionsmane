@@ -2,6 +2,10 @@
 
 import * as z from 'zod';
 
+export const zFeedsControllerUploadOpmlBody = z.object({
+  file: z.string(),
+});
+
 export const zFeedsControllerGetFeedsQuery = z.object({
   foldered: z.boolean().optional(),
 });

@@ -18,7 +18,13 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor, type UploadedMultipartFile } from '@nestjs/platform-fastify/multipart';
 import { Signal, Timeout } from '@nestjs/resilience';
-import { ApiBadRequestResponse, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConsumes,
+  ApiQuery,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Session } from '@thallesp/nestjs-better-auth';
 import { z } from 'zod';
@@ -42,6 +48,14 @@ export class FeedsController {
 
   // OPML
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
   @Post('opml')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_OPML_BYTES } }))
   uploadOpml(
