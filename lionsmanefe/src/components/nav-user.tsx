@@ -68,7 +68,7 @@ export function NavUser({
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem href="/dash/settings">
                 <BadgeCheckIcon />
                 Account
               </DropdownMenuItem>
