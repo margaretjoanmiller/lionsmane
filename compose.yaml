@@ -53,6 +53,10 @@ services:
       HOST_URL: ${HOST_URL}
       NODE_ENV: production
       TRUST_PROXY: ${TRUST_PROXY:-}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT}
+      MAIL_FROM: ${MAIL_FROM}
+      SMTP_URL: ${SMTP_URL}
+      RESEND_API_KEY: ${RESEND_API_KEY}
     depends_on:
       db:
         condition: service_healthy

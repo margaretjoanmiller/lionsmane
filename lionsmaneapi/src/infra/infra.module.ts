@@ -23,6 +23,10 @@ import config from '../mikro-orm.config.js';
         POSTGRES_DB_QUEUE: z.string(),
         BETTER_AUTH_SECRET: z.string().min(1),
         TRUST_PROXY: z.string().optional(),
+        MAIL_TRANSPORT: z.string(),
+        MAIL_FROM: z.email(),
+        SMTP_URL: z.string(),
+        RESEND_API_KEY: z.string(),
       }),
     }),
     LoggerModule.forRootAsync({

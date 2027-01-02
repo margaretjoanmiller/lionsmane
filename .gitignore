@@ -231,3 +231,6 @@ flycheck_*.el
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+# Emails in dev
+var/
