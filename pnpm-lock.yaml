@@ -254,7 +254,7 @@ importers:
         version: 0.6.0
       '@nestjs/bullmq':
         specifier: ^12.1.0
-        version: 12.1.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(bullmq@6.9.11(pg@8.23.1))
+        version: 12.1.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(bullmq@6.9.13(pg@8.23.1))
       '@nestjs/common':
         specifier: ^12.8.0
         version: 12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
@@ -295,8 +295,8 @@ importers:
         specifier: ^1.7.32
         version: 1.7.32(@opentelemetry/api@1.9.1)(@types/react@19.3.4)(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       bullmq:
-        specifier: ^6.9.11
-        version: 6.9.11(pg@8.23.1)
+        specifier: ^6.9.13
+        version: 6.9.13(pg@8.23.1)
       cheerio:
         specifier: ^1.2.0
         version: 1.2.0
@@ -304,8 +304,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       dompurify:
-        specifier: ^3.5.2
-        version: 3.5.2
+        specifier: ^3.5.3
+        version: 3.5.3
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
@@ -491,8 +491,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       lucide-react:
-        specifier: ^1.97.0
-        version: 1.97.0(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^1.98.0
+        version: 1.98.0(@types/react@19.3.4)(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -546,8 +546,8 @@ importers:
         specifier: ^1.2.4
         version: 1.2.4
       '@iconify-json/lucide':
-        specifier: ^1.2.170
-        version: 1.2.170
+        specifier: ^1.2.171
+        version: 1.2.171
       '@iconify-json/meteor-icons':
         specifier: ^1.2.13
         version: 1.2.13
@@ -1232,8 +1232,8 @@ packages:
   '@iconify-json/ic@1.2.4':
     resolution: {integrity: sha512-pzPMmrZrBQuwT7nmtrYdkttun8KalRGgZPIL1Ny9KpF2zjRGIUPN+npTfuD3lrgO/OnSwAoJWuekQwBpt/Cqrw==}
 
-  '@iconify-json/lucide@1.2.170':
-    resolution: {integrity: sha512-IgddReMgIS5/i16aP+ZEgSMHIbP4Vdzl3QBLuCygEykxo5fgz4xW/t/0Rf/Ny76vOSkkSM3DG3Un+tSXw+EVgQ==}
+  '@iconify-json/lucide@1.2.171':
+    resolution: {integrity: sha512-hhin9Rc2LWdKHHnaTrmIgfOhiiwvD5k8TLVVEXxL/srH2vdt5Yu7BRULlJTxd8cpNnOnj0SLgw8JezTs3LZAZw==}
 
   '@iconify-json/meteor-icons@1.2.13':
     resolution: {integrity: sha512-IrhTYnQjd9NL6eMwHZ2irID+LEtnA9NK1L3QWNrVvrL38djQxxznPdaVaFzPamcPemuPUZSCmqtTqLfyWAIaQQ==}
@@ -3352,8 +3352,8 @@ packages:
     resolution: {integrity: sha512-lHblz4ahamxpTmnsk+MNTRWsjYKv965MwOrSJyeD588rR3Jcu7swE+0wN5F+PbL5cjgu/9ObkhfzEPuofEMwLA==}
     engines: {node: '>=10.0.0'}
 
-  bullmq@6.9.11:
-    resolution: {integrity: sha512-d94auwRatZcVskSI9muCoRpPOVa+hYRt8oA0uosfapLWdmKNeP7n7Rp4Qir7j/8l4FcreROIhwU0oMV5OY5Jtw==}
+  bullmq@6.9.13:
+    resolution: {integrity: sha512-mMQ74Sx4fc5vLESrHsike81U77YEsNLydZqScM9/xjaqBrwnIVpnIIA/x4N5X0gnLb868hIdTobWHMIHhn0qSQ==}
     engines: {node: '>=14.18.0'}
     peerDependencies:
       bullmq-otel: '>=2.0.0'
@@ -3763,8 +3763,8 @@ packages:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
 
-  dompurify@3.5.2:
-    resolution: {integrity: sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==}
+  dompurify@3.5.3:
+    resolution: {integrity: sha512-9BxfUHwd3IaEyVPtuPJtby9zT4rMmVY3KRJ3AloWZvEa2l1poVqHB+fknyv8ySOWDfNFXays4eEzqNP2/uesxQ==}
 
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
@@ -4581,8 +4581,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.97.0:
-    resolution: {integrity: sha512-2rQUrjTLA4C1kz0u7cG1TqnO01Ys80NhLFv0USPCGLTRc3O4gUkkYuePkyoxC1dxNpx05OiWggv76Wzm1GG5Pw==}
+  lucide-react@1.98.0:
+    resolution: {integrity: sha512-jqgXiyPvRkzU3rubWiLkUdxKnpbqINIL7CEFJVgky/uXlGtWDwKNkWsDgFF06ZrLmOSSDoQoxDkt/VtMtnk1xQ==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -6793,7 +6793,7 @@ snapshots:
     dependencies:
       '@iconify/types': 2.0.0
 
-  '@iconify-json/lucide@1.2.170':
+  '@iconify-json/lucide@1.2.171':
     dependencies:
       '@iconify/types': 2.0.0
 
@@ -7103,12 +7103,12 @@ snapshots:
       '@nestjs/core': 12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       tslib: 2.9.1
 
-  '@nestjs/bullmq@12.1.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(bullmq@6.9.11(pg@8.23.1))':
+  '@nestjs/bullmq@12.1.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(bullmq@6.9.13(pg@8.23.1))':
     dependencies:
       '@nestjs/bull-shared': 12.1.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))
       '@nestjs/common': 12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2)
       '@nestjs/core': 12.8.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      bullmq: 6.9.11(pg@8.23.1)
+      bullmq: 6.9.13(pg@8.23.1)
       tslib: 2.9.1
 
   '@nestjs/cli@12.1.0(@rspack/core@2.4.0(@swc/helpers@0.5.24))(@types/node@26.6.12)(prettier@3.10.3)(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)':
@@ -8618,7 +8618,7 @@ snapshots:
   buildcheck@0.0.7:
     optional: true
 
-  bullmq@6.9.11(pg@8.23.1):
+  bullmq@6.9.13(pg@8.23.1):
     dependencies:
       cron-parser: 5.11.0
       msgpackr: 2.1.4
@@ -8988,7 +8988,7 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.5.2:
+  dompurify@3.5.3:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -9786,7 +9786,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.97.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
